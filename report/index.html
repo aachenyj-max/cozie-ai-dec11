@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>主动服务路径 · Cozie AI</title>
+  <link rel="stylesheet" href="report.css?v=8ad55f81ff74">
+  <script src="report.js?v=933c0dc885a3" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="wordmark" href="#top">Momcozy <span>主动服务路径</span></a>
+      <a class="prototype-link" href="../index.html#device" target="_blank" rel="noopener">打开交互原型 ↗</a>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="report-title">
+      <div class="wrap">
+        <p class="hero-label">首次使用 · V3 / Air 2</p>
+        <h1 id="report-title">消除迷茫</h1>
+        <p>从打开 App 到完成首次吸乳，Cozie AI 在用户需要下一步时主动出现。</p>
+      </div>
+    </section>
+
+    <div class="journey wrap">
+      <nav class="timeline" aria-label="首次吸乳时间线">
+        <span class="timeline-axis" aria-hidden="true"></span>
+        <span class="timeline-marker" aria-hidden="true"></span>
+        <div class="timeline-content">
+          <h2>首次使用</h2>
+          <ol>
+            <li><a href="#open-app" aria-current="location">首次打开 App</a></li>
+            <li><a href="#connect">完成设备添加</a></li>
+            <li><a href="#prepare">准备吸乳</a></li>
+            <li><a href="#pumping">开始吸乳</a></li>
+            <li><a href="#finish">完成首次吸乳</a></li>
+          </ol>
+        </div>
+      </nav>
+      <div class="stages">
+        <section class="stage" id="open-app" aria-labelledby="open-title">
+          <h2 id="open-title">首次打开 App</h2>
+          <p>Home 的 Reminders 提醒用户添加设备、开始吸乳，或与 Cozie AI 对话。</p>
+          <div class="stage-route"><div><p>Home → Reminders → Start → 选择设备类型</p></div></div>
+          <div class="demo" data-replay-delay="3600">
+            <div class="demo-visual">
+              <div class="phone">
+                <iframe data-src="../index.html?v=03c3494f0ad4&amp;cozie=report-demo&amp;demo=home-preview#v1/nudge" title="从首页提醒进入添加设备的演示" tabindex="-1"></iframe>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>从提醒开始添加设备</h3>
+              <ul class="demo-steps">
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-1" disabled>Reminders</button>
+                  <div class="demo-step-description" id="demo-step-1" aria-hidden="true"><span>点击添加设备提醒旁的 Start，直接进入设备类型选择页。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-2" disabled>选择设备类型</button>
+                  <div class="demo-step-description" id="demo-step-2" aria-hidden="true"><span>进入设备类型选择页后，Check Your Device 会提醒先打开设备。</span></div>
+                </li>
+              </ul>
+              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+        </section>
+        <section class="stage stage-feature" id="connect" aria-labelledby="connect-title">
+          <h2 id="connect-title">完成设备添加</h2>
+          <p>从设备列表打开 V3 的设备助手。用户可以跳过引导进入控制页，有需要时再从 Cozie AI 回看。</p>
+          <div class="demo">
+            <div class="demo-visual">
+              <div class="phone">
+                <iframe data-src="../index.html?v=03c3494f0ad4&amp;cozie=report-demo&amp;demo=device-setup#device" title="V3 设备助手演示画面" tabindex="-1"></iframe>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>打开并回看 V3 设备助手</h3>
+              <ol class="demo-steps" aria-label="设备助手演示步骤">
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-4" disabled>打开设备助手</button>
+                  <div class="demo-step-description" id="demo-step-4" aria-hidden="true"><span>设备列表里的 V3 从连接中变为 V3 Added。随后点击 Get Start，查看欢迎页和设置步骤。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-5" disabled>跳过引导</button>
+                  <div class="demo-step-description" id="demo-step-5" aria-hidden="true"><span>点 Skip 或详情页左上角的 ×，直接进入 V3 控制页。温馨提示和大兔子显示 5 秒。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-6" disabled>点开 Cozie AI</button>
+                  <div class="demo-step-description" id="demo-step-6" aria-hidden="true"><span>点放大的兔子进入 Cozie AI 对话。技能栏里，All Skills 按钮旁是 Quick start guide。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-7" disabled>回看设备助手</button>
+                  <div class="demo-step-description" id="demo-step-7" aria-hidden="true"><span>点击 Quick start guide，回到设备助手欢迎页。</span></div>
+                </li>
+              </ol>
+              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+        </section>
+        <section class="stage stage-feature" id="prepare" aria-labelledby="prepare-title">
+          <h2 id="prepare-title">准备吸乳</h2>
+          <p>用户可以先跳过新手引导，想回看时再从 Cozie AI 打开。</p>
+          <div class="demo">
+            <div class="demo-visual">
+              <div class="phone">
+                <iframe data-src="../index.html?v=03c3494f0ad4&amp;cozie=report-demo#device" title="Air 2 新手引导演示画面" tabindex="-1"></iframe>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>跳过以后，随时回来</h3>
+              <ol class="demo-steps" aria-label="演示步骤">
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-8" disabled>查看新手引导</button>
+                  <div class="demo-step-description" id="demo-step-8" aria-hidden="true"><span>控制页高亮左右吸奶器的轮廓。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-9" disabled>点击 Skip</button>
+                  <div class="demo-step-description" id="demo-step-9" aria-hidden="true"><span>回到控制页，温馨提示与放大的兔子同时出现。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-10" disabled>点开 Cozie AI</button>
+                  <div class="demo-step-description" id="demo-step-10" aria-hidden="true"><span>点放大的兔子进入 Cozie AI 对话。技能栏里，All Skills 按钮旁是 Feature guide。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-11" disabled>重新打开引导</button>
+                  <div class="demo-step-description" id="demo-step-11" aria-hidden="true"><span>点击 Feature guide，回到引导的第一步。</span></div>
+                </li>
+              </ol>
+              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+        </section>
+        <section class="stage stage-feature" id="pumping" aria-labelledby="pumping-title">
+          <h2 id="pumping-title">开始吸乳</h2>
+          <p>点击 Start Pumping 后，Cozie AI 先在控制页打招呼。演示随后模拟低电量和吸乳超过 30 分钟两种情况。</p>
+          <div class="demo" data-replay-delay="6000">
+            <div class="demo-visual">
+              <div class="phone">
+                <iframe data-src="../index.html?v=03c3494f0ad4&amp;cozie=report-demo&amp;demo=pumping#device" title="V3 Pro 开始吸乳、低电量和超时提示演示画面" tabindex="-1"></iframe>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>吸乳时的三条提示</h3>
+              <ol class="demo-steps" aria-label="开始吸乳演示步骤">
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-12" disabled>开始吸乳</button>
+                  <div class="demo-step-description" id="demo-step-12" aria-hidden="true"><span>点击 Start Pumping 后，页内出现温馨提示，兔子放大。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-13" disabled>低电量</button>
+                  <div class="demo-step-description" id="demo-step-13" aria-hidden="true"><span lang="en">Low battery. Please charge immediately.</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-14" disabled>吸乳超过 30 分钟</button>
+                  <div class="demo-step-description" id="demo-step-14" aria-hidden="true"><span lang="en">Pumping should not exceed 30 minutes. Please take a break.</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-15" disabled>提示收起</button>
+                  <div class="demo-step-description" id="demo-step-15" aria-hidden="true"><span>兔子缩回原来的大小，设置入口重新出现。</span></div>
+                </li>
+              </ol>
+              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+        </section>
+        <section class="stage stage-feature" id="finish" aria-labelledby="finish-title">
+          <h2 id="finish-title">完成首次吸乳</h2>
+          <p>吸乳结束后，结算页汇总左右奶量和总时长，并保留本次吸乳过程供下次参考。</p>
+          <div class="demo" data-replay-delay="4400">
+            <div class="demo-visual">
+              <div class="phone">
+                <iframe data-src="../index.html?v=03c3494f0ad4&amp;cozie=report-demo&amp;demo=pumping-report#device" title="首次吸乳结算演示画面" tabindex="-1"></iframe>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>查看并补记本次吸乳</h3>
+              <ol class="demo-steps" aria-label="吸乳结算演示步骤">
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-16" disabled>查看奶量和时长</button>
+                  <div class="demo-step-description" id="demo-step-16" aria-hidden="true"><span>结算页以 mL 显示总奶量与左右两侧的奶量，下方列出本次吸乳时长。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-17" disabled>手动调整</button>
+                  <div class="demo-step-description" id="demo-step-17" aria-hidden="true"><span>上下拖动奶瓶手柄，液面和对应一侧的奶量数字会一起更新。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-18" disabled>语音补记奶量</button>
+                  <div class="demo-step-description" id="demo-step-18" aria-hidden="true"><span>点按麦克风，说出「左边 101 毫升，右边 130 毫升」，再点一次结束。演示使用模拟语音。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-19" disabled>查看流速和奶阵</button>
+                  <div class="demo-step-description" id="demo-step-19" aria-hidden="true"><span>向上滑动查看左右流速曲线和奶阵详情。日期随内容滚动，关闭和导出按钮留在顶部。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-20" disabled>保留本次吸乳片段</button>
+                  <div class="demo-step-description" id="demo-step-20" aria-hidden="true"><span>底部列出各片段的模式、档位、时长和奶量，并提示本次的吸力和速度设置已保存，供下次使用。</span></div>
+                </li>
+              </ol>
+              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

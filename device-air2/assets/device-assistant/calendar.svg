@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon / Calender">
+<path id="Rectangle 1" d="M9.4 21H14.6C16.8402 21 17.9603 21 18.816 20.564C19.5686 20.1805 20.1805 19.5686 20.564 18.816C21 17.9603 21 16.8402 21 14.6V10.4C21 8.15979 21 7.03968 20.564 6.18404C20.1805 5.43139 19.5686 4.81947 18.816 4.43597C17.9603 4 16.8402 4 14.6 4H9.4C7.15979 4 6.03968 4 5.18404 4.43597C4.43139 4.81947 3.81947 5.43139 3.43597 6.18404C3 7.03968 3 8.15979 3 10.4V14.6C3 16.8402 3 17.9603 3.43597 18.816C3.81947 19.5686 4.43139 20.1805 5.18404 20.564C6.03968 21 7.15979 21 9.4 21Z" stroke-width="1.5" stroke="#1B1821"/>
+<path id="Vector 3" d="M3 10L21 10" stroke-width="1.5" stroke="#1B1821"/>
+<path id="Vector 2" d="M15 2.5V5.5" stroke-width="1.5" stroke-linecap="round" stroke="#1B1821"/>
+<path id="Vector 4" d="M9 2.5V5.5" stroke-width="1.5" stroke-linecap="round" stroke="#1B1821"/>
+<path id="Vector 5" d="M9.10937 15.2968C9.7813 15.8143 10.4392 16.518 10.9982 17.5005C12.3688 15.2973 13.3916 14.2492 15.7204 12.7783" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#1B1821"/>
+</g>
+</svg>

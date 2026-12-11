@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="12" viewBox="0 0 22 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Popover tail" clip-path="url(#clip0_0_72)">
+<rect width="22" height="12" fill="#FFFBF5"/>
+<path id="Vector" d="M0 0H22L13 10.5C12.756 10.7937 12.4503 11.0301 12.1047 11.1923C11.759 11.3546 11.3818 11.4387 11 11.4387C10.6182 11.4387 10.241 11.3546 9.89534 11.1923C9.54967 11.0301 9.24399 10.7937 9 10.5L0 0Z" fill="#FFFBF5"/>
+</g>
+<defs>
+<clipPath id="clip0_0_72">
+<rect width="22" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>

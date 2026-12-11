@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="moon-02-solid-standard 1">
+<path id="Vector" d="M8.76228 1.70216C8.91186 1.89677 8.9337 2.16091 8.81803 2.37741C8.33142 3.28878 8.0553 4.32976 8.0553 5.43707C8.0553 9.03028 10.9681 11.9431 14.5613 11.9431C15.6686 11.9431 16.7096 11.6669 17.6209 11.1804C17.8374 11.0647 18.1016 11.0865 18.2962 11.2361C18.4909 11.3857 18.5799 11.6353 18.5239 11.8743C17.6284 15.6954 14.1994 18.5414 10.1044 18.5414C5.32861 18.5414 1.45703 14.6698 1.45703 9.89395C1.45703 5.79891 4.30291 2.37007 8.12411 1.47452C8.36311 1.41851 8.6127 1.50756 8.76228 1.70216Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_83)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_83" x1="9.99871" y1="1.45801" x2="9.99871" y2="18.5414" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EE9CA7"/>
+<stop offset="1" stop-color="#770523"/>
+</linearGradient>
+</defs>
+</svg>

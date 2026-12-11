@@ -1,0 +1,59 @@
+// Both pump models use these rails, with a model-specific level limit.
+function clampPumpLevel(value, max) {
+  return Math.max(0, Math.min(max, Math.round(Number(value) || 0)));
+}
+
+function pumpLevelPosition(value, max) {
+  const fraction = (max - value) / max;
+  return max === 9 ? `calc(.75px + (100% - 1.5px) * ${fraction})` : Math.round(fraction * 134) + 'px';
+}
+
+v4Track = function (side, value, max = 15) {
+  const label = side.toUpperCase();
+  const ticks = Array.from({length: max + 1}, (_, index) =>
+    index >= max - value ? '<i class="level-tick-active"></i>' : '<i></i>'
+  ).join('');
+  return `<section class="v4-level c12-level c12-${max}"><label>${label}</label>
+    <div class="v4-track" data-v4-drag="level" data-side="${side}" tabindex="0" role="slider"
+      aria-label="${label} level" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}">
+      <span class="ticks" aria-hidden="true">${ticks}</span>
+      <span class="v4-level-value" style="top:${pumpLevelPosition(value, max)}">${value}</span>
+    </div></section>`;
+};
+
+function air2SpeedCard() {
+  state.speed = Math.min(3, Math.max(1, Math.round(Number(state.speed) || 3)));
+  var speeds = ['Slow', 'Regular', 'Fast'];
+  return `<section class="v4-speed air2-speed-card">
+    <h2><img src="./assets/pdcp-speed-heading.svg" alt="">Speed</h2>
+    <div class="air2-speed-options" role="group" aria-label="Pumping speed">
+      ${speeds.map(function (label, index) {
+        var speed = index + 1;
+        return `<button type="button" data-v4="speed" data-speed="${speed}" aria-pressed="${state.speed === speed}">
+          <span class="air2-speed-icon"><img src="./assets/pdcp-speed-${label.toLowerCase()}.svg" alt=""></span>
+          <span class="air2-speed-label">${label}</span>
+        </button>`;
+      }).join('')}
+    </div></section>`;
+}
+
+function air2LevelCard(max = 15) {
+  state.levelL = clampPumpLevel(state.levelL, max);
+  state.levelR = clampPumpLevel(state.levelR, max);
+  return `<section class="v4-levels c12-levels c12-${max} air2-level-card" data-level-max="${max}">
+    <h2><img src="./assets/pdcp-level-gauge.svg" alt="">Level <span>0~${max}</span></h2>
+    ${v4Track('l', state.levelL, max)}
+    <section class="v4-both">
+      <label><img src="./assets/pdcp-level-link.svg" alt=""> Both</label>
+      <div class="v4-both-hit" data-r43-boss="true" role="group" tabindex="0" aria-label="Adjust both levels"><span class="r43-boss-toast" aria-live="polite">+0</span><div class="v4-both-box">
+        <span class="v4-both-lines" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
+        <i class="v4-both-knob"><img src="./assets/pdcp-level-knob.svg" alt="Drag both levels"></i>
+      </div></div>
+    </section>
+    ${v4Track('r', state.levelR, max)}
+  </section>`;
+}
+
+v4Controls = function () {
+  return air2LevelCard() + air2SpeedCard();
+};

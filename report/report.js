@@ -1,0 +1,197 @@
+(() => {
+  const timeline = document.querySelector('.timeline-content');
+  const links = [...timeline.querySelectorAll('a')];
+  const stages = links.map(link => document.querySelector(link.hash));
+  let selectedAnchor = links.findIndex(link => link.hash === location.hash);
+
+  window.addEventListener('hashchange', () => {
+    selectedAnchor = links.findIndex(link => link.hash === location.hash);
+    updateTimeline();
+  });
+  for (const type of ['wheel','touchmove','keydown']) {
+    window.addEventListener(type, () => { selectedAnchor = -1; }, {passive:true});
+  }
+
+  function updateTimeline() {
+    const marker = Math.min(270, innerHeight * .38);
+    let current = 0;
+    stages.forEach((stage, index) => {
+      if (stage.getBoundingClientRect().top <= marker) current = index;
+    });
+    const atEnd = window.scrollY > 0 && Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight;
+    if (atEnd) {
+      const target = stages[selectedAnchor]?.getBoundingClientRect();
+      current = target && target.top >= 0 && target.top < innerHeight ? selectedAnchor : stages.length - 1;
+    }
+    links.forEach((link, index) => {
+      stages[index].classList.toggle('is-current', index === current);
+      if (index === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    const activeRow = links[current].parentElement;
+    timeline.style.setProperty('--timeline-offset', `-${activeRow.offsetTop + activeRow.offsetHeight / 2}px`);
+  }
+
+  window.addEventListener('scroll', updateTimeline, {passive:true});
+  window.addEventListener('resize', updateTimeline);
+  new ResizeObserver(updateTimeline).observe(timeline);
+  updateTimeline();
+  document.querySelectorAll('.demo').forEach(setupDemo);
+})();
+
+function setupDemo(demo) {
+  const frame = demo.querySelector('iframe');
+  const phone = frame.parentElement;
+  const steps = [...demo.querySelectorAll('.demo-steps li')];
+  const buttons = steps.map(step => step.querySelector('button'));
+  const descriptions = steps.map(step => step.querySelector('.demo-step-description'));
+  const status = demo.querySelector('.demo-status');
+  const replayDelay = Number(demo.dataset.replayDelay ?? 2400);
+  const origin = location.protocol === 'file:' ? '*' : location.origin;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const width = frame.offsetWidth;
+  const height = frame.offsetHeight;
+  let visible = false;
+  let ready = false;
+  let playing = false;
+  let requestedStep;
+  let nextCycle;
+  let loadWhenVisible;
+  let loadTimeout;
+  let revealing = false;
+  const loading = document.createElement('div');
+  loading.className = 'demo-loading';
+  const progress = document.createElement('div');
+  progress.className = 'demo-progress';
+  progress.setAttribute('role', 'progressbar');
+  progress.setAttribute('aria-label', '演示加载进度');
+  const fill = document.createElement('span');
+  progress.append(fill);
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = '重新加载';
+  retry.hidden = true;
+  loading.append(progress, retry);
+  phone.append(loading);
+
+  function showProgress(value, duration) {
+    fill.style.transitionDuration = duration + 'ms';
+    fill.style.transform = 'scaleX(' + value + ')';
+  }
+
+  function loadDemo(reload = false) {
+    clearTimeout(loadTimeout);
+    const url = new URL(frame.dataset.src, location.href);
+    if (reload) url.searchParams.set('retry', Date.now());
+    showProgress(0, 0);
+    fill.getBoundingClientRect();
+    showProgress(.8, 8000);
+    retry.hidden = true;
+    frame.src = url.href;
+    loadTimeout = setTimeout(() => {
+      retry.hidden = false;
+    }, 15000);
+  }
+  retry.addEventListener('click', () => loadDemo(true));
+
+  new ResizeObserver(() => phone.style.setProperty('--phone-scale', phone.getBoundingClientRect().width / width)).observe(phone);
+  function send(type, step) {
+    frame.contentWindow.postMessage({type, step}, origin);
+  }
+
+  function setCamera(target) {
+    let zoom = 1;
+    let x = 0;
+    let y = 0;
+    if (target && !reducedMotion.matches) {
+      const inset = 12;
+      // Keep the whole control in view and pan only as far as the phone edges.
+      zoom = Math.max(1, Math.min(target.zoom, (width - inset * 2) / target.width, (height - inset * 2) / target.height));
+      const offset = (center, size) => Math.min(0, Math.max(size * (1 - zoom), size / 2 - center * zoom));
+      x = offset(target.x + target.width / 2, width);
+      y = offset(target.y + target.height / 2, height);
+    }
+    frame.style.setProperty('--camera-zoom', zoom);
+    frame.style.setProperty('--camera-x', x + 'px');
+    frame.style.setProperty('--camera-y', y + 'px');
+  }
+  reducedMotion.addEventListener('change', () => setCamera());
+
+  function stop() {
+    setCamera();
+    clearTimeout(nextCycle);
+    if (playing) send('report-demo-stop');
+    playing = false;
+  }
+
+  function start() {
+    if (!ready || !visible || (playing && requestedStep === undefined)) return;
+    clearTimeout(nextCycle);
+    playing = true;
+    status.hidden = true;
+    send('report-demo-play', requestedStep);
+    requestedStep = undefined;
+  }
+
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    requestedStep = index;
+    phone.scrollIntoView({block:'center', behavior:'instant'});
+    if (visible) start();
+  }));
+
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .4;
+    clearTimeout(loadWhenVisible);
+    if (!visible) stop();
+    else {
+      if (!frame.hasAttribute('src')) {
+        loadWhenVisible = setTimeout(() => {
+          if (visible && !frame.hasAttribute('src')) loadDemo();
+        }, 300);
+      }
+      start();
+    }
+  }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(phone);
+
+  function showStep(index) {
+    steps.forEach((step, i) => {
+      const active = i === index;
+      if (active) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+      buttons[i].setAttribute('aria-expanded', String(active));
+      descriptions[i].setAttribute('aria-hidden', String(!active));
+    });
+  }
+
+  frame.addEventListener('load', () => send('report-demo-init'));
+  window.addEventListener('message', event => {
+    if (event.source !== frame.contentWindow || event.origin !== (origin === '*' ? 'null' : origin)) return;
+    const {type, step, camera} = event.data || {};
+    if (type === 'report-demo-camera' && playing) setCamera(camera);
+    if (type === 'report-demo-ready' && !ready && !revealing) {
+      revealing = true;
+      clearTimeout(loadTimeout);
+      retry.hidden = true;
+      showProgress(1, 180);
+      setTimeout(() => {
+        ready = true;
+        phone.classList.add('is-demo-ready');
+        loading.hidden = true;
+        buttons.forEach(button => { button.disabled = false; });
+        start();
+      }, 220);
+    }
+    if (type === 'report-demo-step' && playing) showStep(step);
+    if (type === 'report-demo-complete' && playing) {
+      clearTimeout(nextCycle);
+      nextCycle = setTimeout(() => {
+        if (visible && playing) send('report-demo-play');
+      }, replayDelay);
+    }
+    if (type === 'report-demo-error') {
+      stop();
+      status.hidden = false;
+      status.textContent = '演示未能继续，请刷新页面。';
+    }
+  });
+}

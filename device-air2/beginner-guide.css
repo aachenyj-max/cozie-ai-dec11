@@ -1,0 +1,17 @@
+#demo .beginner-guide { position:absolute; inset:0; z-index:500; overflow:hidden; color:#240f1b; }
+#demo .beginner-guide-spot { position:absolute; border-radius:24px; box-shadow:0 0 0 1500px rgba(0,0,0,.6); pointer-events:none; }
+#demo .beginner-guide-card { position:absolute; box-sizing:border-box; left:50%; transform:translateX(-50%); width:min(320px, calc(100% - 40px)); padding:20px 16px 16px; border-radius:30px; background:#fff; box-shadow:0 8px 28px rgba(0,0,0,.16); }
+#demo .beginner-guide-card:before { content:''; position:absolute; top:-7px; left:calc(50% - 10px); width:20px; height:20px; background:#fff; transform:rotate(45deg); border-radius:3px; }
+#demo .beginner-guide-card.arrow-down:before { top:auto; bottom:-7px; }
+#demo .beginner-guide-card h2 { position:relative; margin:0 0 8px; font-size:16px; line-height:22px; font-weight:600; }
+#demo .beginner-guide-card p { position:relative; margin:0; font-size:14px; line-height:19px; }
+#demo .beginner-guide-actions { display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:14px; font-weight:600; }
+#demo .beginner-guide-actions > div { display:flex; gap:12px; }
+#demo .beginner-guide-actions button { min-height:44px; min-width:62px; padding:0 16px; border:1px solid #bdb7ba; border-radius:70px; background:white; color:#240f1b; font:inherit; cursor:pointer; }
+#demo .beginner-guide-actions button[data-guide-next] { border-color:#770523; background:#770523; color:white; }
+#demo .beginner-guide-actions button:focus-visible { outline:2px solid #b4486a; outline-offset:2px; }
+
+#demo .beginner-guide-shade { position:absolute; inset:0; background:rgba(0,0,0,.6); pointer-events:none; }
+#demo .beginner-guide-pump-crop { position:absolute; overflow:hidden; pointer-events:none; }
+#demo .beginner-guide-pump-crop > img { position:absolute; max-width:none; }
+#demo .beginner-guide-pump-outlines .beginner-guide-spot { box-shadow:none; }

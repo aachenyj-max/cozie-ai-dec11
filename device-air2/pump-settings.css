@@ -1,0 +1,105 @@
+#demo .pump-settings-page {
+  color:#240f1b;
+  background:#f9f7f5;
+  font:500 14px/18px var(--font);
+  letter-spacing:.02em;
+}
+#demo .pump-settings-header {
+  position:absolute;
+  inset:68px 16px auto;
+  height:44px;
+  display:grid;
+  place-items:center;
+}
+#demo .pump-settings-header h1 {
+  margin:0;
+  font:500 16px/22px var(--font);
+  color:#240f1bd9;
+  outline:none;
+}
+#demo .pump-settings-header button {
+  position:absolute;
+  left:0;
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  border:1px solid #ffffffd9;
+  border-radius:50%;
+  background:linear-gradient(#edebea,#fffaf880);
+  box-shadow:0 4px 12px #00000006;
+}
+#demo .pump-settings-content {
+  position:absolute;
+  inset:125px 0 22px;
+  padding:14px 18px 24px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  overflow:auto;
+  scrollbar-width:none;
+}
+#demo .pump-settings-card {
+  overflow:hidden;
+  background:#fff;
+  border-radius:24px;
+}
+#demo .pump-settings-device {
+  margin-inline:1px 9px;
+  flex:none;
+  padding-inline:4px;
+  box-shadow:0 4px 12px #0000000a;
+}
+#demo .pump-settings-group h2 {
+  margin:0 0 16px 8px;
+  color:#9f969b;
+  font:400 14px/18px var(--font);
+}
+#demo .pump-settings-row {
+  width:100%;
+  min-height:49px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:0 16px;
+  text-align:left;
+  color:inherit;
+  font:inherit;
+  letter-spacing:inherit;
+  border:0;
+  background:none;
+}
+#demo .pump-settings-device .pump-settings-row { min-height:54px; }
+#demo .pump-settings-model,
+#demo .pump-settings-guide-label,
+#demo .pump-settings-trailing,
+#demo .pump-settings-charges { display:flex; align-items:center; gap:8px; }
+#demo .pump-settings-model { gap:18px; }
+#demo .pump-settings-device-badge { display:grid; place-items:center; width:50px; }
+#demo .pump-settings-model strong { display:block; font-size:16px; font-weight:500; margin-bottom:6px; }
+#demo .pump-settings-photo { position:relative; display:grid; place-items:center; width:50px; height:36px; overflow:hidden; }
+#demo .pump-settings-photo:not(.v3-photo) img { width:50px; height:36px; object-fit:contain; }
+#demo .pump-settings-photo.v3-photo img { position:absolute; width:187.14%; height:115%; max-width:none; left:-46.91%; top:-11.67%; }
+#demo .pump-settings-battery { display:grid; place-items:center; position:relative; height:14px; width:27.33px; }
+#demo .pump-settings-battery b { position:absolute; left:0; width:25px; text-align:center; font:500 11px/1 var(--font); color:white; }
+#demo .pump-settings-divider { height:0; margin-inline:16px; position:relative; }
+#demo .pump-settings-divider img { position:absolute; bottom:0; max-width:100%; opacity:.75; }
+#demo .pump-settings-brightness { padding:19px 16px 9px; }
+#demo .pump-settings-range { position:relative; height:65px; display:grid; align-items:center; }
+#demo .pump-settings-range img { position:absolute; max-width:100%; pointer-events:none; }
+#demo .pump-settings-range input { appearance:none; width:100%; height:44px; margin:0; background:transparent; cursor:pointer; }
+#demo .pump-settings-range input::-webkit-slider-runnable-track { height:8px; border-radius:999px; background:linear-gradient(to right,#ffb8c7,#770523 var(--brightness),#eee var(--brightness)); }
+#demo .pump-settings-range input::-webkit-slider-thumb { appearance:none; width:24px; height:24px; margin-top:-8px; border:1px solid #e4e2e3; border-radius:50%; background:#fff; box-shadow:0 2px 6px #00000012; }
+#demo .pump-settings-range[data-reference="true"] input { opacity:0; }
+#demo .pump-settings-range[data-reference="false"] img { display:none; }
+#demo .pump-settings-range:focus-within { outline:2px solid #97002d; outline-offset:2px; border-radius:8px; }
+#demo .pump-settings-row[role="switch"] { min-height:57px; }
+#demo .pump-settings-auto { margin-left:8px; padding:4px 8px; border:1px solid #e4e2e3; border-radius:24px; color:#9f969b; font:400 12px/14px var(--font); }
+#demo .pump-settings-switch { position:relative; width:42px; height:24px; flex:none; border-radius:20px; background:#e4e2e3; }
+#demo .pump-settings-switch::before { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:white; }
+#demo [aria-checked="true"] > .pump-settings-switch { background:#770523; }
+#demo [aria-checked="true"] > .pump-settings-switch::before { left:20px; }
+#demo .pump-settings-trailing { color:#9f969b; font-weight:400; gap:6px; }
+#demo .pump-settings-delete { width:100%; min-height:52px; flex:none; border:0; border-radius:28px; background:#fff; color:#eb4747; font:400 16px/20px var(--font); opacity:1; }
+#demo .pump-settings-home { position:absolute; left:50%; bottom:15px; width:134px; height:6px; translate:-50% 0; border-radius:5px; background:#240f1b30; pointer-events:none; }

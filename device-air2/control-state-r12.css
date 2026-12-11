@@ -1,0 +1,127 @@
+.c12-levels.c12-15 .v4-track .ticks{height:154px}
+.c12-levels.c12-15 .v4-track{height:170px}
+.c12-levels.c12-15 .v4-track .ticks i:nth-child(even){opacity:.42}
+.c12-levels.c12-5 .v4-track .ticks{height:134px}
+.c12-time{display:inline-flex;margin-left:10px;padding:3px 8px;border:1px solid rgba(119,5,35,.18);border-radius:10px;color:#7c4a58;font:400 12px/18px var(--font);vertical-align:2px}
+.c12-manual.expression .v4-mode-tabs button.active{background:linear-gradient(180deg,#75001f,#bd5a62)}
+.c12-auto .v4-auto-title{color:#3e0010}.c12-auto .v4-auto-line{color:#fff}
+.c12-auto.expression:after{background:radial-gradient(ellipse at 72% 110%,#7830c5,transparent 66%)!important}
+.c12-auto .r2-card-arrow img{transform:rotate(180deg)}
+
+#demo :is(.v4-controls,.m5-controls) > .air2-level-card {
+  flex:none;
+  position: relative;
+  display: grid;
+  grid-template-columns: 70px 84px 70px;
+  justify-content: space-around;
+  column-gap: 8px;
+  align-items: start;
+  height: 273px;
+  padding: 52px 20px 16px;
+  border-radius: 24px;
+  background: #fff;
+}
+#demo .air2-level-card h2,
+#demo .air2-speed-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #240f1b;
+  font: 500 14px/20px var(--font);
+}
+#demo .air2-level-card h2 { position: absolute; top: 16px; left: 20px; margin: 0; }
+#demo .air2-level-card h2 span { margin-left: -5px; color: #9f969b; font-weight: 400; }
+#demo .air2-level-card h2 img,
+#demo .air2-speed-card h2 img { width: 20px; height: 20px; object-fit: contain; }
+
+#demo .air2-level-card .v4-level > label,
+#demo .air2-level-card .v4-both > label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 18px;
+  margin: 0 0 12px;
+  color: rgba(36, 15, 27, .55);
+  font: 400 12px/18px var(--font);
+}
+#demo .air2-level-card .v4-both > label img { width: 14px; height: 14px; transform: none; }
+#demo .air2-level-card .v4-track { width: 70px; height: 170px; }
+#demo .air2-level-card .v4-track .ticks { top: 0; left: 19px; width: 32px; height: 170px; }
+#demo .air2-level-card .v4-track .ticks i { width: 32px; height: 1.5px; border-radius: 17px; background: #240f1b; opacity: .1; }
+#demo .air2-level-card .v4-track .ticks i:nth-child(even) { opacity: .3; }
+#demo .air2-level-card .v4-track .ticks i.level-tick-active { background: #90253f; opacity: .2; }
+#demo .air2-level-card .v4-track .ticks i.level-tick-active:nth-child(even) { background: #240f1b; opacity: 1; }
+#demo .air2-level-card .v4-level-value {
+  width: 70px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  background: linear-gradient(#770422, #b8545e);
+  box-shadow: 0 10px 16px rgba(36, 15, 27, .1);
+  font: 500 16px/34px var(--font);
+}
+#demo .air2-level-card[data-level-max="9"] .v4-level-value { transform:translateY(-50%); }
+@media (prefers-reduced-motion:no-preference) {
+  #demo .air2-level-card[data-level-max="9"] .v4-level-value { transition:top 160ms ease-out; }
+}
+#demo .air2-level-card :is(.v4-track,.v4-both-hit):focus-visible { outline:2px solid #770523; outline-offset:3px; }
+#demo .air2-level-card .v4-both-box {
+  width: 84px;
+  height: 170px;
+  border-radius: 19px;
+  background: linear-gradient(rgba(36, 15, 27, .04), rgba(36, 15, 27, .06));
+}
+#demo .air2-level-card .v4-both-knob {
+  left: 7px;
+  width: 70px;
+  height: 36px;
+  border-radius: 31px;
+  background: #fff;
+  box-shadow: 0 10px 16px rgba(36, 15, 27, .1);
+}
+#demo .air2-level-card .v4-both-knob img { width: 18px; height: 18px; }
+
+#demo .v4-controls > .air2-speed-card {
+  padding: 16px 20px;
+  height: 138px;
+  border-radius: 24px;
+  background: #fff;
+}
+#demo .air2-speed-card h2 { margin: 0 0 16px; }
+#demo .air2-speed-options {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+}
+#demo .air2-speed-options::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+  border-radius: 99px;
+  background: rgba(36, 15, 27, .04);
+}
+#demo .air2-speed-options button {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: #948b91;
+  font: 400 12px/18px var(--font);
+  text-align: center;
+  cursor: pointer;
+}
+#demo .air2-speed-icon { display: grid; place-items: center; height: 36px; border-radius: 31px; }
+#demo .air2-speed-icon img { width: 20px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .22; }
+#demo .air2-speed-options button[aria-pressed="true"] .air2-speed-icon { background: #fff; box-shadow: 0 4px 8px rgba(36, 15, 27, .08); }
+#demo .air2-speed-options button[aria-pressed="true"] img { opacity: 1; }
+#demo .air2-speed-options button[aria-pressed="true"] .air2-speed-label {
+  color: #240f1b;
+  font-size: 14px;
+  font-weight: 500;
+}
+#demo .air2-speed-options button:focus-visible { outline: 2px solid #97002d; outline-offset: 2px; }

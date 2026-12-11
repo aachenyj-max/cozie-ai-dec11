@@ -1,0 +1,60 @@
+/* Figma UI Kit menu 1860:32280 and selected item 1855:31491. */
+#demo .h7-dock-copy { position:relative; }
+#demo .pump-model-toggle {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#fff;
+  font:500 16px/22px var(--font);
+  letter-spacing:.32px;
+}
+#demo .pump-model-toggle img { width:18px; height:18px; }
+#demo .pump-model-menu {
+  position:absolute;
+  bottom:calc(100% + 8px);
+  left:-16px;
+  z-index:2;
+  width:238px;
+  max-width:calc(100vw - 30px);
+  padding:10px 16px;
+  border-radius:34px;
+  background:rgba(249,249,249,.92);
+  box-shadow:1.25px 0 0 -.75px #d0d0d0,-1.25px 0 0 -.75px #d0d0d0,0 0 0 .5px #e8e8e8,0 8px 15px rgba(0,0,0,.02);
+  backdrop-filter:blur(16px);
+}
+#demo .pump-model-menu button {
+  display:flex;
+  width:100%;
+  min-height:42px;
+  align-items:center;
+  gap:6px;
+  padding:0 8px 0 6px;
+  border:0;
+  border-radius:14px;
+  background:transparent;
+  color:#240f1b;
+  font:400 16px/22px var(--font);
+  letter-spacing:.32px;
+  text-align:left;
+}
+#demo .pump-model-menu button:hover { background:rgba(36,15,27,.05); }
+#demo .pump-model-menu button:focus-visible { outline:2px solid #850025; outline-offset:-2px; }
+#demo .pump-model-toggle:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+#demo .pump-model-check {
+  display:grid;
+  width:24px;
+  flex:0 0 24px;
+  place-items:center;
+}
+#demo .h7-model-pair img {
+  inset:0!important;
+  width:40px!important;
+  height:40px!important;
+  object-fit:contain;
+}
+@media (max-width:370px) {
+  #demo .pump-model-menu { left:auto; right:-24px; }
+}

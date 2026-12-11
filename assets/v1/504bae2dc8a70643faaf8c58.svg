@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame" clip-path="url(#clip0_0_92)">
+<path id="Vector" d="M10 20C15.5228 20 20 15.5228 20 10C20 4.47715 15.5228 0 10 0C4.47715 0 0 4.47715 0 10C0 15.5228 4.47715 20 10 20Z" fill="#A6384D"/>
+<g id="Vector_2">
+<path d="M10 5.5V10.5Z" fill="black"/>
+<path d="M10 5.5V10.5" stroke-width="1.8" stroke-linecap="round" stroke="white"/>
+</g>
+<path id="Vector_3" d="M10 15.1C10.6075 15.1 11.1 14.6075 11.1 14C11.1 13.3925 10.6075 12.9 10 12.9C9.39249 12.9 8.9 13.3925 8.9 14C8.9 14.6075 9.39249 15.1 10 15.1Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_0_92">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

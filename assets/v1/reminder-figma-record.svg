@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Schedule / Others 4">
+<g clip-path="url(#clip0_0_154)">
+<g id="Ellipse 23018" filter="url(#filter0_i_0_154)">
+<circle cx="16" cy="16" r="16" fill="url(#paint0_linear_0_154)"/>
+</g>
+<g id="Icon / Timer">
+<path id="Subtract" d="M16 10.6667C19.3137 10.6667 22 13.353 22 16.6667C21.9998 19.9802 19.3136 22.6667 16 22.6667C12.6864 22.6667 10.0002 19.9802 10 16.6667C10 13.353 12.6863 10.6667 16 10.6667ZM16 13.1667C15.724 13.1668 15.5 13.3906 15.5 13.6667V16.3757L13.4189 17.5661C13.1794 17.703 13.0958 18.0081 13.2324 18.2477C13.3695 18.4872 13.6754 18.5711 13.915 18.4342L16.248 17.1012C16.4037 17.0123 16.4999 16.8459 16.5 16.6667V13.6667C16.5 13.3906 16.276 13.1668 16 13.1667Z" fill="#552C95"/>
+<path id="Ellipse 6230" d="M12.0003 10.5195C11.1438 11.078 10.4113 11.8105 9.85286 12.667M20.0003 10.5195C20.8568 11.078 21.5893 11.8105 22.1477 12.667" stroke-linecap="round" stroke-linejoin="round" stroke="#552C95"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_i_0_154" x="0" y="0" width="32" height="34.6667" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2.66667"/>
+<feGaussianBlur stdDeviation="5.33333"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_154"/>
+</filter>
+<linearGradient id="paint0_linear_0_154" x1="16" y1="0" x2="16" y2="32" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C8BDFF"/>
+<stop offset="1" stop-color="#F4F2FF"/>
+</linearGradient>
+<clipPath id="clip0_0_154">
+<path d="M0 16C0 7.16344 7.16344 0 16 0V0C24.8366 0 32 7.16344 32 16V16C32 24.8366 24.8366 32 16 32V32C7.16344 32 0 24.8366 0 16V16Z" fill="white"/>
+</clipPath>
+</defs>
+</svg>

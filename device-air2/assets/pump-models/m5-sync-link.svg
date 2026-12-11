@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15.75" height="9.625" viewBox="0 0 15.75 9.625" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group 427319665">
+<g id="Rectangle 34624829">
+<use xlink:href="#stroke0_0_69" stroke="white"/>
+<use xlink:href="#stroke0_0_69" stroke="#3C3D40"/>
+<use xlink:href="#stroke0_0_69" stroke="#B37175"/>
+</g>
+<g id="Vector 109">
+<use xlink:href="#stroke1_0_69" stroke="white"/>
+<use xlink:href="#stroke1_0_69" stroke="#3C3D40"/>
+<use xlink:href="#stroke1_0_69" stroke="#B37175"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_69" d="M10.5 0.875H10.9375C13.1121 0.875 14.875 2.63788 14.875 4.8125C14.875 6.98712 13.1121 8.75 10.9375 8.75H10.5M5.25 0.875H4.8125C2.63788 0.875 0.875 2.63788 0.875 4.8125C0.875 6.98712 2.63788 8.75 4.8125 8.75H5.25" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="stroke1_0_69" d="M5.2516 4.81242H9.62661" stroke-width="1.75" stroke-linecap="round"/>
+</defs>
+</svg>

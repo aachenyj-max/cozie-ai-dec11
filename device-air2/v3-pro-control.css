@@ -1,0 +1,226 @@
+/* V3 Pro dock 776:15850 and control artwork 790:19338. */
+#demo .h7-v3-pro-dock .h7-dock-device {
+  gap:16px;
+  align-items:center;
+}
+#demo .h7-dock-console {
+  width:54px;
+  height:40px;
+  object-fit:contain;
+}
+#demo .h7-v3-pro-dock .h7-battery > b:empty,
+#demo .d4-battery > b:empty { display:none; }
+#demo .h7-v3-pro-dock .h7-dock-divider { display:none; }
+#demo .h7-v3-pro-dock .h7-dock-mode { height:80px; padding:12px 0; align-items:center; }
+#demo .h7-v3-pro-dock .r37-dock-label { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; }
+#demo .h7-v3-pro-dock .r37-dock-label em { width:auto; margin:0; line-height:20px; }
+#demo .v3-pro-control:not(.has-c36-notice) {
+  background:#f9f7f5!important;
+}
+#demo .v3-pro-console {
+  position:absolute;
+  z-index:2;
+  top:106px;
+  left:50%;
+  width:180px;
+  height:180px;
+  translate:-50% 0;
+  object-fit:contain;
+}
+#demo .v3-pro-control > .v3-pro-controls {
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+#demo .v3-pro-mode-card {
+  display:grid;
+  grid-template-rows:36px minmax(0,1fr);
+  flex:none;
+  gap:8px;
+  height:118px;
+  padding:8px 16px 14px;
+  border-radius:24px;
+  background:white;
+}
+#demo .v3-pro-mode-card > .r49-boost__program {
+  align-self:center;
+  margin-inline:4px;
+}
+#demo .v3-pro-mode-heading {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:36px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#240f1b;
+  font:500 14px/20px var(--font);
+}
+#demo .v3-pro-mode-heading img { width:17px; height:17px; }
+#demo .v3-pro-mode-heading .v3-pro-mode-chevron {
+  width:9px;
+  height:14px;
+  margin-inline-start:auto;
+  rotate:180deg;
+  filter:brightness(0) saturate(100%) invert(36%) sepia(17%) saturate(1141%) hue-rotate(290deg);
+}
+#demo .v3-pro-clock {
+  padding:1px 6px;
+  border:1px solid #eee3e6;
+  border-radius:8px;
+  color:#6d233a;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+#demo :is(.v3-pro-mode-options,.v3-pro-speed-options) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:4px;
+  border-radius:18px;
+  background:#240f1b0c;
+}
+#demo :is(.v3-pro-mode-options,.v3-pro-speed-options) button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  border:0;
+  border-radius:14px;
+  background:none;
+  color:#746871;
+  font:500 14px/20px var(--font);
+}
+#demo .v3-pro-mode-options img { width:21px; height:21px; }
+#demo :is(.v3-pro-mode-options,.v3-pro-speed-options) button[aria-pressed="true"] {
+  background:white;
+  color:#240f1b;
+  box-shadow:0 3px 8px #240f1b14;
+}
+#demo .v3-pro-speed-options {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+#demo .v3-pro-controls > .air2-speed-card {
+  flex:none;
+  margin:0;
+}
+#demo .v3-pro-controls > .air2-level-card { margin:0; }
+#demo .v3-pro-control > .v4-home-indicator { display:block; }
+#demo .v3-pro-control button:focus-visible {
+  outline:2px solid #770523;
+  outline-offset:2px;
+}
+
+/* Lactation record / AI plan segmented control. */
+#demo .h7-lactation-tabs {display:flex;align-items:center;gap:4px;height:40px;padding:4px;border-radius:20px;background:#f9f7f5;box-sizing:border-box}
+#demo .h7-lactation-tabs button {display:flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 9px;border:1px solid transparent;border-radius:16px;background:transparent;color:#7c6f76;font:400 14px/18px var(--font);white-space:nowrap;cursor:pointer}
+#demo .h7-lactation-tabs button[aria-selected="true"] {border-color:#e9e7e8;background:#fff;color:#770523;font-weight:500}
+#demo .h7-lactation-tabs img {width:18px;height:18px;flex:none}
+#demo .h7-lactation-tabs [data-lactation-tab="record"] {width:89px;font-weight:500}
+#demo .h7-lactation-tabs [data-lactation-tab="plan"] {gap:8px;padding-inline:7px 8px}
+#demo .h7-lactation-tabs [data-lactation-tab="plan"][aria-selected="true"] {font-weight:400}
+#demo .h7-lactation-tabs button:focus-visible,#demo .h7-plan-create:focus-visible {outline:2px solid #770523;outline-offset:2px}
+#demo .h7-home .v4-lactation {
+  display:grid;
+  grid-template-rows:auto 1fr;
+  grid-template-columns:minmax(0,1fr);
+  height:auto;
+  min-height:303px;
+}
+/* Both panels size the same grid row so switching also preserves the scroll range. */
+#demo .h7-lactation-panel {
+  display:flow-root;
+  grid-area:2 / 1;
+  align-self:start;
+  min-width:0;
+}
+#demo .h7-lactation-panel[hidden] {
+  display:flow-root!important;
+  visibility:hidden;
+}
+#demo .h7-home .v4-lactation:has(.h7-plan-panel:not([hidden])) {
+  background:linear-gradient(#fbeaee, #faf0f3 50%, #f9f3f5);
+}
+#demo .h7-plan-panel {margin-inline:-4px}
+#demo .h7-lactation-tabs [data-lactation-tab="record"][aria-selected="false"] img {
+  opacity:.55;
+}
+#demo .h7-plan-experts {
+  display:block;
+  width:min(276px,100%);
+  height:auto;
+  aspect-ratio:3 / 1;
+  margin:5px auto 0;
+  transform:translateX(-2px);
+  border-radius:10px;
+  object-fit:cover;
+  mask:url('./assets/lactation-plan-experts-mask.svg') 33.333% 100% / 94.565% 81.522% no-repeat;
+}
+#demo .h7-plan-benefits {
+  counter-reset:lactation-benefits;
+  margin:22px 0 0 5px;
+  padding:0;
+  list-style:none;
+  font-family:"Cozie Home Aeonik", var(--font);
+}
+#demo .h7-plan-benefits li:not(:last-child)::after {
+  content:"";
+  position:absolute;
+  top:10px;
+  bottom:-10px;
+  left:9.5px;
+  width:1px;
+  background:#e8d9de;
+}
+#demo .h7-plan-benefits li {
+  position:relative;
+  counter-increment:lactation-benefits;
+  min-height:46px;
+  padding:0 0 5px 28px;
+}
+#demo .h7-plan-benefits li:last-child {min-height:0;padding-bottom:0}
+#demo .h7-plan-benefits li::before {
+  content:counter(lactation-benefits);
+  position:absolute;
+  z-index:1;
+  top:0;
+  left:0;
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#f0d7e0;
+  color:#770523;
+  font-size:12px;
+  font-weight:500;
+  line-height:16px;
+}
+#demo .h7-plan-benefits strong {
+  display:block;
+  color:#240f1b;
+  font-size:12px;
+  font-weight:500;
+  line-height:15px;
+  letter-spacing:.24px;
+}
+#demo .h7-plan-benefits p {
+  margin:2px 0 0;
+  color:#7c6f76;
+  font-size:10px;
+  line-height:12px;
+  letter-spacing:.1px;
+}
+#demo .h7-plan-create {
+  display:block;
+  width:67px;
+  height:36px;
+  margin:0 0 0 auto;
+  border:0;
+  border-radius:18px;
+  background:#770523;
+  color:#fff;
+  font:500 13px/14px var(--font);
+  cursor:pointer;
+}

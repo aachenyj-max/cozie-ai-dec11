@@ -1,0 +1,268 @@
+/* Figma node 47:14373 — Air 2 log-card correction. */
+.r47-log {
+  left:50%!important;
+  width:min(100%,402px)!important;
+  height:582px!important;
+  transform:translateX(-50%);
+}
+.r47-log .r47-log-amounts {
+  position:relative;
+  display:grid;
+  grid-template-columns:140px 48px 140px;
+  align-items:start;
+  justify-content:center;
+  margin:25px auto 0;
+}
+.r47-log .r47-single-amount {
+  grid-template-columns:48px 140px 48px;
+}
+.r47-log .r47-single-amount .r47-log-wrap { grid-column:2; }
+.r47-log .r47-single-amount .r47-measure { grid-column:3; }
+.r47-single-amount .r37-log-vessel > .r47-single-side-label {
+  position:absolute;
+  z-index:3;
+  top:46%;
+  left:50%;
+  width:auto;
+  height:auto;
+  transform:translate(-50%,-50%);
+  font:600 20px/1 Georgia,serif;
+  color:#770523;
+  pointer-events:none;
+}
+.r47-single-amount .r47-log .r47-voice-icon {
+  left:auto;
+  right:calc(50% + 75px);
+  transform:none;
+}
+.r47-voice-icon {
+  position:absolute;
+  z-index:1;
+  bottom:-4px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:48px;
+  height:48px;
+  padding:0 9px;
+  border-radius:999px;
+  border:0.706px solid #ffadc5;
+  background:#fff;
+
+  color:#fff;
+  overflow:visible;
+  cursor:pointer;
+  touch-action:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.r47-voice-icon::before { content:''; position:absolute; width:70.59px; height:70.59px; left:50%; top:50%; transform:translate(-50%,-50%); background:url('./assets/voice-figma/shadow.svg') center / contain no-repeat; pointer-events:none; }
+.r47-voice-icon:focus-visible { outline:2px solid #bd8599; outline-offset:2px; }
+.r47-voice-icon[aria-pressed="true"] { width:66px; }
+.r47-voice-art { position:absolute; inset:0; border-radius:inherit; overflow:hidden; pointer-events:none; }
+.r47-voice-art span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background-repeat:no-repeat; background-position:center; background-size:contain; }
+.r47-voice-art-base { width:100%; height:100%; background-size:100% 100%!important; background-image:url('./assets/voice-figma/base.svg'); }
+.r47-voice-art-top { width:68.23px; height:68.23px; margin:-5px 0 0 -3px; background-image:url('./assets/voice-figma/glow-top.svg'); }
+.r47-voice-art-center { width:56.23px; height:56.23px; mix-blend-mode:multiply; background-image:url('./assets/voice-figma/glow-center.svg'); }
+.r47-voice-art-left { width:56.23px; height:56.23px; margin:-22px 0 0 -18px; background-image:url('./assets/voice-figma/glow-left.svg'); }
+.r47-voice-art-bottom { width:68.23px; height:68.23px; margin:22px 0 0 16px; background-image:url('./assets/voice-figma/glow-bottom.svg'); }
+.r47-voice-symbol { position:relative; display:grid; place-items:center; width:24px; height:24px; flex:none; }
+.r47-voice-symbol svg { width:22px; height:22px; }
+.r47-voice-icon[aria-pressed="true"] .r47-voice-symbol { visibility:hidden; }
+.r47-voice-details { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); opacity:0; }
+.r47-voice-icon[aria-pressed="true"] .r47-voice-details { opacity:1; }
+.r47-voice-bars { display:flex; align-items:center; gap:2px; height:14px; }
+.r47-voice-icon .r47-voice-bars i { width:2px; height:2px; border-radius:999px; background:#fff; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .r47-voice-icon { transition:width .4s ease; }
+  .r47-voice-details { transition:opacity .4s ease; }
+  .r47-voice-icon[aria-pressed="true"] .r47-voice-bars i {
+    animation:r47-voice-pulse 1s ease-in-out calc(var(--bar-index) * .05s) infinite;
+  }
+}
+@keyframes r47-voice-pulse {
+  0%, 100% { height:2px; }
+  33.333% { height:var(--bar-peak); }
+  66.667% { height:var(--bar-fall); }
+}
+.r47-log-vessel {
+  position:relative;
+  width:140px;
+  height:160px;
+  margin:0 auto;
+  overflow:visible;
+  isolation:isolate;
+}
+.r47-log-base {
+  position:absolute;
+  z-index:1;
+  top:0;
+  left:4px;
+  width:132px;
+  height:149px;
+  object-fit:fill;
+}
+.r47-log-vessel[data-r47-vessel] {
+  cursor:ns-resize;
+  touch-action:none;
+  user-select:none;
+}
+/* The milk SVG exported from Figma is a separate layer. Clip that original
+   layer instead of recreating its surface with a CSS ellipse. */
+.r47-log-liquid {
+  position:absolute;
+  z-index:2;
+  top:0;
+  left:4px;
+  display:block;
+  width:132px;
+  height:149px;
+  object-fit:fill;
+  pointer-events:none;
+  -webkit-clip-path:inset(calc(100% - var(--fill)) 0 0 0);
+  clip-path:inset(calc(100% - var(--fill)) 0 0 0);
+  transition:-webkit-clip-path .28s ease,clip-path .28s ease;
+  will-change:clip-path;
+}
+.r47-log-vessel button {
+  position:absolute;
+  z-index:4;
+  top:var(--knob-top);
+  left:46px;
+  display:flex;
+  width:48px;
+  height:48px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  border:0;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 10px 10px rgba(36,15,27,.12);
+  transform:translateY(-50%);
+  touch-action:none;
+  cursor:ns-resize;
+  user-select:none;
+}
+.r47-log-vessel button img { width:12px; height:12px; object-fit:contain; }
+.r47-log .v4-amount-number { min-width:130px; margin-top:20px; }
+.r47-measure {
+  display:flex;
+  height:160px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  color:#a69ba1;
+  font-size:10px;
+  line-height:1;
+}
+.r47-measure > span { display:flex; height:92px; flex-direction:column; justify-content:space-between; }
+.r47-measure i { display:block; width:8px; height:1px; border-radius:2px; background:#b8b0b4; }
+.r47-log .v4-duration b { display:flex; align-items:center; gap:8px; }
+/* Exported Figma chevron has a 13.5 × 7.5 viewBox; never stretch it to the old 24 px square. */
+.r47-log .v4-duration b img { display:block; width:14px!important; height:8px!important; flex:0 0 14px; object-fit:contain; }
+/* Preserve the original r37 exported wave liquid; only replace its invalid
+   mixed-unit height calculation with the pixel value supplied by log-r47.js. */
+.r47-log .r37-log-fill{z-index:2!important;top:1px!important;bottom:auto!important;height:149px!important;overflow:hidden!important;background:transparent!important;clip-path:path('M21.7782 20.2023C47.9416 -7.05753 84.3181 -6.40869 109.797 20.2023C135.818 47.3798 139.574 98.0257 115.268 126.587C90.9626 155.148 40.6123 155.148 16.3065 126.587C-7.99932 98.0257 -4.27742 47.3501 21.7782 20.2023Z')!important;transform:scale(.94)!important;transform-origin:50% 50%!important}
+.r47-log .r37-log-fill::after{position:absolute;z-index:1;top:calc(139px - var(--fill-px));right:0;bottom:0;left:0;border-radius:50% 50% 0 0/5px 5px 0 0;background:linear-gradient(180deg,#fff,rgba(255,255,255,.84));content:""}
+.r47-log .r37-log-fill img{display:none!important}
+.r47-log:has([data-r47-duration-toggle][aria-expanded="true"]) {
+  height:800px!important;
+  max-height:100%;
+  overflow-y:auto;
+}
+.r47-log:has([data-r47-duration-toggle][aria-expanded="true"]) .v4-save {
+  margin-bottom:32px;
+}
+.r47-duration-picker {
+  margin-top:32px;
+  border-radius:28px;
+  background:#fff;
+}
+.r47-log .r47-duration-picker .v4-duration {
+  margin-top:0;
+  background:transparent;
+}
+.r47-duration-picker [aria-expanded="true"] img {
+  transform:rotate(180deg);
+}
+.r47-duration-wheels {
+  --wheel-row:32px;
+  position:relative;
+  display:flex;
+  justify-content:center;
+  padding:14px 16px 12px;
+}
+.r47-duration-wheels[hidden] { display:none; }
+.r47-duration-wheels::before {
+  position:absolute;
+  top:93px;
+  right:16px;
+  left:16px;
+  height:34px;
+  border-radius:20px;
+  background:#ededed;
+  content:"";
+  pointer-events:none;
+}
+.r47-wheel {
+  position:relative;
+  width:88px;
+  height:192px;
+  box-sizing:border-box;
+  padding-block:80px;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  scroll-snap-type:y mandatory;
+  scrollbar-width:none;
+  mask-image:linear-gradient(transparent, #000 38%, #000 62%, transparent);
+  color:#704956;
+  font-variant-numeric:tabular-nums;
+}
+.r47-wheel:focus-visible { outline:2px solid #97002d; outline-offset:-2px; }
+.r47-wheel-option {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  height:var(--wheel-row);
+  padding-left:30px;
+  scroll-snap-align:center;
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+}
+.r47-wheel-option.is-selected { color:#3e0010; font-size:22px; }
+.r47-wheel-option small { visibility:hidden; font-size:14px; }
+.r47-wheel-option.is-selected small { visibility:visible; }
+
+.r47-voice-status {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+.r47-voice-toast {
+  position:absolute;
+  z-index:5;
+  bottom:52px;
+  left:50%;
+  translate:-50% 0;
+  width:max-content;
+  max-width:calc(100% - 16px);
+  box-sizing:border-box;
+  padding:13px 17px;
+  border:1px solid #35353b80;
+  border-radius:10px;
+  background:#35353be6;
+  box-shadow:0 8px 40px #0000001f;
+  color:#fff;
+  font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro",sans-serif;
+  pointer-events:none;
+}

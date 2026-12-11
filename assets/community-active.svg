@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <circle id="planet" cx="12" cy="12" r="9.75"/>
+    <clipPath id="planet-clip"><use href="#planet"/></clipPath>
+    <path id="orbit" d="M16.3531 3.96844C18.4674 2.78785 20.1421 2.41651 20.8638 3.13692C22.2855 4.55608 19.4706 9.67447 14.5766 14.5691C9.68263 19.4638 4.56282 22.2814 3.14116 20.8622C2.43564 20.1579 2.77351 18.5426 3.89106 16.4957"/>
+  </defs>
+  <use href="#planet" fill="#770523"/>
+  <g fill="none" stroke-width="1.5" stroke-linecap="round">
+    <use href="#orbit" stroke="#770523"/>
+    <use href="#orbit" stroke="#fff" clip-path="url(#planet-clip)"/>
+  </g>
+</svg>
