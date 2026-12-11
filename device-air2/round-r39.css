@@ -7,7 +7,7 @@
 /* Notification is an overlay: it never changes the product-row layout. Negative delay preserves state across timer re-renders. */
 #demo .v4-control.has-c36-notice:before{z-index:2!important;inset:0!important;background:linear-gradient(180deg,rgba(255,218,220,.94) 0%,rgba(255,229,177,.9) 33%,rgba(255,244,204,.62) 57%,rgba(249,247,245,0) 75%)!important;animation:r39-notice-bg 3.3s ease both!important;animation-delay:calc(-1 * var(--notice-age,0s))!important;pointer-events:none}
 #demo .c36-notice{z-index:7!important;top:120px!important;right:34px!important;left:34px!important;min-height:62px!important;animation:r39-notice-copy 3.3s ease both!important;animation-delay:calc(-1 * var(--notice-age,0s))!important;pointer-events:none}#demo .c36-notice p{max-width:316px!important;font-size:13px!important;line-height:20px!important}
-#demo .v4-control.has-c36-notice .v4-pump-row{top:164px!important}
+#demo .v4-control.has-c36-notice:not(:has(> .c36-letdown)) .v4-pump-row{top:164px!important}
 @keyframes r39-notice-bg{0%,7%{opacity:0}15%,84%{opacity:1}100%{opacity:0}}@keyframes r39-notice-copy{0%,8%{opacity:0;transform:translateY(8px)}17%,84%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}
 /* Transparent Boss target extends above and below the visible grey rail. */
 .v4-both-hit{width:120px!important;height:204px!important;margin:-17px -18px!important}

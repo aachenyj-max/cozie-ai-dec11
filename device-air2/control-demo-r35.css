@@ -10,7 +10,7 @@
 #demo .v4-control.has-c36-notice:before{position:absolute;z-index:0;inset:0;opacity:0;background:linear-gradient(180deg,#ffdadc 0%,#fff0bf 37%,rgba(249,247,245,0) 64%);animation:c36-bg 3.6s ease both;content:""}
 #demo .c36-notice{position:absolute;z-index:6;top:127px;right:29px;left:29px;min-height:43px;display:grid;place-items:center;text-align:center;pointer-events:none;animation:c36-notice 3.6s ease both}
 #demo .c36-notice p{max-width:296px;margin:0;color:#694b45;font-size:12px;line-height:17px;font-weight:500}
-#demo .v4-control.has-c36-notice .v4-pump-row{top:183px!important}
+#demo .v4-control.has-c36-notice:not(:has(> .c36-letdown)) .v4-pump-row{top:183px!important}
 @keyframes c36-bg{0%{opacity:0}13%,78%{opacity:1}100%{opacity:0}}
 @keyframes c36-notice{0%,12%{opacity:0;transform:translateY(8px)}22%,76%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-4px)}}
 /* Pause freezes every fluid layer, without resetting the accumulated fill. */
