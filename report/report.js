@@ -67,8 +67,8 @@ function setupNarration(demo, buttons) {
   const speech = intro.querySelector('p');
   const rabbit = intro.querySelector('.onboarding-avatar img');
   const narrate = createNarrator(speech, rabbit);
-  narrate(firstLine, false);
-  return (text = firstLine, animate) => narrate(text, animate);
+  narrate(false, firstLine);
+  return (text = firstLine, animate) => narrate(animate, text);
 }
 
 function setupInlineNarration(buttons, template) {
@@ -78,16 +78,25 @@ function setupInlineNarration(buttons, template) {
   const avatar = template.querySelector('.onboarding-avatar').cloneNode(true);
   avatar.classList.add('inline-step-rabbit');
   list.before(track);
-  track.append(list, avatar);
+  const lastList = buttons.at(-1).closest('.demo-steps');
+  // The rabbit travels across the before, after, and reference lists as one group.
+  for (let group = list; group;) {
+    const next = group.nextElementSibling;
+    track.append(group);
+    if (group === lastList) break;
+    group = next;
+  }
+  avatar.hidden = !buttons[0].parentElement.hasAttribute('aria-current');
+  track.append(avatar);
 
   const entries = buttons.map(button => {
     const description = button.parentElement.querySelector('.demo-step-description');
     const fullText = description.querySelector('span');
-    const text = fullText.textContent;
     fullText.dataset.narrationText = '';
     const stream = document.createElement('span');
     stream.dataset.narrationStream = '';
     stream.setAttribute('aria-hidden', 'true');
+    stream.inert = true;
     const speech = document.createElement('div');
     speech.className = 'inline-step-copy';
     speech.append(fullText, stream);
@@ -98,7 +107,7 @@ function setupInlineNarration(buttons, template) {
     row.className = 'inline-step-narration';
     row.append(perch, speech);
     description.append(row);
-    return {perch, text, narrate:createNarrator(speech)};
+    return {perch, narrate:createNarrator(speech)};
   });
   let active = entries[0];
   let position;
@@ -125,8 +134,9 @@ function setupInlineNarration(buttons, template) {
 
   return (_text, animate, index) => {
     const entry = entries[index];
+    avatar.hidden = false;
     if (entry !== active) {
-      active.narrate(active.text, false);
+      active.narrate(false);
       active = entry;
       cancelAnimationFrame(travel);
       travel = undefined;
@@ -153,7 +163,7 @@ function setupInlineNarration(buttons, template) {
       travel = undefined;
       settle();
     }
-    entry.narrate(entry.text, animate);
+    entry.narrate(animate);
   };
 }
 
@@ -163,12 +173,12 @@ function createNarrator(speech, rabbit, jumpHeight = 22) {
   let frame;
   let hop;
 
-  return (text, animate) => {
+  return (animate, text) => {
     cancelAnimationFrame(frame);
     hop?.cancel();
-    fullText.textContent = text;
+    if (rabbit) fullText.textContent = text;
     speech.classList.toggle('is-streaming', animate);
-    stream.textContent = animate ? '' : text;
+    stream.replaceChildren();
     if (!animate) return;
 
     hop = rabbit?.animate([
@@ -179,17 +189,31 @@ function createNarrator(speech, rabbit, jumpHeight = 22) {
       {transform:'translateY(-3px) scale(.99,1.02)', offset:.89, easing:'ease-in'},
       {transform:'translateY(0) scale(1)', offset:1}
     ], {duration:650});
-    const characters = Array.from(text);
+    stream.append(...Array.from(fullText.childNodes, node => node.cloneNode(true)));
+    const walker = document.createTreeWalker(stream, NodeFilter.SHOW_TEXT);
+    const runs = [];
+    let length = 0;
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const characters = Array.from(node.textContent);
+      runs.push({node, characters, start:length});
+      length += characters.length;
+      node.textContent = '';
+    }
     let startedAt;
     let displayed = 0;
     function reveal(now) {
       startedAt ??= now;
-      const count = Math.min(characters.length, 1 + Math.floor((now - startedAt) / 28));
+      const count = Math.min(length, 1 + Math.floor((now - startedAt) / 28));
       if (count !== displayed) {
-        stream.textContent = characters.slice(0, count).join('');
+        for (const {node, characters, start} of runs) {
+          if (count > start && displayed < start + characters.length) {
+            node.textContent = characters.slice(0, count - start).join('');
+          }
+        }
         displayed = count;
       }
-      if (count < characters.length) frame = requestAnimationFrame(reveal);
+      if (count < length) frame = requestAnimationFrame(reveal);
       else speech.classList.remove('is-streaming');
     }
     frame = requestAnimationFrame(reveal);
@@ -458,7 +482,7 @@ function setupDemo(demo) {
     showDemoStep(steps, index);
     if (!buttons[index] || narratedStep === index) return;
     narratedStep = index;
-    narrate?.(buttons[index].dataset.narration, !reducedMotion.matches);
+    narrate?.(buttons[index].dataset.narration, !reducedMotion.matches, index);
   }
 
   function showChart(visible) {
