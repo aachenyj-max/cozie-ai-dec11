@@ -195,7 +195,6 @@ h2,h3,p { margin:0; }
   padding:10px 12px;
   border:1px solid #ead8df;
   border-radius:12px;
-  background:var(--pink);
   color:var(--body);
   font-size:13px;
   line-height:1.6;
@@ -212,7 +211,7 @@ h2,h3,p { margin:0; }
   height:8px;
   border:solid #ead8df;
   border-width:0 0 1px 1px;
-  background:inherit;
+  background:var(--white);
   transform:rotate(45deg);
 }
 @media (max-width:850px) {

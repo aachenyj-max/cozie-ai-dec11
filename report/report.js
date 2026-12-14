@@ -61,15 +61,25 @@ function setupOnboardingNarration(demo) {
   const fullText = speech.querySelector('[data-narration-text]');
   const stream = speech.querySelector('[data-narration-stream]');
   const greeting = fullText.textContent;
+  const rabbit = demo.querySelector('.onboarding-avatar img');
   let frame;
+  let hop;
 
   return (text = greeting, animate) => {
     cancelAnimationFrame(frame);
+    hop?.cancel();
     fullText.textContent = text;
     speech.classList.toggle('is-streaming', animate);
     stream.textContent = animate ? '' : text;
     if (!animate) return;
 
+    hop = rabbit.animate([
+      {transform:'translateY(0) scale(1)', offset:0},
+      {transform:'translateY(2px) scale(1.06,.94)', offset:.16},
+      {transform:'translateY(-10px) scale(.98,1.03)', offset:.47},
+      {transform:'translateY(1px) scale(1.035,.97)', offset:.78},
+      {transform:'translateY(0) scale(1)', offset:1}
+    ], {duration:480, easing:'ease-in-out'});
     const characters = Array.from(text);
     let startedAt;
     let displayed = 0;
