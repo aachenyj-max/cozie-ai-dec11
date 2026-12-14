@@ -211,9 +211,16 @@ h2,h3,p { margin:0; }
   line-height:1.6;
 }
 .onboarding-intro p span { grid-area:1/1; min-width:0; }
-.onboarding-intro [data-narration-stream] { display:none; }
-.onboarding-intro .is-streaming [data-narration-text] { opacity:0; }
-.onboarding-intro .is-streaming [data-narration-stream] { display:block; }
+.inline-step-narration { display:grid; grid-template-columns:42px minmax(0,1fr); align-items:center; column-gap:9px; min-height:0; overflow:hidden; }
+.inline-step-narration .onboarding-avatar { grid-column:1; grid-row:1; margin:10px 0 10px 9px; }
+.inline-step-copy { display:grid; grid-column:2; grid-row:1; min-width:0; margin:4px 10px 10px 0; }
+.inline-step-copy span { grid-area:1/1; min-width:0; padding:0; }
+.demo-steps li[aria-current] .inline-step-copy span { margin:0; }
+:is(.onboarding-intro,.inline-step-copy) [data-narration-stream] { display:none; }
+:is(.onboarding-intro,.inline-step-copy) .is-streaming [data-narration-text],
+.inline-step-copy.is-streaming [data-narration-text] { opacity:0; }
+.onboarding-intro .is-streaming [data-narration-stream],
+.inline-step-copy.is-streaming [data-narration-stream] { display:block; }
 .onboarding-intro p::before {
   content:"";
   position:absolute;

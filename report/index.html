@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=9c3a55a72d15">
-  <script src="report.js?v=3c127262809c" defer></script>
+  <link rel="stylesheet" href="report.css?v=4b57a9bb4d41">
+  <script src="report.js?v=2195424685c0" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -44,7 +44,7 @@
         </section>
         <section class="stage" id="open-app" aria-labelledby="open-title">
           <h2 id="open-title">首次登录</h2>
-          <div class="demo" data-gif-demo>
+          <div class="demo" data-gif-demo data-inline-narration>
             <div class="demo-visual teaching-visual">
               <div class="teaching-camera-stage">
                 <div class="phone teaching-camera" data-frame="overview">
@@ -72,12 +72,14 @@
                   <div class="demo-step-description" id="open-app-celebration" aria-hidden="true"><span>问答结束时，小兔子撒花庆祝，随后引导用户连接设备。</span></div>
                 </li>
               </ol>
-              <div class="onboarding-intro">
-                <div class="onboarding-avatar">
-                  <img src="../assets/cozie-ip-happy.png" width="768" height="786" alt="">
+              <template id="report-narration-template">
+                <div class="onboarding-intro">
+                  <div class="onboarding-avatar">
+                    <img src="../assets/cozie-ip-happy.png" width="768" height="786" alt="">
+                  </div>
+                  <p><span data-narration-text>嗨，我是 Cozie！先认识一下，怎么称呼你呀？</span><span data-narration-stream aria-hidden="true"></span></p>
                 </div>
-                <p><span data-narration-text>嗨，我是 Cozie！先认识一下，怎么称呼你呀？</span><span data-narration-stream aria-hidden="true"></span></p>
-              </div>
+              </template>
             </div>
           </div>
         </section>

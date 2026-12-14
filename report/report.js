@@ -56,23 +56,60 @@ function showDemoStep(steps, index) {
 }
 
 function setupNarration(demo, buttons) {
-  let intro = demo.querySelector('.onboarding-intro');
+  const inline = demo.hasAttribute('data-inline-narration');
   const firstLine = buttons[0]?.dataset.narration;
-  if (!intro && firstLine) {
-    intro = document.querySelector('#open-app .onboarding-intro').cloneNode(true);
-    demo.querySelector('.demo-details').append(intro);
-  }
-  if (!intro) return;
+  if (!inline && !firstLine) return;
+  const template = document.querySelector('#report-narration-template').content;
+  if (inline) return setupInlineNarration(buttons, template);
+
+  const intro = template.firstElementChild.cloneNode(true);
+  demo.querySelector('.demo-details').append(intro);
   const speech = intro.querySelector('p');
+  const rabbit = intro.querySelector('.onboarding-avatar img');
+  const narrate = createNarrator(speech, rabbit);
+  narrate(firstLine, false);
+  return (text = firstLine, animate) => narrate(text, animate);
+}
+
+function setupInlineNarration(buttons, template) {
+  const avatar = template.querySelector('.onboarding-avatar').cloneNode(true);
+  const rabbit = avatar.querySelector('img');
+  const entries = buttons.map(button => {
+    const description = button.parentElement.querySelector('.demo-step-description');
+    const fullText = description.querySelector('span');
+    const text = fullText.textContent;
+    fullText.dataset.narrationText = '';
+    const stream = document.createElement('span');
+    stream.dataset.narrationStream = '';
+    stream.setAttribute('aria-hidden', 'true');
+    const speech = document.createElement('div');
+    speech.className = 'inline-step-copy';
+    speech.append(fullText, stream);
+    const row = document.createElement('div');
+    row.className = 'inline-step-narration';
+    row.append(speech);
+    description.append(row);
+    return {row, text, narrate:createNarrator(speech, rabbit, 9)};
+  });
+  const initial = entries[0];
+  initial.row.prepend(avatar);
+  let active = initial;
+  return (_text, animate, index) => {
+    const entry = entries[index];
+    if (entry !== active) active.narrate(active.text, false);
+    entry.row.prepend(avatar);
+    entry.narrate(entry.text, animate);
+    active = entry;
+  };
+}
+
+function createNarrator(speech, rabbit, jumpHeight = 22) {
   const fullText = speech.querySelector('[data-narration-text]');
   const stream = speech.querySelector('[data-narration-stream]');
-  const greeting = firstLine ?? fullText.textContent;
-  fullText.textContent = greeting;
-  const rabbit = demo.querySelector('.onboarding-avatar img');
   let frame;
   let hop;
 
-  return (text = greeting, animate) => {
+  return (text, animate) => {
     cancelAnimationFrame(frame);
     hop?.cancel();
     fullText.textContent = text;
@@ -83,7 +120,7 @@ function setupNarration(demo, buttons) {
     hop = rabbit.animate([
       {transform:'translateY(0) scale(1)', offset:0, easing:'ease-in'},
       {transform:'translateY(3px) scale(1.1,.87)', offset:.14, easing:'ease-out'},
-      {transform:'translateY(-22px) scale(.97,1.06)', offset:.44, easing:'ease-in'},
+      {transform:`translateY(${-jumpHeight}px) scale(.97,1.06)`, offset:.44, easing:'ease-in'},
       {transform:'translateY(2px) scale(1.085,.90)', offset:.76, easing:'ease-out'},
       {transform:'translateY(-3px) scale(.99,1.02)', offset:.89, easing:'ease-in'},
       {transform:'translateY(0) scale(1)', offset:1}
@@ -180,7 +217,7 @@ function setupGifDemo(demo) {
     galleries.forEach(({element}, index) => { element.hidden = index !== activeStep; });
     gallery?.frames.forEach((button, index) => button.setAttribute('aria-pressed', String(index === activeFrame)));
     showDemoStep(steps, activeStep);
-    narrate?.(buttons[activeStep].dataset.narration, visible && !reducedMotion.matches);
+    narrate?.(buttons[activeStep].dataset.narration, visible && !reducedMotion.matches, activeStep);
     if (camera) {
       const frame = visible || slide.dataset.still ? (slide.dataset.focus ?? 'overview') : 'overview';
       const focusDelay = visible && !reducedMotion.matches ? Number(slide.dataset.focusDelay ?? 0) : 0;
