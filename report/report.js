@@ -62,6 +62,7 @@ function setupGifDemo(demo) {
   const viewport = camera?.parentElement ?? image;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
+  const narrate = setupOnboardingNarration(demo);
   const hasStill = buttons.some(button => button.dataset.still);
   const galleries = new Map([...demo.querySelectorAll('[data-still-gallery]')].map(element => {
     const step = buttons.findIndex(button => button.getAttribute('aria-controls') === element.dataset.stillGallery);
@@ -100,6 +101,7 @@ function setupGifDemo(demo) {
     galleries.forEach(({element}, index) => { element.hidden = index !== activeStep; });
     gallery?.frames.forEach((button, index) => button.setAttribute('aria-pressed', String(index === activeFrame)));
     showDemoStep(steps, activeStep);
+    narrate?.(buttons[activeStep].dataset.narration, visible && !reducedMotion.matches);
     if (camera) {
       const frame = visible || slide.dataset.still ? (slide.dataset.focus ?? 'overview') : 'overview';
       const focusDelay = visible && !reducedMotion.matches ? Number(slide.dataset.focusDelay ?? 0) : 0;
