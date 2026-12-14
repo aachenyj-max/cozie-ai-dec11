@@ -562,12 +562,16 @@
   function controlSignature() {
     /* flowKind changes are paint-only. Including them here rebuilt both flow
        labels and restarted their entrance animation during ordinary ticks. */
-    return [state.page, state.modal || '', state.mode, !!state.auto, state.selectedProgram || '', Number(state.rhythmIndex) || 0, !!state.running, !!state.paused, state.levelL, state.levelR, state.speed, state.m5Side, state.m5Synced, pumpControlNotice()?.id, pumpLevelCoach()?.messageStartedAt].join('|');
+    const coach = pumpLevelCoach();
+    // During coaching, paint level changes in place so the live message stays mounted.
+    const levels = coach && coach.stage !== 'initial' ? '' : `${state.levelL}:${state.levelR}`;
+    return [state.page, state.modal || '', state.mode, !!state.auto, state.selectedProgram || '', Number(state.rhythmIndex) || 0, !!state.running, !!state.paused, levels, state.speed, state.m5Side, state.m5Synced, pumpControlNotice()?.id, coach?.messageStartedAt].join('|');
   }
   function updateRunningControl() {
     var host = document.querySelector('#demo > .v4-control');
     if (!host) return false;
     if (host.classList.contains('m5-control')) { window.M5Control.update(host); return true; }
+    if (pumpLevelCoach()) renderPumpRailValues(host);
     window.air2UpdateMeasurements?.(host);
     var timerText = time(state.timer || 0);
     var timer = host.querySelector('.auto-mode-clock,.v4-time,.r49-boost__timer,.r43-boost-time');

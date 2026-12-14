@@ -3,19 +3,6 @@
   var rail=null,boss=null;
   let levelSwipe = null;
   function limit(element) { return Number(element.closest('[data-level-max]')?.dataset.levelMax) || 15; }
-  function renderRailValues(){
-    document.querySelectorAll('#demo .v4-track[data-side]').forEach(function(track){
-      var max=limit(track), key=track.dataset.side==='r'?'levelR':'levelL';
-      var value=clampPumpLevel(state[key],max), pill=track.querySelector('.v4-level-value');
-      if(!pill)return;
-      pill.textContent=String(value);
-      pill.style.top=pumpLevelPosition(value,max);
-      track.setAttribute('aria-valuenow',value);
-      track.querySelectorAll('.ticks i').forEach(function(tick,index){
-        tick.classList.toggle('level-tick-active',index>=max-value);
-      });
-    });
-  }
   function paintBoss(delta){
     if(!boss)return;
     boss.el.dataset.drag=String(delta);
@@ -30,7 +17,7 @@
     event.preventDefault();event.stopImmediatePropagation();
     var rect=rail.el.getBoundingClientRect();
     state[rail.key]=clampPumpLevel(limit(rail.el) * (1 - (event.clientY-rect.top)/rect.height),limit(rail.el));
-    renderRailValues();
+    renderPumpRailValues();
   }
   function bossValue(event){
     if(!boss||event.pointerId!==boss.id)return;
@@ -54,7 +41,7 @@
     levelSwipe = null;
     if (step) {
       for (const key of keys) state[key] = clampPumpLevel(state[key] + step, 9);
-      renderRailValues();
+      renderPumpRailValues();
       if (updatePumpLevelCoachLevels()) v4View();
     }
     event.preventDefault();

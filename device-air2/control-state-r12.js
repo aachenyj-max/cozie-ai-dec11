@@ -15,6 +15,22 @@ function pumpLevelPosition(value, max) {
   return max === 9 ? `calc(.75px + (100% - 1.5px) * ${fraction})` : Math.round(fraction * 134) + 'px';
 }
 
+function renderPumpRailValues(container = root) {
+  for (const track of container.querySelectorAll('.v4-track[data-side]')) {
+    const max = Number(track.getAttribute('aria-valuemax'));
+    const value = clampPumpLevel(track.dataset.side === 'r' ? state.levelR : state.levelL, max);
+    if (track.getAttribute('aria-valuenow') === String(value)) continue;
+    const pill = track.querySelector('.v4-level-value');
+    if (!pill) continue;
+    pill.textContent = String(value);
+    pill.style.top = pumpLevelPosition(value,max);
+    track.setAttribute('aria-valuenow',value);
+    track.querySelectorAll('.ticks i').forEach((tick,index) => {
+      tick.classList.toggle('level-tick-active',index >= max-value);
+    });
+  }
+}
+
 v4Track = function (side, value, max = 15) {
   const label = side.toUpperCase();
   const ticks = Array.from({length: max + 1}, (_, index) =>
@@ -64,7 +80,7 @@ function air2ManualSpeedCard(selected, guided = false) {
 const pumpLevelRestRabbit = './assets/device-assistant/reminder-rabbit.png';
 
 const pumpCoachLineDuration = 620;
-const pumpCoachAdviceDelay = 1750;
+const pumpCoachAdviceDelay = 1500;
 const pumpCoachFollowUpDelay = pumpCoachAdviceDelay + pumpCoachLineDuration + 130;
 const pumpCoachLetdownDelay = 3000;
 const pumpCoachMaskDuration = 680;
@@ -78,10 +94,13 @@ function updatePumpLevelCoachLevels() {
   const coach = pendingPumpLevelCoach();
   if (!coach || (state.levelL === coach.left && state.levelR === coach.right)) return false;
 
-  coach.stage = state.levelL < coach.left || state.levelR < coach.right ? 'lowered' : 'raised';
+  const nextStage = state.levelL < coach.left || state.levelR < coach.right ? 'lowered' : 'raised';
+  if (coach.stage !== nextStage) {
+    coach.stage = nextStage;
+    coach.messageStartedAt = performance.now();
+  }
   coach.left = state.levelL;
   coach.right = state.levelR;
-  coach.messageStartedAt = performance.now();
   return true;
 }
 
