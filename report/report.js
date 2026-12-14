@@ -1,11 +1,11 @@
 (() => {
   const timeline = document.querySelector('.timeline-content');
   const links = [...timeline.querySelectorAll('a')];
-  const stages = links.map(link => document.querySelector(link.hash));
-  let selectedAnchor = links.findIndex(link => link.hash === location.hash);
+  const stages = [...document.querySelectorAll('.stages > .stage')];
+  let selectedAnchor = stages.findIndex(stage => '#' + stage.id === location.hash);
 
   window.addEventListener('hashchange', () => {
-    selectedAnchor = links.findIndex(link => link.hash === location.hash);
+    selectedAnchor = stages.findIndex(stage => '#' + stage.id === location.hash);
     updateTimeline();
   });
   for (const type of ['wheel','touchmove','keydown']) {
@@ -23,12 +23,15 @@
       const target = stages[selectedAnchor]?.getBoundingClientRect();
       current = target && target.top >= 0 && target.top < innerHeight ? selectedAnchor : stages.length - 1;
     }
-    links.forEach((link, index) => {
-      stages[index].classList.toggle('is-current', index === current);
-      if (index === current) link.setAttribute('aria-current', 'location');
+    stages.forEach((stage, index) => stage.classList.toggle('is-current', index === current));
+    const activeStage = stages[current];
+    const activeHash = '#' + (activeStage.dataset.timelineAnchor ?? activeStage.id);
+    const activeLink = links.find(link => link.hash === activeHash);
+    links.forEach(link => {
+      if (link === activeLink) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-    const activeRow = links[current].parentElement;
+    const activeRow = activeLink.parentElement;
     timeline.style.setProperty('--timeline-offset', `-${activeRow.offsetTop + activeRow.offsetHeight / 2}px`);
   }
 

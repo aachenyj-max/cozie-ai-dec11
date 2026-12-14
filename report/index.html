@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=843773bd43ca">
-  <script src="report.js?v=933c0dc885a3" defer></script>
+  <link rel="stylesheet" href="report.css?v=c766feac121a">
+  <script src="report.js?v=6c580d32d92f" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -16,47 +16,20 @@
   </header>
   <main id="top">
     <div class="journey wrap">
-      <nav class="timeline" aria-label="首次吸乳时间线">
+      <nav class="timeline" aria-labelledby="timeline-title">
         <span class="timeline-axis" aria-hidden="true"></span>
         <span class="timeline-marker" aria-hidden="true"></span>
         <div class="timeline-content">
-          <h2>首次使用</h2>
+          <h2 id="timeline-title">v1.0基础服务+数字智能化</h2>
           <ol>
-            <li><a href="#open-app" aria-current="location">首次打开 App</a></li>
-            <li><a href="#connect">完成设备添加</a></li>
-            <li><a href="#prepare">准备吸乳</a></li>
-            <li><a href="#pumping">开始吸乳</a></li>
-            <li><a href="#finish">完成首次吸乳</a></li>
+            <li><a href="#connect" aria-current="location">开箱激活</a></li>
+            <li><a href="#open-app">首次登录</a></li>
+            <li><a href="#prepare">智能吸乳Workflow</a></li>
+            <li><a href="#finish">个性化调节</a></li>
           </ol>
         </div>
       </nav>
       <div class="stages">
-        <section class="stage" id="open-app" aria-labelledby="open-title">
-          <h2 id="open-title">首次打开 App</h2>
-          <p>Home 的 Reminders 提醒用户添加设备、开始吸乳，或与 Cozie AI 对话。</p>
-          <div class="stage-route"><div><p>Home → Reminders → Start → 选择设备类型</p></div></div>
-          <div class="demo" data-replay-delay="3600">
-            <div class="demo-visual">
-              <div class="phone">
-                <iframe data-src="../index.html?v=0eb467c1f027&amp;cozie=report-demo&amp;demo=home-preview#v1/nudge" title="从首页提醒进入添加设备的演示" tabindex="-1"></iframe>
-              </div>
-            </div>
-            <div class="demo-details">
-              <h3>从提醒开始添加设备</h3>
-              <ul class="demo-steps">
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-1" disabled>Reminders</button>
-                  <div class="demo-step-description" id="demo-step-1" aria-hidden="true"><span>点击添加设备提醒旁的 Start，直接进入设备类型选择页。</span></div>
-                </li>
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-2" disabled>选择设备类型</button>
-                  <div class="demo-step-description" id="demo-step-2" aria-hidden="true"><span>进入设备类型选择页后，Check Your Device 会提醒先打开设备。</span></div>
-                </li>
-              </ul>
-              <p class="demo-status" role="status" hidden></p>
-            </div>
-          </div>
-        </section>
         <section class="stage stage-feature" id="connect" aria-labelledby="connect-title">
           <h2 id="connect-title">完成设备添加</h2>
           <p>从设备列表打开 V3 的设备助手。用户可以跳过引导进入控制页，有需要时再从 Cozie AI 回看。</p>
@@ -86,6 +59,32 @@
                   <div class="demo-step-description" id="demo-step-7" aria-hidden="true"><span>点击 Quick start guide，回到设备助手欢迎页。</span></div>
                 </li>
               </ol>
+              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+        </section>
+        <section class="stage" id="open-app" aria-labelledby="open-title">
+          <h2 id="open-title">首次打开 App</h2>
+          <p>Home 的 Reminders 提醒用户添加设备、开始吸乳，或与 Cozie AI 对话。</p>
+          <div class="stage-route"><div><p>Home → Reminders → Start → 选择设备类型</p></div></div>
+          <div class="demo" data-replay-delay="3600">
+            <div class="demo-visual">
+              <div class="phone">
+                <iframe data-src="../index.html?v=0eb467c1f027&amp;cozie=report-demo&amp;demo=home-preview#v1/nudge" title="从首页提醒进入添加设备的演示" tabindex="-1"></iframe>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>从提醒开始添加设备</h3>
+              <ul class="demo-steps">
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-1" disabled>Reminders</button>
+                  <div class="demo-step-description" id="demo-step-1" aria-hidden="true"><span>点击添加设备提醒旁的 Start，直接进入设备类型选择页。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="demo-step-2" disabled>选择设备类型</button>
+                  <div class="demo-step-description" id="demo-step-2" aria-hidden="true"><span>进入设备类型选择页后，Check Your Device 会提醒先打开设备。</span></div>
+                </li>
+              </ul>
               <p class="demo-status" role="status" hidden></p>
             </div>
           </div>
@@ -123,7 +122,7 @@
             </div>
           </div>
         </section>
-        <section class="stage stage-feature" id="pumping" aria-labelledby="pumping-title">
+        <section class="stage stage-feature" id="pumping" aria-labelledby="pumping-title" data-timeline-anchor="prepare">
           <h2 id="pumping-title">开始吸乳</h2>
           <p>点击 Start Pumping 后，Cozie AI 先在控制页打招呼。演示随后模拟低电量和吸乳超过 30 分钟两种情况。</p>
           <div class="demo" data-replay-delay="6000">
