@@ -257,6 +257,10 @@ h2,h3,p { margin:0; }
   .timeline a { transition:opacity .2s ease; }
   .demo-step-description { transition:grid-template-rows .22s ease,opacity .18s ease; }
 }
+@keyframes insight-detail-zoom {
+  0%,100% { scale:1; }
+  35%,68% { scale:1.045; }
+}
 
 .stage-route { display:grid; grid-template-rows:0fr; opacity:0; }
 .stage-route > div { overflow:hidden; }
@@ -285,10 +289,4 @@ h2,h3,p { margin:0; }
 @media (prefers-reduced-motion:no-preference) {
   .finish-demo .phone { transition:width .58s cubic-bezier(.25,.65,.3,1); }
   .finish-demo .phone iframe { transition-property:transform,left; }
-}
-@media (prefers-reduced-motion:no-preference) {
-}
-@keyframes insight-detail-zoom {
-  0%,100% { scale:1; }
-  35%,68% { scale:1.045; }
 }
