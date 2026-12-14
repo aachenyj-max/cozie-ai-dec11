@@ -220,6 +220,45 @@ function createNarrator(speech, rabbit, jumpHeight = 22) {
   };
 }
 
+function setupWorkflowZoom(demo) {
+  const preview = demo.querySelector('[data-workflow-preview]');
+  if (!preview) return;
+  const dialog = demo.closest('section').querySelector('.workflow-zoom');
+  const pane = dialog.querySelector('.workflow-zoom-content');
+  const image = pane.querySelector('img');
+  const zoomOut = dialog.querySelector('[data-workflow-zoom-out]');
+  const zoomIn = dialog.querySelector('[data-workflow-zoom-in]');
+  const scales = [1, 1.5, 2, 3, 4];
+  let level = 0;
+
+  function setZoom(next) {
+    const ratio = scales[next] / scales[level];
+    const x = (pane.scrollLeft + pane.clientWidth / 2) * ratio - pane.clientWidth / 2;
+    const y = (pane.scrollTop + pane.clientHeight / 2) * ratio - pane.clientHeight / 2;
+    level = next;
+    image.style.width = scales[level] * 100 + '%';
+    pane.scrollTo(x, y);
+    zoomOut.disabled = level === 0;
+    zoomIn.disabled = level === scales.length - 1;
+  }
+
+  zoomOut.addEventListener('click', () => setZoom(level - 1));
+  zoomIn.addEventListener('click', () => setZoom(level + 1));
+  preview.addEventListener('click', event => {
+    if (!preview.hasAttribute('href') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    image.src = preview.href;
+    dialog.showModal();
+    setZoom(0);
+    pane.scrollTo(0, 0);
+  });
+
+  return source => {
+    if (source === 'pumping-workflow-events.jpg') preview.href = source;
+    else preview.removeAttribute('href');
+  };
+}
+
 function setupGifDemo(demo) {
   const image = demo.querySelector('img');
   const video = demo.querySelector('[data-chapter-video]');
@@ -229,6 +268,7 @@ function setupGifDemo(demo) {
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
   const narrate = setupNarration(demo, buttons);
+  const updateWorkflowPreview = setupWorkflowZoom(demo);
   const keepStep = demo.hasAttribute('data-keep-step') || buttons.some(button => button.dataset.still);
   const autoplaySteps = buttons.flatMap((button, index) => button.hasAttribute('data-manual-step') ? [] : [index]);
   const galleries = new Map([...demo.querySelectorAll('[data-still-gallery]')].map(element => {
@@ -258,6 +298,7 @@ function setupGifDemo(demo) {
     activeStep = index;
     activeFrame = frame;
     activeSlide = galleries.get(index)?.frames[frame] ?? buttons[index];
+    updateWorkflowPreview?.(activeSlide.dataset.still);
     if (video) {
       const clip = activeSlide.dataset.video;
       image.hidden = Boolean(clip);

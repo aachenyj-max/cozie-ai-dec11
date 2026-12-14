@@ -135,7 +135,8 @@ h2,h3,p { margin:0; }
 .insight-slides button[aria-pressed="true"]::before { background:#782843; }
 #pumping .demo-visual { position:relative; }
 #pumping .phone:has(img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"],[src="pumping-workflow-events.jpg"])) { position:static; }
-#pumping .phone img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"],[src="pumping-workflow-events.jpg"]) {
+#pumping .phone img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"]),
+#pumping [data-workflow-preview][href] {
   position:absolute;
   inset:50% auto auto 50%;
   width:min(90%,360px);
@@ -326,3 +327,18 @@ h2,h3,p { margin:0; }
 
 #pumping .pumping-design-result { display:block; margin-block-start:8px; color:var(--ink); }
 #pumping .pumping-workflow-link { color:#770523; text-decoration:underline; }
+#pumping [data-workflow-preview]:not([href]) { display:contents; }
+#pumping [data-workflow-preview][href] { display:block; }
+#pumping [data-workflow-preview][href] img { height:auto; border-radius:inherit; }
+#pumping [data-workflow-preview][href] img { cursor:zoom-in; }
+#pumping [data-workflow-preview]:focus-visible img { outline:2px solid #770523; outline-offset:4px; }
+.workflow-zoom { width:min(960px,calc(100% - 24px)); max-width:none; max-height:calc(100dvh - 24px); padding:0; border:1px solid var(--line); border-radius:16px; background:white; color:var(--ink); }
+.workflow-zoom[open] { display:flex; flex-direction:column; overflow:hidden; }
+.workflow-zoom::backdrop { background:#24121dcc; }
+.workflow-zoom-bar,.workflow-zoom-controls { display:flex; align-items:center; gap:8px; }
+.workflow-zoom-bar { justify-content:space-between; padding:8px 12px; border-bottom:1px solid var(--line); }
+.workflow-zoom-bar h3 { font:600 14px/1.4 var(--sans); }
+.workflow-zoom-controls button { min-width:38px; min-height:40px; border:1px solid var(--line); border-radius:8px; background:var(--white); color:var(--ink); cursor:pointer; }
+.workflow-zoom-controls button:disabled { opacity:.45; cursor:default; }
+.workflow-zoom-content { min-height:0; overflow:auto; overscroll-behavior:contain; }
+.workflow-zoom-content img { display:block; width:100%; max-width:none; height:auto; }
