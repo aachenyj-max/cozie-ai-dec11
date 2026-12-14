@@ -26,7 +26,8 @@
     if (overlay) overlay.remove();
     var data = steps()[step], target = screen.querySelector(data.selector);
     if (!target) return close();
-    var scroller = target.closest('.m5-controls, .v4-controls');
+    const pageScrolls = getComputedStyle(screen).overflowY === 'auto';
+    var scroller = pageScrolls ? screen : target.closest('.m5-controls, .v4-controls');
     if (scroller) {
       if (step >= 2) {
         var scale = scroller.getBoundingClientRect().height / scroller.clientHeight || 1;
@@ -36,7 +37,7 @@
     overlay = document.createElement('div');
     overlay.className = 'beginner-guide';
     overlay.innerHTML = '<div class="beginner-guide-spot"></div><section class="beginner-guide-card" role="dialog" aria-modal="true" aria-labelledby="beginner-guide-title"><h2 id="beginner-guide-title"></h2><p></p><div class="beginner-guide-actions"><span></span><div><button type="button" data-guide-skip>Skip</button><button type="button" data-guide-next></button></div></div></section>';
-    screen.appendChild(overlay);
+    (pageScrolls ? screen.parentElement : screen).appendChild(overlay);
     var card = overlay.querySelector('.beginner-guide-card');
     card.querySelector('h2').textContent = data.title;
     card.querySelector('p').textContent = data.body;

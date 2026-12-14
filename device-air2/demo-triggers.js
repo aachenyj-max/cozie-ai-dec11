@@ -4,14 +4,17 @@
   var BASE_FLOW = 0.002 * 28.3495;
   var DEMO_MILK_ACCEL = 14;
   var fitTimers = [];
+  let levelCoachTimer;
   // Air 2 V2.0 sensor profile. Scale its two envelopes to the demo bowl capacity.
   var FLOW_TRACE = [[0,0],[40,0],[60,2],[85,20],[110,26],[135,30],[160,24],
     [190,26],[225,22],[265,25],[300,19],[340,17],[380,16],[410,15],
     [445,13],[480,10],[520,8],[560,6],[600,3],[640,1.2],
     [680,2],[710,9],[730,6],[760,3],[790,9],[810,5],[840,15],
     [865,10],[890,5],[920,8],[950,4],[990,2],[1040,1],[1120,.2],[1200,0]];
+  const EXPRESSION_DURATION_MS = 7000;
   var DEEP_EXPRESSION_SECONDS = 180;
   var NATURAL_LETDOWNS = [[60,545],[600,945]];
+  var NATURAL_FLOW_TIME_SCALE = 2;
   var fullAt = {l:1100,r:1113};
   var demoFlow = {};
   for (var side of ['l','r']) {
@@ -51,12 +54,12 @@
     };
   }
 
-  function advanceAutoFlow(s, scale = 1) {
+  function advanceAutoFlow(s, scale = 1, holdAt = Infinity) {
     var from=s.demoLetdownSampleAt||0;
     var progress=s.demoFlowElapsed||0;
     var flow=s.demoBowlFlow||(s.demoBowlFlow={l:0,r:0});
     for (var t=from+1;t<=s.timer;t++) {
-      const next = progress + 1 / scale;
+      const next = Math.min(progress + 1 / scale, holdAt);
       for (var side of ['l','r']) {
         var key=side==='l'?'milkL':'milkR';
         const sample = milkBetween(side, progress, next);
@@ -103,6 +106,55 @@
     return !!(s.auto && !s.selectedProgram && window.Air2PumpModels.supportsAutoSwitch());
   }
   function isActive(s){ return !!(s && s.running && !s.modal); }
+  function schedulePumpLevelCoach(s) {
+    clearTimeout(levelCoachTimer);
+    s.pumpLevelCoach = null;
+    const maxLevel = Number(root.querySelector('.air2-level-card')?.dataset.levelMax) || 15;
+    if (!window.Air2PumpModels.supportsAutoSwitch() || (s.levelL >= maxLevel && s.levelR >= maxLevel)) return;
+    const pending = {left:s.levelL, right:s.levelR, visible:false, stage:'initial', messageStartedAt:0};
+    s.pumpLevelCoach = pending;
+
+    function showCoach() {
+      if (pendingPumpLevelCoach() !== pending || s.endingPending) return;
+      const phone = root.closest('#air2-phone-shell');
+      const screen = root.querySelector(':scope > .v4-control');
+      const source = screen?.querySelector('.pump-control-header .cozie-control-entry img');
+      const otherNotice = s.controlNotice && s.controlNotice.kind !== 'pumping-start';
+      if (s.paused || s.modal || s.page !== 'control' || !source || !phone ||
+          otherNotice || phone.classList.contains('cozie-sheet-open')) {
+        levelCoachTimer = setTimeout(showCoach, 250);
+        return;
+      }
+
+      const from = source.getBoundingClientRect();
+      const flightDuration = from.width && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 960 : 0;
+      pending.visible = true;
+      pending.appearedAt = performance.now();
+      pending.messageStartedAt = pending.appearedAt + flightDuration;
+      if (s.controlNotice?.kind === 'pumping-start') s.controlNotice = null;
+      paint();
+      const coach = root.querySelector('.pump-level-coach');
+      const rabbit = coach?.querySelector('.pump-level-coach-rabbit img');
+      if (!rabbit || !flightDuration) return;
+
+      const flight = animatePumpCoachRabbit(phone, source, from, rabbit.getBoundingClientRect(), flightDuration);
+      if (!flight) return;
+      flight.onfinish = () => {
+        const landing = root.querySelector('.pump-level-coach');
+        if (!landing) return;
+        landing.querySelector('.pump-level-coach-rabbit').animate(
+          [{transform:'translateY(-5px) scale(1.04 .94)'},{transform:'none'}],
+          {duration:210,easing:'ease-out'}
+        );
+        landing.querySelector('.pump-level-coach-bubble').animate(
+          [{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],
+          {duration:260,easing:'ease-out'}
+        );
+      };
+    }
+    levelCoachTimer = setTimeout(showCoach, 2000);
+  }
+
   function beginSession(s) {
     s.page = 'control';
     s.modal = null;
@@ -113,16 +165,20 @@
     s.milkR = 0;
     if (s.auto || s.selectedProgram) s.mode = 'stimulation';
     s.letdownPhase = 'baseline';
+    s.automaticLetdownDelayMs = 0;
+    s.automaticExpressionRemainingMs = 0;
     if (s.selectedProgram) s.programStartedAt = s.timer;
     s.deepExpressionStartedAt = null;
     s.endingPending = false;
     s.stoppedSides = {l:false,r:false};
-    s.flowRate = BASE_FLOW;
-    s.flowKind = 'low';
+    const waitingForLetdown = detectsLetdown(s);
+    s.flowRate = waitingForLetdown ? 0 : BASE_FLOW;
+    s.flowKind = waitingForLetdown ? 'none' : 'low';
     s.air2LastPhysicsAt = Date.now();
     s.air2SessionEnded = false;
     window.Air2Report?.start(s);
     showTimedControlNotice(s, 'pumping-start', 'I’m right here with you.');
+    schedulePumpLevelCoach(s);
     if (window.air2DemoRun) window.air2DemoRun = {prompted:false,autoMoved:false,finishing:false,lastMilkTick:0};
   }
   function resetBasePlan(s){ s.mode='stimulation'; s.selectedProgram=null; s.reportRhythmStages=null; s.rhythmIndex=0; s.rhythmSequence=['stimulation','expression','stimulation','expression']; s.letdownPhase='baseline'; s.letdownEventAt=null; s.letdownStableSince=null; s.noMilkSince=null; s.letdownSuggestionShown=false; s.manualEndSuggestionShown=false; s.flowRate=BASE_FLOW; s.flowKind='low'; }
@@ -166,6 +222,7 @@
     s.demoLetdownRound=(s.demoLetdownRound||0)+1;
     s.letdownPhase='active';
     s.mode='expression';
+    s.automaticExpressionRemainingMs = EXPRESSION_DURATION_MS;
     if (s.demoLetdownRound === 1) s.deepExpressionStartedAt = s.timer;
     window.Air2Report?.letdown(s);
     showTimedControlNotice(s, 'letdown', 'Let-down detected. Switched to Expression mode.');
@@ -174,10 +231,36 @@
   function finishLetdown(s) {
     if(s.letdownPhase!=='active')return false;
     s.letdownPhase='ended';
+    s.automaticExpressionRemainingMs = 0;
     s.deepExpressionStartedAt=null;
     s.mode='stimulation';
     window.Air2Report?.endLetdown(s,'detected');
     showTimedControlNotice(s, 'letdown', 'Let-down has ended. Switched to Stimulation mode.');
+    return true;
+  }
+  function advanceAutomaticPumping(elapsedMs) {
+    const s = st();
+    if (s?.automaticLetdownDelayMs > 0) {
+      const msSinceConfirmation = performance.now() - s.automaticLetdownConfirmedAt;
+      const activeSinceConfirmation = Math.min(elapsedMs, msSinceConfirmation);
+      s.automaticLetdownDelayMs = Math.max(0, s.automaticLetdownDelayMs - activeSinceConfirmation);
+      if (s.automaticLetdownDelayMs > 0 || !detectsLetdown(s)) return false;
+      const phase = s.letdownPhase;
+      physics();
+      return s.letdownPhase !== phase;
+    }
+    if (!s?.automaticExpressionRemainingMs || s.letdownPhase !== 'active' || !detectsLetdown(s)) return false;
+    if (s.mode !== 'expression') {
+      s.automaticExpressionRemainingMs = 0;
+      return false;
+    }
+    s.automaticExpressionRemainingMs = Math.max(0, s.automaticExpressionRemainingMs - elapsedMs);
+    if (s.automaticExpressionRemainingMs > 0) return false;
+
+    s.mode = 'mixed';
+    s.deepExpressionStartedAt = null;
+    window.Air2Report?.sample(s);
+    showTimedControlNotice(s, 'letdown', 'Switched to Protection mode.');
     return true;
   }
   function physics(){ var s=st(), now=Date.now(); if(!s||!s.running||s.paused||s.endingPending) return;
@@ -197,11 +280,18 @@
     if (presetProgram) {
       advanceAutoFlow(s, air2ProgramDuration(s) / 1200);
     } else if (autoLetdown) {
-      advanceAutoFlow(s);
-      var round=s.demoLetdownRound||0;
-      var elapsedInDemo=s.demoFlowElapsed;
-      if(s.letdownPhase==='active' && elapsedInDemo>=NATURAL_LETDOWNS[round-1]?.[1])finishLetdown(s);
-      else if(elapsedInDemo>=NATURAL_LETDOWNS[round]?.[0])startLetdown(s);
+      const round = s.demoLetdownRound || 0;
+      const nextLetdown = NATURAL_LETDOWNS[round]?.[0];
+      const holdingLetdown = s.letdownPhase !== 'active' &&
+        (Boolean(pendingPumpLevelCoach()) || s.automaticLetdownDelayMs > 0);
+      // Keep sampling at the last pre-let-down point so releasing the hold cannot skip ahead.
+      advanceAutoFlow(s, NATURAL_FLOW_TIME_SCALE, holdingLetdown ? nextLetdown : Infinity);
+      const elapsedInDemo = s.demoFlowElapsed;
+      if (s.letdownPhase === 'active') {
+        if (elapsedInDemo >= NATURAL_LETDOWNS[round - 1][1]) finishLetdown(s);
+      } else if (!holdingLetdown && elapsedInDemo >= nextLetdown) {
+        startLetdown(s);
+      }
     } else {
       s.demoBowlFlow=null;
       var elapsed=Math.max(.25,Math.min(2,(now-(s.air2LastPhysicsAt||now))/1000));
@@ -242,9 +332,6 @@
     if (id === 'air1-welcome') return window.CozieAir1Welcome?.open() === true;
     if (id === 'air1-pairing') return window.CozieAir1Pairing?.open() === true;
     if (id === 'air1-before-pump') return window.CozieAir1BeforePump?.open() === true;
-    if (id === 'air1-partial') return window.CozieAir1Pairing?.simulate('partial') === true;
-    if (id === 'air1-bluetooth') return window.CozieAir1Pairing?.simulate('bluetooth') === true;
-    if (id === 'air1-missing') return window.CozieAir1Pairing?.simulate('missing') === true;
     if (id === 'air1-exit') return window.CozieAir1Pairing?.close() || window.CozieAir1Welcome?.close() === true;
     if (id === 'device-discovery') {
       window.dispatchEvent(new Event('device-assistant-show-discovery'));
@@ -336,9 +423,6 @@
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pain"><b>06 吸奶中疼痛排查</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pumping-home"><b>07 吸奶中途回到主页</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-after-pump"><b>09 吸完教学和结算</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-partial"><b>只连上一侧</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-bluetooth"><b>蓝牙不可用</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-missing"><b>未找到设备</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-exit"><b>退出 Air 1 演示</b></button></div></section>';
     html+=group('设备连接','connection');
     html+='<section class="demo-trigger-group"><h3>Guide</h3><div class="demo-trigger-grid"><button class="demo-trigger-action" type="button" data-demo-guide><b>Pump control guide</b></button><button class="demo-trigger-action" type="button" data-demo-device-assistant><b>设备助手</b></button></div></section>';
@@ -367,6 +451,6 @@
     });
     host.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-demo-trigger]'); if(!b) return; e.preventDefault(); if(trigger(b.getAttribute('data-demo-trigger'))) open(false);});
   }
-  function boot(){ install(); wrapLogged(); wrapView(); mount(); window.Air2DemoTriggers={version:60,trigger:trigger,isDeepExpression:isDeepExpression,milkSinceLetdown,list:function(){return triggers;}}; }
+  function boot(){ install(); wrapLogged(); wrapView(); mount(); window.Air2DemoTriggers={version:60,trigger:trigger,isDeepExpression:isDeepExpression,milkSinceLetdown,advanceAutomaticPumping,list:function(){return triggers;}}; }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot(); setTimeout(boot,700); setTimeout(boot,1800);
 }());

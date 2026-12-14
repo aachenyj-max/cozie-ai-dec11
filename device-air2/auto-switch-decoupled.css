@@ -117,6 +117,36 @@
   min-height: 22px;
   margin-bottom: 14px;
 }
+#demo .auto-mode-card[data-auto-switch] .auto-mode-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 20px;
+  align-items: start;
+}
+.auto-mode-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  min-height: 26px;
+}
+.auto-mode-badge {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 9px 0 7px;
+  border-radius: 99px;
+  background-color: #ffd5e4;
+  color: #770523;
+  font: 600 11px/14px var(--font);
+  white-space: nowrap;
+}
+.auto-mode-badge img { display: block; width: 15px; height: 15px; }
+.auto-mode-clock[aria-hidden="true"] { visibility: hidden; }
+.auto-mode-ai + button { margin-top: 2px; }
+
 :is(#demo,.air1-first-pump) .auto-mode-head h2 {
   margin: 0;
   color: #240f1b;
@@ -157,6 +187,8 @@
   white-space: nowrap;
 }
 :is(#demo,.air1-first-pump) .auto-mode-buttons {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   height: 80px;
@@ -164,8 +196,59 @@
   border-radius: 24px;
   background: rgba(36, 15, 27, .04);
 }
+.auto-mode-buttons:has(> [data-mode="expression"][aria-pressed="true"]) { --mode-position: 1; }
+.auto-mode-buttons:has(> [data-mode="mixed"][aria-pressed="true"]) { --mode-position: 2; }
+.auto-mode-buttons::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(36, 15, 27, .08);
+  pointer-events: none;
+  transform: translateX(calc(var(--mode-position, 0) * 100%));
+  transition: transform 520ms cubic-bezier(.24,.64,.3,1);
+}
+.auto-mode-card[data-mode-sliding] .auto-mode-buttons::before {
+  animation:
+    auto-mode-slide var(--mode-duration) cubic-bezier(.24,.64,.3,1) var(--mode-delay) both,
+    auto-mode-slide-stretch var(--mode-duration) ease-in-out var(--mode-delay) both;
+}
+.auto-mode-card[data-mode-sliding] .auto-mode-buttons::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(102deg, transparent 27%, #f7bfdeaa 41%,
+    #e4d6ffdc 52%, #b9dcffb5 63%, transparent 77%) center / 250% 100% no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  animation:
+    auto-mode-card-sweep var(--mode-duration) cubic-bezier(.24,.64,.3,1) var(--mode-delay) both,
+    auto-mode-sweep-fade var(--mode-duration) linear var(--mode-delay) both;
+}
+@keyframes auto-mode-card-sweep {
+  from { background-position: var(--mode-sweep-start) 50%; }
+  to { background-position: var(--mode-sweep-end) 50%; }
+}
+@keyframes auto-mode-sweep-fade {
+  0%, 100% { opacity: 0; }
+  20%, 70% { opacity: .95; }
+}
+@keyframes auto-mode-slide {
+  from { transform: translateX(calc(var(--mode-from) * 100%)); }
+  to { transform: translateX(calc(var(--mode-position, 0) * 100%)); }
+}
+@keyframes auto-mode-slide-stretch {
+  0%, 100% { scale: 1; }
+  45% { scale: 1.09 .96; }
+}
 :is(#demo,.air1-first-pump) .auto-mode-buttons button {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   min-width: 0;
@@ -178,10 +261,8 @@
   cursor: pointer;
 }
 :is(#demo,.air1-first-pump) .auto-mode-buttons button[aria-pressed="true"] {
-  background: #fff;
   color: #240f1b;
   font-weight: 500;
-  box-shadow: 0 4px 8px rgba(36, 15, 27, .08);
 }
 :is(#demo,.air1-first-pump) .auto-mode-buttons button:focus-visible {
   outline: 2px solid #97002d;
@@ -213,34 +294,117 @@
   45% {transform:translateY(0) scale(1.04, .94)}
 }
 
-#demo .auto-mode-entering { animation: auto-mode-in 360ms cubic-bezier(.22,.7,.3,1) var(--mode-delay) both; }
-@keyframes auto-mode-in {
-  from { opacity: 0; transform: translateX(5px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #demo .auto-mode-entering { animation: none; }
+  .auto-mode-buttons::before,
+  .auto-mode-card[data-mode-sliding] .auto-mode-buttons::before,
+  .auto-mode-card[data-mode-sliding] .auto-mode-buttons::after {
+    animation: none;
+    transition: none;
+  }
 }
 
 #demo .v4-control > .air2-measurements {
+  --air2-left-amount: calc(50% - 77px);
+  --air2-right-amount: calc(50% + 82px);
   position: absolute;
   z-index: 45;
   inset: 263px 16px auto;
 }
 #demo .v4-control > .air2-measurements,
 .air1-first-pump .air2-measurements {
+  isolation: isolate;
   padding: 0 14px;
   border-radius: 22px;
-  background: linear-gradient(135deg, #ffffff8f, #ffffff30 52%, #ffffff57);
-  backdrop-filter: blur(22px) saturate(145%);
-  box-shadow: inset 0 1px 0 #ffffffe8, inset 1px 0 0 #ffffff7a, 0 4px 16px #342a2f0c;
+  background-color: #ffd5e4;
+}
+.air1-first-pump .air2-measurements {
+  --air2-left-amount: calc(25% + 8px);
+  --air2-right-amount: calc(75% - 3px);
+  position: relative;
+}
+.air2-measurements[data-pumping],
+.auto-mode-ai[data-pumping] .auto-mode-badge,
+.report-entry .r47-voice-icon,
+.report-learning-art {
+  background-image: linear-gradient(110deg, #ffdaea 0%, #ffe3ef 28%, #eee3fa 52%, #dcecff 78%, #eee5fb 100%);
+  box-shadow: inset 0 0 0 1px #fff1f3, 0 2px 6px #9c656d17;
+}
+.air2-measurements[data-pumping]::before,
+.auto-mode-ai[data-pumping] .auto-mode-badge::before,
+.report-entry .r47-voice-icon::before,
+.report-learning-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #ffffff35, transparent 60%, #ffffff20) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg,
+      #ffc4e0 0%, #fbcee8 6.25%, #f3d8ef 12.5%, #e6dff7 18.75%,
+      #ccdfff 23%, #c7deff 25%, #ccdfff 27%, #e6dff7 31.25%,
+      #f3d8ef 37.5%, #fbcee8 43.75%, #ffc4e0 50%) 100% 0 / 200% 100% repeat-x;
+  animation: air2-measurements-flow var(--air2-flow-duration, 9.5s) linear var(--air2-flow-delay, 0ms) infinite;
+}
+@keyframes air2-measurements-flow {
+  from { background-position: 0 0, 100% 0; }
+  to { background-position: 0 0, 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .air2-measurements[data-pumping]::before,
+  .auto-mode-ai[data-pumping] .auto-mode-badge::before,
+  .report-entry .r47-voice-icon::before,
+  .report-learning-art::before { animation: none; }
+}
+.air2-sensing-activation {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffe9f5, #ffd5e4 35%);
+  pointer-events: none;
+}
+.air2-start-pump-photo {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: var(--air2-front-color);
+  pointer-events: none;
+}
+.air2-measurements-sparkle {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 6px;
 }
 :is(#demo,.air1-first-pump) .air2-measurements-toggle,
 :is(#demo,.air1-first-pump) .air2-live-details {
   display: grid;
   grid-template-columns: 14% 30% 56%;
   align-items: center;
+}
+/* Center each live number under its vessel, independent of the status text and unit. */
+:is(#demo,.air1-first-pump) .air2-measurements[data-pumping] .air2-milk-value {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  gap: 0;
+}
+.air2-measurements[data-pumping] .air2-milk-value:has([data-measurement="left"]) {
+  left: var(--air2-left-amount);
+}
+.air2-measurements[data-pumping] .air2-milk-value:has([data-measurement="right"]) {
+  left: var(--air2-right-amount);
+}
+.air2-measurements[data-pumping] .air2-milk-value small {
+  width: 0;
+  margin-inline-end: -4px;
+  margin-inline-start: 4px;
+  white-space: nowrap;
 }
 :is(#demo,.air1-first-pump) .air2-measurements-toggle {
   position: relative;
@@ -291,51 +455,18 @@
 :is(#demo,.air1-first-pump) .air2-live-details > div { color: #45353e; text-align: center; font-variant-numeric: tabular-nums; }
 :is(#demo,.air1-first-pump) .air2-live-details strong { font: 500 15px/21px var(--font); }
 :is(#demo,.air1-first-pump) .air2-live-details small { color: #827780; font-size: 9px; }
-#demo .v4-control:has(> .air2-measurements) > .v4-controls { top: 329px !important; }
-#demo .v4-control:has(> .air2-measurements [aria-expanded="true"]) > .v4-controls { top: 417px !important; }
+#demo .v4-control:has(> .air2-measurements) {
+  --air2-controls-top: 329px;
+}
+#demo .v4-control:has(> .air2-measurements [aria-expanded="true"]) {
+  --air2-controls-top: 417px;
+}
+#demo .v4-control:has(> .air2-measurements):not(:has(> .v4-pump-row)) > .v4-controls {
+  top: var(--air2-controls-top) !important;
+}
 #demo .v4-control:has(> .air2-measurements) .v4-pump-row :is(.amount,.r60-flow-readout) { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   :is(#demo,.air1-first-pump) .air2-measurements-toggle svg { transition: none; }
-}
-
-/* Keep the moving highlight on the rim, separate from the let-down glow. */
-@property --air2-edge-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-#demo .auto-mode-card.auto-mode-edge-sweep {
-  --air2-rim-base: 255 196 213;
-  --air2-rim-edge: 185 15 74;
-  --air2-rim-highlight: 255 170 198;
-  box-shadow: inset 0 0 0 1px rgb(var(--air2-rim-base) / .56),
-              0 3px 12px rgb(var(--air2-rim-edge) / .035);
-}
-#demo .auto-mode-card.auto-mode-edge-sweep:has([data-deep-expression="active"]) {
-  --air2-rim-base: 185 219 250;
-  --air2-rim-edge: 92 159 226;
-  --air2-rim-highlight: 162 211 255;
-}
-#demo .auto-mode-card.auto-mode-edge-sweep::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  pointer-events: none;
-  background: conic-gradient(from var(--air2-edge-angle),
-    transparent 34deg, rgb(var(--air2-rim-edge) / .40) 48deg,
-    rgb(var(--air2-rim-highlight) / .84) 58deg, rgb(var(--air2-rim-edge) / .31) 71deg,
-    transparent 94deg);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: .62;
-  animation: air2-edge-sweep 5.2s linear infinite;
-}
-@keyframes air2-edge-sweep { to { --air2-edge-angle: 360deg; } }
-@media (prefers-reduced-motion: reduce) {
-  #demo .auto-mode-card.auto-mode-edge-sweep::after { display: none; }
 }
 
 #demo .v4-control section.ri-program-card .r49-boost__header { right:134px!important; gap:7px!important; }

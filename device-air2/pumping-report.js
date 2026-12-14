@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const root = document.getElementById('demo');
-  const names = {stimulation:'Stimulation', expression:'Expression', mixed:'Mixed'};
+  const names = {stimulation:'Stimulation', expression:'Expression', mixed:'Protection'};
   const methods = {auto:'Auto Switch', manual:'Manual', preset:'Program'};
   const sides = ['l','r'];
   const singleSide = r => r.pumpedSides.length === 1 ? r.pumpedSides[0] : null;
@@ -11,12 +11,55 @@
   const sideLabel = k => k === 'l' ? 'Left' : 'Right';
   const amount = n => Number(n).toFixed(2);
   const clock = n => time(Math.floor(Math.max(0, n)));
-  const sparkle = '<img class="report-ai-sparkle" src="./assets/report-sparkle-figma.svg" alt="">';
-  const info = (label, description) => `<details class="report-heading-info"><summary aria-label="About ${label}"><img src="./assets/report-info-figma.svg" alt=""></summary><div role="note">${description}</div></details>`;
-  const rhythmHoldMs = 2000;
   let trace, pending, report, overlay, exporting = false;
-  let rhythmHold;
-  let stopReportMotion;
+  const reportStorageKey = 'cozie-pumping-report-v1';
+  const feedingServiceKey = 'cozie-milk-supply-feeding-subscription';
+  const reportDemo = new URLSearchParams(location.search).get('cozie') === 'report-demo';
+  let feedingServiceSubscribed = false;
+  try {
+    feedingServiceSubscribed = localStorage.getItem(feedingServiceKey) === 'true';
+  } catch {
+    // The prototype can still remember the selection while the page is open.
+  }
+  let reportHistory = [];
+
+  function savedMilkRecords() {
+    if (reportDemo) return [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(reportStorageKey));
+      return Array.isArray(saved?.history) ? saved.history : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function milkHistoryRecord({id, recordedAt, left, right, total, comfort}) {
+    const volume = Number.isFinite(left) && Number.isFinite(right) ? ml(left) + ml(right) : ml(Number(total) || 0);
+    return {id, recordedAt, volume, comfort};
+  }
+
+  function rememberMilkRecord(record) {
+    if (reportDemo) return;
+    const history = savedMilkRecords().filter(item => item.id !== record.id);
+    history.push(milkHistoryRecord(record));
+    try {
+      localStorage.setItem(reportStorageKey, JSON.stringify({history}));
+    } catch {
+      // The current page can still use the in-memory session history.
+    }
+  }
+
+  function collectReportHistory(currentId) {
+    const history = new Map();
+    for (const record of savedMilkRecords()) {
+      if (record?.id && Number.isFinite(record.recordedAt) && Number.isFinite(record.volume)) history.set(record.id, record);
+    }
+    for (const record of state.air2SessionHistory || []) {
+      if (record.id && Number.isFinite(record.recordedAt)) history.set(record.id, milkHistoryRecord(record));
+    }
+    history.delete(currentId);
+    return [...history.values()].sort((a,b) => a.recordedAt - b.recordedAt);
+  }
 
   function readings(s) {
     return {l:Math.max(0, Number(s.milkL)||0), r:Math.max(0, Number(s.milkR)||0)};
@@ -182,166 +225,210 @@
     const value=event.sides[side][key];
     return value===null?'—':amount(value);
   }
-  function letdownDetails(r) {
-    if (!r.letdowns.length) return '<p class="report-no-letdowns">No let-downs recorded</p>';
-    return r.letdowns.map((event,index)=>`<details class="report-letdown" aria-label="Let-down ${index+1}">
-      <summary><span class="report-letdown-number">${index+1}</span><h3>Let-down ${index+1} <span>${eventRange(event)}</span></h3>
-        ${eventStatus(event)?'<small>'+eventStatus(event)+'</small>':''}<span class="report-letdown-chevron" aria-hidden="true"></span></summary>
-      <table><thead><tr><td></td>${reportSides(r).map(k=>`<th scope="col">${sideLabel(k)}</th>`).join('')}</tr></thead>
-        <tbody>${eventRows.map(([label,unit,key])=>`<tr><th scope="row">${label} <small>${unit}</small></th>
-          ${reportSides(r).map(k=>`<td>${eventValue(event,k,key)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    </details>`).join('');
-  }
-  function stages(r) {
-    const visibleSides=reportSides(r);
-    const columns=r.measuresMilkFlow?'':' report-stage-no-milk';
-    return `<section class="report-section report-stages">
-      <div class="report-stage report-stage-head${columns}"><span>Mode / method</span><span>Level</span><span>Duration</span>${r.measuresMilkFlow?'<span>Milk · oz</span>':''}</div>
-      ${r.segments.map(s=>`<div class="report-stage${columns}"><div><b><i class="${s.mode}"></i>${names[s.mode]}</b><small>${methods[s.method]} · ${clock(s.start)}</small></div>
-        <div class="report-stage-levels">${visibleSides.map(k=>`<span>${k.toUpperCase()} ${s.levels[k]}</span>`).join('')}</div><b>${clock(s.duration)}</b>${r.measuresMilkFlow?'<b>'+amount(visibleSides.reduce((sum,k)=>sum+s[k],0))+'</b>':''}</div>`).join('')||'<p class="report-muted">No pumping time recorded.</p>'}
-      ${r.edited && r.measuresMilkFlow?'<p class="report-muted">The curve and stage milk reflect the original measurements.</p>':''}
-    </section>`;
-  }
   function reportDate(r) {
     return new Date(r.startedAt).toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   }
-  function reportDuration(seconds) {
-    const minutes = Math.floor(seconds / 60);
-    const remainder = Math.floor(seconds % 60);
-    return minutes ? minutes + ' min' + (remainder ? ' ' + remainder + ' sec' : '') : remainder + ' sec';
-  }
   const reportArt = name => `<img src="./assets/report-upgrade/${name}.svg" alt="">`;
   const ml = ounces => Math.round(ounces * 29.5735);
-  const feedingSamples = [
-    ['02:30', 136, 65.58, 90.08], ['06:00', 92, 109.78, 79.40], ['09:15', 19, 150.83, 77.20],
-    ['12:30', 96, 191.88, 66.06], ['15:45', 193, 232.93, 43.55], ['18:00', 20, 261.35, 41.19]
-  ];
-  const feedingTicks = [[600,7.86],[450,8.35],[300,8.09],[150,11.1],[0,19.89]];
-  const feedingHours = [20.5,71.02,121.54,174.07,224.09,273.61,324.13];
+  const reportVolumeMl = report => reportSides(report).reduce((sum, side) => sum + ml(report.sides[side].volume), 0);
+  const milkChartDate = new Intl.DateTimeFormat('en-US', {month:'numeric', day:'numeric'});
+  const milkChartTime = new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit'});
 
-  function feedingChart() {
-    return `<div class="report-feeding" aria-label="Daily feeding">
-      ${reportArt('feeding-chart')}
-      <div class="report-feeding-axis" aria-hidden="true">
-        <span style="left:15.49px;top:6.5px">ml</span>
-        ${feedingTicks.map(([label,x],i)=>`<span style="left:${x}px;top:${29.5 + i * 17.5}px">${label}</span>`).join('')}
-        ${feedingHours.map((x,i)=>`<span style="top:113.5px;left:${x}px">${String(i * 4).padStart(2, '0')}:00</span>`).join('')}
+  function milkChartRecords(r) {
+    if (reportHistory.length) return reportHistory;
+    return [[2,30,136],[6,0,92],[9,15,19],[12,30,96],[15,45,193],[18,0,20]].map(([hour, minute, volume]) => {
+      const date = new Date(r.startedAt);
+      date.setDate(date.getDate() - 1);
+      return {recordedAt:date.setHours(hour, minute, 0, 0), volume};
+    });
+  }
+
+  function milkChartScale(volumes) {
+    const peak = volumes.reduce((max, volume) => Math.max(max, volume), 0);
+    const pixelsPerMl = 142 / (peak + 120);
+    return {pixelsPerMl, plotHeight:Math.max(24, peak * pixelsPerMl + 7)};
+  }
+
+  function milkChart(r) {
+    const records = [...milkChartRecords(r), {recordedAt:r.startedAt, volume:reportVolumeMl(r)}];
+    const {pixelsPerMl, plotHeight} = milkChartScale(records.map(record => record.volume));
+    return `<div class="report-milk-chart" role="group" aria-label="Milk volume by pumping session" style="--milk-plot-height:${plotHeight}px">
+      ${reportHistory.length ? '' : '<p class="report-milk-sample-note">Sample history</p>'}
+      <div class="report-milk-chart-scroll">
+        <ol class="report-milk-bars">
+          ${records.map(({recordedAt, volume}, index) => {
+            const isCurrent = index === records.length - 1;
+            const date = milkChartDate.format(recordedAt);
+            const time = milkChartTime.format(recordedAt);
+            return `<li${isCurrent ? ' class="report-milk-current"' : ''}>
+              <div class="report-milk-plot">
+                <div class="report-milk-column" style="height:${volume * pixelsPerMl}px">
+                  <span class="report-milk-fill" aria-hidden="true"></span>
+                  <span class="report-milk-label">${isCurrent ? '<b>This Session</b>' : ''}<span data-milk-chart-volume>${volume}</span> ml</span>
+                </div>
+              </div>
+              <span class="report-milk-date">${date}<br>${time}</span>
+            </li>`;
+          }).join('')}
+        </ol>
       </div>
-      <div class="report-feeding-selection" aria-hidden="true" hidden>
-        <div class="report-feeding-tip"><b></b><span></span></div>
-        <i>${reportArt('feeding-pin')}</i><span>${reportArt('feeding-dot')}</span>
-      </div>
-      ${feedingSamples.map(([label, intake, pointX, pointY], index) => `<button type="button" data-feed="${index}" aria-label="${label}, Milk Intake: ${intake} ml"
-        style="left:${pointX / 356.132 * 100}%;top:${pointY / 134 * 100}%"></button>`).join('')}
     </div>`;
   }
 
-  function showFeedingPoint(chart, index) {
-    const selection = chart.querySelector('.report-feeding-selection');
-    const point = feedingSamples[index];
-    selection.hidden = !point;
-    if (!point || selection.dataset.index === String(index)) return;
-    selection.dataset.index = index;
-    selection.classList.toggle('is-callout-left', point[2] > 222);
-    selection.style.setProperty('--feed-x', `${point[2] / 356.132 * 100}%`);
-    selection.style.setProperty('--feed-y', `${point[3] / 134 * 100}%`);
-    selection.querySelector('b').textContent = point[0];
-    selection.querySelector('.report-feeding-tip span').textContent = `Milk Intake: ${point[1]} ml`;
-  }
+  function updateMilkChart() {
+    const chart = overlay.querySelector('.report-milk-chart');
+    const labels = [...chart.querySelectorAll('[data-milk-chart-volume]')];
+    const current = labels.at(-1);
+    const volume = reportVolumeMl(report);
+    if (Number(current.textContent) === volume) return;
+    current.textContent = volume;
 
-  function preferenceBars(r) {
-    const seconds = 60 * Math.max(1, Math.ceil(r.elapsed / 1800));
-    const count = Math.max(1, Math.ceil(r.elapsed / seconds));
-    const bins = Array(count).fill(0);
-    for (let i = 1; i < r.samples.length; i++) {
-      const current = r.samples[i];
-      const previous = r.samples[i - 1];
-      const rate = current.l + current.r;
-      for (let j = 0; j < count; j++) {
-        const overlap = Math.min(current.t, (j + 1) * seconds) - Math.max(previous.t, j * seconds);
-        if (overlap > 0) bins[j] += overlap * rate * 29.5735 / 60;
+    const volumes = labels.map(label => Number(label.textContent));
+    const {pixelsPerMl, plotHeight} = milkChartScale(volumes);
+    const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const resize = (element, from, height) => {
+      if (motion && Math.abs(parseFloat(from) - height) > .1) {
+        element.animate([{height:from}, {height:`${height}px`}], {duration:460, easing:'cubic-bezier(.2,.8,.23,1)'});
       }
-    }
-    const peak = Math.max(...bins);
-    const max = Math.max(4.5, Math.ceil(peak / 1.5) * 1.5);
-    const minutes = Math.ceil(r.elapsed / 60);
-    const tickStep = minutes >= 10 ? Math.ceil(minutes / 30) * 5 : Math.max(1, Math.ceil(minutes / 3));
-    const ticks = Array.from({length:Math.ceil(minutes / tickStep)}, (_, i) => i * tickStep);
-    return `<div class="report-preference-chart" aria-label="Milk per time interval">
-      <small>Milk (ml)</small>
-      <div class="report-preference-plot">
-        <div class="report-bar-axis">${[max,max * 2 / 3,max / 3,0].map(value=>`<span>${Number(value.toFixed(1))}</span>`).join('')}</div>
-        <div class="report-bars">${bins.map((value, index) => {
-          const end = Math.min(r.elapsed, (index + 1) * seconds);
-          return `<button type="button" aria-label="${clock(index * seconds)} to ${clock(end)}: ${value.toFixed(1)} ml" data-bar="${index}"
-          style="--bar-height:${value / max * 100}%"><i></i>${reportArt('minute-marker')}<span>${Math.ceil(end / 60)} min · ${value.toFixed(1)} ml</span></button>`;
-        }).join('')}</div>
-      </div>
-      <div class="report-bar-times">${ticks.map(tick=>`<span style="left:${tick / minutes * 100}%">${tick}</span>`).join('')}<span>${minutes} min</span></div>
-    </div>`;
+    };
+    const plots = [...chart.querySelectorAll('.report-milk-plot')];
+    const columns = [...chart.querySelectorAll('.report-milk-column')];
+    const from = new Map([...plots, ...columns].map(element => [element, getComputedStyle(element).height]));
+    for (const animation of chart.getAnimations({subtree:true})) animation.cancel();
+    chart.style.setProperty('--milk-plot-height', `${plotHeight}px`);
+    plots.forEach(plot => resize(plot, from.get(plot), plotHeight));
+    columns.forEach((column, index) => {
+      const height = volumes[index] * pixelsPerMl;
+      column.style.height = `${height}px`;
+      resize(column, from.get(column), height);
+    });
+
+    if (!motion) return;
+    const fill = columns.at(-1).querySelector('.report-milk-fill');
+    fill.animate([
+      {boxShadow:'0 0 0 0 #7abffa00', filter:'brightness(1)'},
+      {boxShadow:'0 0 0 4px #7abffa55, 0 0 16px #72b7fbad', filter:'brightness(1.12)', offset:.25},
+      {boxShadow:'0 0 0 0 #7abffa00', filter:'brightness(1)'}
+    ], {duration:540, easing:'ease-out'});
   }
 
-  function preferenceTimeline(r) {
-    const visibleSides = reportSides(r);
-    const changesByTime = new Map();
-    for (const change of r.levelChanges.filter(change => visibleSides.includes(change.side))) {
-      const labels = changesByTime.get(change.t) || [];
-      labels.push(`${change.side.toUpperCase()} ${change.from} → ${change.to}`);
-      changesByTime.set(change.t, labels);
-    }
-    return `<div class="report-preference-timeline">
-      <div class="report-mode-rail"><span>Mode</span><div class="report-stages-track">${r.segments.map(s=>`<i class="${s.mode}" style="flex:${s.duration}"></i>`).join('')}</div></div>
-      <div class="report-level-rail"><span>Level<br>change</span><div>${Array.from(changesByTime, ([t, labels]) =>
-        `<small style="--level-position:${Math.max(0,Math.min(100,t / (r.elapsed || 1) * 100))}%">${labels.join('<br>')}</small>`).join('')}</div></div>
+  function pumpingSignatureChart() {
+    const milkPerMinute = [.3,.6,.5,.7,3.9,7.6,7,5.8,4.3,2.1,1.3,1.1,3.7,6.9,6.1,4.7,2.9,1.7,1.2,.7];
+    const letdownStarts = [4,12];
+    const levels = [[0,1],[1,2],[2,3],[3,2],[4,4],[7,5],[11,4],[12,5],[15,4],[18,3]];
+    const minutes = milkPerMinute.length;
+    const position = minute => minute / minutes * 100;
+    const height = level => 8 + level * 16;
+    const levelDescription = levels.map(([minute,level]) => `${minute} min: level ${level}`).join('; ');
+
+    return `<figure class="report-signature" aria-label="20-minute example of milk flow, mode and suction level">
+      <ul class="report-signature-legend" aria-label="Milk flow legend">
+        <li class="letdown">Let-down start</li><li class="high">High flow</li><li class="low">Low flow</li>
+      </ul>
+      <div class="report-signature-tracks">
+        <span class="report-signature-label">Milk<br><small>ml/min</small></span>
+        <div class="report-bars" role="group" aria-label="Milk produced each minute" style="--minute-count:${minutes}">
+          ${milkPerMinute.map((volume, minute) => {
+            const startsLetdown = letdownStarts.includes(minute);
+            const flow = startsLetdown ? 'letdown' : volume >= 4 ? 'high' : 'low';
+            const reading = `${minute}:00–${minute + 1}:00 · ${volume.toFixed(1)} ml`;
+            return `<button type="button" class="${flow}" data-bar="${minute}" aria-pressed="false"
+              aria-label="${reading}${startsLetdown ? ', let-down starts' : ''}" style="--bar-height:${volume / 8 * 100}%">
+              <i aria-hidden="true"></i><span aria-hidden="true">${reading}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <span class="report-signature-label">Mode</span>
+        <div class="report-signature-modes" aria-label="Stimulation for 4 minutes, then Expression until the end">
+          <span class="stimulation" style="width:${position(letdownStarts[0])}%">Stimulation</span>
+          <span class="expression">Expression</span>
+        </div>
+        <span class="report-signature-label">Level</span>
+        <div class="report-signature-wave" role="img" aria-label="Suction level changes. ${levelDescription}">
+          ${levels.map(([minute, level], index) => {
+            const previous = levels[index - 1]?.[1] ?? level;
+            const end = levels[index + 1]?.[0] ?? minutes;
+            return `<span aria-hidden="true" title="Level ${level}" style="left:${position(minute)}%;width:${position(end - minute)}%;--step-level:${height(level)}%;--step-join:${height(Math.min(previous, level))}%;--step-rise:${Math.abs(height(level) - height(previous))}%"></span>`;
+          }).join('')}
+        </div>
+        <div class="report-signature-time" aria-label="Elapsed minutes">
+          ${[0,5,10,15,20].map(minute => `<span style="left:${position(minute)}%">${minute}${minute === minutes ? ' min' : ''}</span>`).join('')}
+        </div>
+      </div>
+    </figure>`;
+  }
+
+  function pumpingInsights(r) {
+    const letdownCount = r.letdowns.length;
+    const firstLetdown = r.letdowns[0];
+    const changes = r.levelChanges.filter(change => reportSides(r).includes(change.side));
+    const adjustmentCount = new Set(changes.map(change => change.t)).size;
+    const levels = changes.flatMap(change => [change.from, change.to]);
+    const adjustment = adjustmentCount
+      ? `You adjusted suction <strong>${adjustmentCount} time${adjustmentCount === 1 ? '' : 's'}</strong>, between <strong>levels ${Math.min(...levels)} and ${Math.max(...levels)}</strong>.`
+      : 'Your suction level <strong>stayed steady</strong>.';
+
+    return `<div class="report-insight">
+      <h3>${reportArt('insight-sparkle')} <span>Insights</span></h3>
+      <ol>
+        <li>We detected <strong>${letdownCount} let-down${letdownCount === 1 ? '' : 's'}</strong> this session.</li>
+        <li>${firstLetdown ? `Your first let-down started at <strong>${clock(firstLetdown.start)}</strong>.` : 'First let-down time <strong>unavailable</strong>.'}</li>
+        <li>You collected <strong data-report-insight-total>${reportVolumeMl(r)} ml</strong> in total.</li>
+        <li>${adjustment}</li>
+      </ol>
     </div>`;
   }
 
   function preferences(r) {
-    const sessions = Math.min(10, (state.air2SessionHistory || []).filter(item => item.id !== state.air2ActiveSessionId).length + 3);
-    const average = r.duration ? (total(r) * 29.5735 * 60 / r.duration).toFixed(2) : '0.00';
+    const sessions = Math.min(10, reportHistory.length + 3);
+    const remaining = 10 - sessions;
+    const learningMessage = remaining
+      ? `${remaining} more session${remaining === 1 ? '' : 's'} to go`
+      : 'Unlocked';
     return `<section class="report-section report-preferences" aria-labelledby="report-preferences-title">
-      <h2 id="report-preferences-title">Pumping Preference</h2>
-      <div class="report-insight"><h3>${reportArt('insight-sparkle')} <span>Insights</span></h3><p>Your last three sessions show strong milk flow by 1.5 minutes. Try shortening stimulation from 3 to 1.5 minutes, then switch to expression mode once milk starts flowing.</p></div>
+      <h2 id="report-preferences-title">Your Pumping Signature</h2>
+      ${pumpingSignatureChart()}
+      ${pumpingInsights(r)}
+      <p class="report-learning-title">${remaining ? 'Unlock your personalized pumping rhythm' : 'Your personalized pumping rhythm'}</p>
       <div class="report-learning" style="--learning-progress:${sessions * 10}%">
-        <span class="report-learning-art" aria-hidden="true"><span><i></i><b>${reportArt('learning-highlights')}</b></span></span>
-        <span>Initialize learning...</span><b>${sessions}/10</b><details class="report-heading-info"><summary aria-label="About learning progress">${reportArt('learning-info')}</summary><div role="note">This progress is based on the sessions recorded in this demo.</div></details>
-      </div>
-      <div class="report-preference-card">
-        <div class="report-metrics">
-          <div><small>Total Milk</small><b data-report-total>${ml(total(r))} <span>ml</span></b></div>
-          <div><small>Duration</small><b>${clock(r.duration)}</b></div>
-          <div><small>Avg. per min</small><b data-report-average>${average} <span>ml</span></b></div>
-        </div>
-        ${r.measuresMilkFlow ? preferenceBars(r) : ''}
-        ${preferenceTimeline(r)}
-        <details class="report-preference-detail"><summary>Detail ${reportArt('detail')}</summary>
-          ${stages(r)}${r.letdowns.length ? letdownDetails(r) : ''}
-        </details>
+        <span class="report-learning-art" aria-hidden="true"></span>
+        <span>${learningMessage}</span><b>${sessions}/10</b><details class="report-heading-info"><summary aria-label="About learning progress">${reportArt('learning-info')}</summary><div role="note">This progress is based on the sessions recorded in this demo.</div></details>
       </div>
       <section class="report-comfort" aria-label="Session comfort">
         <p>Record how each session feels so Cozie AI can learn what you prefer.</p>
-        <div role="group" aria-label="Comfort from 0 to 10">${Array.from({length:11}, (_, score) =>
-          `<button type="button" data-comfort="${score}" aria-pressed="${r.comfort === score}">${score}</button>`).join('')}</div>
-        <div class="report-comfort-anchors"><span><i>${reportArt('low')}</i>No sensation</span>
-          <span><i>${reportArt('optimal')}</i>Optimal</span><span><i>${reportArt('pain-eyes')}${reportArt('pain-mouth')}</i>Painful</span></div>
+        <div role="group" aria-label="Comfort from 0, Painful, to 10, Optimal">${Array.from({length:11}, (_, score) =>
+          `<button type="button" data-comfort="${score}" style="--comfort-hue:${score * 13}" aria-pressed="${r.comfort === score}">${score}</button>`).join('')}</div>
+        <div class="report-comfort-anchors"><span><i>${reportArt('pain-eyes')}${reportArt('pain-mouth')}</i>Painful</span>
+          <span><i>${reportArt('low')}</i>No sensation</span>
+          <span><i>${reportArt('optimal')}</i>Optimal</span></div>
       </section>
     </section>`;
   }
 
-  function aiService() {
-    const rows = [
-      ['insights', 'Insights', '✓', '✓'],
-      ['records', 'Records', 'Manual log', 'Smart log'],
-      ['calendar', 'Lactation Plan', '–', '✓'],
-      ['personalized', 'Personalized', '✓', '✓'],
-      ['expert', 'Expert guidance', '–', 'IBCLCs']
-    ];
-    return `<details class="report-section report-service" open>
-      <summary>AI Service ${reportArt('chevron')}</summary>
-      <table><thead><tr><td></td><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
-        <tbody>${rows.map(([icon, name, free, pro])=>`<tr><th scope="row"><span>${reportArt(icon)}${name}</span></th><td>${free}</td><td>${pro}</td></tr>`).join('')}</tbody>
-      </table>
-    </details>`;
+  function feedingServiceCard() {
+    return `<section class="report-section report-service" aria-labelledby="report-service-title">
+      <h2 id="report-service-title">Recommended Services</h2>
+      <article class="report-service-card" aria-labelledby="report-feeding-service">
+        <header>
+          <h3 id="report-feeding-service">Milk Supply &amp; Feeding Service</h3>
+          <p class="report-service-intro">Plan tomorrow&rsquo;s feeds with the milk you have.</p>
+        </header>
+        <div class="report-service-price">
+          <strong>$0</strong><span class="report-service-badge">Free</span>
+        </div>
+        <button type="button" data-report="subscribe-feeding" class="report-service-button"
+          aria-label="Free subscription to Milk Supply &amp; Feeding Service" aria-pressed="${feedingServiceSubscribed}">${feedingServiceSubscribed ? 'Subscribed' : 'Subscribe for free'}</button>
+        <div class="report-service-benefits">
+          <h4>How Cozie can help</h4>
+          <ul role="list">
+            <li><span aria-hidden="true">&#10003;</span>How much milk should I prepare for tomorrow?</li>
+            <li><span aria-hidden="true">&#10003;</span>I pumped less today. Is my baby getting enough?</li>
+            <li><span aria-hidden="true">&#10003;</span>Which stored milk should I use first?</li>
+          </ul>
+          <p>Cozie brings together your baby&rsquo;s feeding and growth records, your pumping output, and your stored milk. You can spot changes, plan how much milk to prepare, and see which stored milk to use first.</p>
+        </div>
+      </article>
+    </section>`;
   }
 
   function render() {
@@ -350,17 +437,17 @@
     overlay.innerHTML = `<section class="air2-report" role="dialog" aria-modal="true" aria-label="Pumping report">
       <header class="report-header">
         <button type="button" data-report="done" aria-label="Close report">${reportArt('close')}</button>
-        <span class="report-date">${reportDate(r)}</span>
+        <span class="report-date">${r.preview ? 'Sample session &middot; ' : ''}${reportDate(r)}</span>
         <button type="button" data-report="export" aria-label="Export report image">${reportArt('share')}</button>
       </header>
       <div class="report-scroll">
         <section class="report-record" aria-labelledby="report-milk-title"><h2 id="report-milk-title">Pumping Record</h2>
           <div class="report-entry r47-log">
             ${window.air2LogAmounts(state.milkL || 0, state.milkR || 0, false, singleSide(r), true)}
-            ${feedingChart()}
+            ${milkChart(r)}
           </div>
         </section>
-        ${preferences(r)}${aiService()}
+        ${preferences(r)}${feedingServiceCard()}
       </div><footer class="report-actions"><button type="button" data-report="done" class="report-primary">Done</button></footer>
       <div class="report-message" role="status"></div></section>`;
     overlay.querySelector('.report-scroll').scrollTop = previous;
@@ -370,42 +457,7 @@
     return report.segments.map(s=>({name:names[s.mode], kind:{stimulation:'stim',expression:'expr',mixed:'mix'}[s.mode],
       duration:clock(s.duration), seconds:s.duration, suction:String(s.levels.l), speed:String(s.speed), levels:{...s.levels}}));
   }
-  function saveRhythm() {
-    if (!report?.supportsPrograms || report.saved || !report.segments.length || !Array.isArray(state.rrCreatedRecords)) return;
-    const records=state.rrCreatedRecords;
-    let index=1;
-    while (records.some(r=>r.name==='My rhythm '+index)) index++;
-    const phases=rhythmPhases();
-    records.unshift({id:'report-rhythm-'+report.startedAt,name:'My rhythm '+index,duration:clock(report.elapsed),
-      description:'Recorded from a pumping session',source:'',parts:phases.map(p=>[p.kind,p.seconds]),phases});
-    report.saved=true;
-    const button=overlay.querySelector('[data-report="rhythm"]');
-    button.firstElementChild.textContent='Saved';
-    button.disabled=true;
-  }
-
-  function cancelRhythmHold() {
-    if (!rhythmHold) return;
-    clearTimeout(rhythmHold.timer);
-    rhythmHold.button.classList.remove('is-holding');
-    rhythmHold=null;
-  }
-
-  function beginRhythmHold(button, input) {
-    if (!button || button.disabled || rhythmHold) return false;
-    button.classList.add('is-holding');
-    const timer=setTimeout(()=>{
-      cancelRhythmHold();
-      saveRhythm();
-    },rhythmHoldMs);
-    rhythmHold={button,input,timer};
-    return true;
-  }
-
   function clearReport() {
-    cancelRhythmHold();
-    stopReportMotion?.();
-    stopReportMotion = null;
     report=trace=pending=null;
     overlay?.remove();
     overlay=null;
@@ -414,8 +466,10 @@
 
   function done() {
     const milk=readings(state);
-    for (const k of reportSides(report)) report.sides[k].volume=milk[k];
-    if (total(report)>0 || report.duration>300) {
+    if (report) {
+      for (const k of reportSides(report)) report.sides[k].volume=milk[k];
+    }
+    if (report && !report.preview && (total(report)>0 || report.duration>300)) {
       state.rrConclusionPhases=rhythmPhases();
       state.rrConclusionDuration=clock(report.duration);
       state.hasLogged=true;
@@ -424,9 +478,10 @@
       if (!Array.isArray(state.air2SessionHistory)) state.air2SessionHistory=[];
       const id=state.air2ActiveSessionId || ('session-'+Date.now());
       let record=state.air2SessionHistory.find(item=>item.id===id);
-      if (!record) { record={id,recordedAt:Date.now()}; state.air2SessionHistory.push(record); }
+      if (!record) { record={id,recordedAt:report.startedAt}; state.air2SessionHistory.push(record); }
       Object.assign(record,{comfort:report.comfort ?? null,left:milk.l,right:milk.r,total:state.lastSessionTotal,duration:report.duration,pumpedSides:report.pumpedSides,model:report.model});
       state.air2ActiveSessionId=id;
+      rememberMilkRecord(record);
     }
     const destination=state.logOriginPage || 'home';
     state.logOriginPage=null; state.modal=null; state.page=destination;
@@ -504,62 +559,33 @@
   }
   function show(session) {
     report=session;
-    report.comfort ??= 5;
-    if (!report.measuresMilkFlow) {
+    if (report) {
+      state.air2ActiveSessionId ??= 'session-'+report.startedAt;
+      reportHistory = collectReportHistory(state.air2ActiveSessionId);
+    }
+    if (report && !report.measuresMilkFlow) {
       state.milkL=report.sides.l.volume;
       state.milkR=report.sides.r.volume;
     }
     state.air2AutoSubmitPending=false;
     overlay=document.createElement('div');overlay.className='air2-report-overlay';
-    const holdButton=event=>event.target.closest('[data-report="rhythm"]');
-    overlay.addEventListener('pointerdown',event=>{
-      if (!event.isPrimary || event.button!==0) return;
-      const button=holdButton(event);
-      if (beginRhythmHold(button,event.pointerId)) button.setPointerCapture(event.pointerId);
-    });
-    overlay.addEventListener('pointermove',event=>{
-      const chart = event.target.closest('.report-feeding');
-      if (chart && event.pointerType === 'mouse') {
-        const bounds = chart.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width * 356.132;
-        const nearest = feedingSamples.reduce((best, point, index) =>
-          Math.abs(point[2] - x) < Math.abs(feedingSamples[best][2] - x) ? index : best, 0);
-        showFeedingPoint(chart, nearest);
-      }
-      if (rhythmHold?.input!==event.pointerId) return;
-      const bounds=rhythmHold.button.getBoundingClientRect();
-      if (event.clientX<bounds.left || event.clientX>bounds.right || event.clientY<bounds.top || event.clientY>bounds.bottom) cancelRhythmHold();
-    });
-    for (const type of ['pointerup','pointercancel','lostpointercapture']) overlay.addEventListener(type,event=>{
-      if (rhythmHold?.input===event.pointerId) cancelRhythmHold();
-    });
-    overlay.addEventListener('contextmenu',event=>{if(holdButton(event))event.preventDefault();});
-    overlay.addEventListener('pointerout', event => {
-      const chart = event.target.closest('.report-feeding');
-      if (chart && event.pointerType === 'mouse' && !chart.contains(event.relatedTarget)) showFeedingPoint(chart, null);
-    });
-    overlay.addEventListener('focusin', event => {
-      if (event.target.matches('[data-feed]:focus-visible')) showFeedingPoint(event.target.closest('.report-feeding'), Number(event.target.dataset.feed));
-    });
-    overlay.addEventListener('focusout',event=>{
-      if (event.target === rhythmHold?.button) cancelRhythmHold();
-      const chart = event.target.closest('.report-feeding');
-      if (chart && !chart.contains(event.relatedTarget)) showFeedingPoint(chart, null);
-    });
-    overlay.addEventListener('keyup',event=>{if(event.key===rhythmHold?.input)cancelRhythmHold();});
     overlay.addEventListener('click',e=>{
-      const action=e.target.closest('[data-report]')?.dataset.report;
+      const reportButton = e.target.closest('[data-report]');
+      const action = reportButton?.dataset.report;
       if(action==='done') done();
       if(action==='export') exportImage();
-      const feed = e.target.closest('[data-feed]');
-      if (feed && e.pointerType !== 'mouse') {
-        const index = Number(feed.dataset.feed);
-        const chart = feed.closest('.report-feeding');
-        const selection = chart.querySelector('.report-feeding-selection');
-        showFeedingPoint(chart, e.detail && !selection.hidden && selection.dataset.index === String(index) ? null : index);
+      if (action === 'subscribe-feeding') {
+        feedingServiceSubscribed = !feedingServiceSubscribed;
+        reportButton.setAttribute('aria-pressed', String(feedingServiceSubscribed));
+        reportButton.textContent = feedingServiceSubscribed ? 'Subscribed' : 'Subscribe for free';
+        try {
+          localStorage.setItem(feedingServiceKey, String(feedingServiceSubscribed));
+        } catch {
+          // Keep the selection available until the page is closed.
+        }
       }
       const bar = e.target.closest('[data-bar]');
-      if (bar && (e.pointerType === 'touch' || e.pointerType === 'pen')) {
+      if (bar) {
         const selected = bar.classList.contains('is-selected');
         const previous = bar.closest('.report-bars').querySelector('.is-selected');
         previous?.classList.remove('is-selected');
@@ -575,21 +601,15 @@
       }
     });
     overlay.addEventListener('keydown',e=>{
-      const button=holdButton(e);
-      if(button && (e.key===' ' || e.key==='Enter')){
-        e.preventDefault();
-        if(!e.repeat)beginRhythmHold(button,e.key);
-        return;
-      }
       if(e.key!=='Escape')return;
       e.stopPropagation();
       done();
     });
     render();attach();
-    const scroll = overlay.querySelector('.report-scroll');
-    const stopInsight = observeCozieTextSweep(scroll.querySelector('.report-insight p'), scroll);
-    const stopLearning = observeCozieTextSweep(scroll.querySelector('.report-learning'), scroll);
-    stopReportMotion = () => { stopInsight(); stopLearning(); };
+    if (report) {
+      const chartScroll = overlay.querySelector('.report-milk-chart-scroll');
+      chartScroll.scrollLeft = chartScroll.scrollWidth;
+    }
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       overlay.querySelector('.air2-report').animate(
         [{transform:'translateY(100%)'},{transform:'translateY(0)'}],
@@ -618,10 +638,8 @@
     if (!report || !overlay) return;
     const milk=readings(state);
     for (const k of reportSides(report)) report.sides[k].volume=milk[k];
-    const shownTotal = overlay.querySelector('[data-report-total]');
-    const average = overlay.querySelector('[data-report-average]');
-    if (shownTotal) shownTotal.firstChild.textContent = ml(total(report)) + ' ';
-    if (average) average.firstChild.textContent = (report.duration ? (total(report) * 29.5735 * 60 / report.duration).toFixed(2) : '0.00') + ' ';
+    updateMilkChart();
+    overlay.querySelector('[data-report-insight-total]').textContent = reportVolumeMl(report) + ' ml';
   });
   function pendingLog() {
     if (pending) return {date:reportDate(pending),duration:pending.duration,
@@ -654,7 +672,7 @@
   },true);
   new MutationObserver(()=>{
     if(state.running) sample(state);
-    if(state.modal==='log' && !pending && !report) {
+    if(state.modal==='log' && !pending && !overlay) {
       if (!trace) {
         start(state);
         trace.pumpedSides=new Set(['l','r']);
@@ -664,7 +682,7 @@
       const session=snapshot(trace,state);
       show(session);
     }
-    else if(report && overlay && !overlay.isConnected) attach();
+    else if(overlay && !overlay.isConnected) attach();
   }).observe(root,{childList:true,subtree:true});
   function applyRhythmStage(s) {
     const phase=s.reportRhythmStages?.[s.rhythmIndex];
@@ -684,5 +702,5 @@
       letdowns: s.running ? trace?.events.length || 0 : 0
     };
   }
-  window.Air2Report={start,sample,letdown,endLetdown,applyRhythmStage,live,pendingLog,createAir1Trace,openAir1};
+  window.Air2Report={start,sample,letdown,endLetdown,applyRhythmStage,live,pendingLog,createAir1Trace,openAir1,rememberMilkRecord};
 }());

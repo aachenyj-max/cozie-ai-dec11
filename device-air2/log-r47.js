@@ -75,9 +75,8 @@
 
   window.air2LogAmounts = function (left, right, reportEditor, singleSide, metric = false) {
     var voiceIcon = reportEditor ? '' :
-      '<button type="button" class="r47-voice-icon" aria-label="Voice input" title="Start voice input" aria-pressed="false">' +
-      (metric ? '<span class="report-voice-art" aria-hidden="true"><span></span><img src="./assets/report-upgrade/voice-silk.svg" alt=""></span>' +
-        '<span class="r47-voice-symbol report-voice-label" aria-hidden="true"><img src="./assets/report-upgrade/microphone.svg" alt="">Voice Input</span>' :
+      '<button type="button" class="r47-voice-icon" aria-label="' + (metric ? 'Tell me with your voice' : 'Voice input') + '" title="Start voice input" aria-pressed="false">' +
+      (metric ? '<span class="r47-voice-symbol report-voice-label" aria-hidden="true"><img src="./assets/report-upgrade/microphone.svg" alt="">Tell me with your voice</span>' :
       '<span class="r47-voice-art" aria-hidden="true"><span class="r47-voice-art-base"></span><span class="r47-voice-art-top"></span><span class="r47-voice-art-center"></span><span class="r47-voice-art-left"></span><span class="r47-voice-art-bottom"></span></span>' +
       '<span class="r47-voice-symbol" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">' +

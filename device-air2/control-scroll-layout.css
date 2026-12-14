@@ -58,6 +58,31 @@
   display: none;
 }
 
+/* The standard Pump Control scrolls as one page, with its session controls at the bottom. */
+#demo .v4-control:has(> .v4-pump-row):has(> .air2-measurements) {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+#demo .v4-control:has(> .v4-pump-row):has(> .air2-measurements) > .v4-controls {
+  position: relative !important;
+  inset: auto !important;
+  margin-top: var(--air2-controls-top, 329px);
+  padding: 0 16px 16px !important;
+  overflow: visible !important;
+}
+#demo .v4-control:has(> .v4-pump-row):has(> .air2-measurements) > :is(.v4-start, .v4-actions) {
+  position: sticky !important;
+  inset: auto auto 25px !important;
+  width: calc(100% - 40px) !important;
+  margin: 0 20px 25px;
+}
+#demo .v4-control:has(> .v4-pump-row):has(> .air2-measurements) > .v4-start {
+  display: block;
+}
+
 /* Stimulation keeps its content still while only the outside contour
  * continuously expands and contracts. */
 #demo .v4-control .v4-auto-card.r54-stimulation,

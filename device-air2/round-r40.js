@@ -55,6 +55,7 @@
     if (step) {
       for (const key of keys) state[key] = clampPumpLevel(state[key] + step, 9);
       renderRailValues();
+      if (updatePumpLevelCoachLevels()) v4View();
     }
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -98,7 +99,12 @@
       var toast=active.el.querySelector('.r43-boss-toast');if(toast)toast.classList.remove('visible');
       boss=null;redraw=true;
     }
-    if(redraw){event&&event.preventDefault();event&&event.stopImmediatePropagation();v4View();}
+    if(redraw){
+      event?.preventDefault();
+      event?.stopImmediatePropagation();
+      updatePumpLevelCoachLevels();
+      v4View();
+    }
   }
   window.addEventListener('keydown', function(event) {
     const control = event.target.closest('#demo [role="slider"][data-v4-drag="level"], #demo [data-r43-boss]');
@@ -112,6 +118,7 @@
     for (const key of side === 'l' ? ['levelL'] : side === 'r' ? ['levelR'] : ['levelL','levelR']) {
       state[key] = clampPumpLevel(end ?? state[key] + delta, max);
     }
+    updatePumpLevelCoachLevels();
     v4View();
     const selector = side ? `[data-v4-drag="level"][data-side="${side}"]` : '[data-r43-boss]';
     document.querySelector('#demo ' + selector)?.focus({preventScroll:true});

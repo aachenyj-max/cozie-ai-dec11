@@ -61,16 +61,132 @@ function air2ManualSpeedCard(selected, guided = false) {
     </div></section>`;
 }
 
+const pumpLevelRestRabbit = './assets/device-assistant/reminder-rabbit.png';
+
+const pumpCoachLineDuration = 620;
+const pumpCoachAdviceDelay = 1750;
+const pumpCoachFollowUpDelay = pumpCoachAdviceDelay + pumpCoachLineDuration + 130;
+const pumpCoachLetdownDelay = 3000;
+const pumpCoachMaskDuration = 680;
+
+function pendingPumpLevelCoach() {
+  if (!state.running) state.pumpLevelCoach = null;
+  return state.pumpLevelCoach;
+}
+
+function updatePumpLevelCoachLevels() {
+  const coach = pendingPumpLevelCoach();
+  if (!coach || (state.levelL === coach.left && state.levelR === coach.right)) return false;
+
+  coach.stage = state.levelL < coach.left || state.levelR < coach.right ? 'lowered' : 'raised';
+  coach.left = state.levelL;
+  coach.right = state.levelR;
+  coach.messageStartedAt = performance.now();
+  return true;
+}
+
+function pumpLevelCoach() {
+  const coach = pendingPumpLevelCoach();
+  return coach?.visible && !state.paused && !state.modal && !state.controlNotice ? coach : null;
+}
+
+function pumpLevelCoachMessage(coach, levelText) {
+  const initial = coach.stage === 'initial';
+  const lines = initial
+    ? [`<strong>${levelText}</strong>`, 'Try one level up.']
+    : ['How does it feel?', ...(coach.stage === 'lowered'
+      ? ['<strong>Comfortable again?</strong>', 'Tap a blank area to confirm.']
+      : ['<strong>Comfortable?</strong> Go up one level.', '<strong>Slight discomfort?</strong> Go down one level.'])];
+  const delays = initial ? [0, 450] : [0, pumpCoachAdviceDelay, pumpCoachFollowUpDelay];
+  const elapsed = performance.now() - coach.messageStartedAt;
+  return `<p class="pump-level-coach-bubble" role="status" style="--pump-coach-elapsed:${elapsed.toFixed(0)}ms;--pump-coach-line-duration:${pumpCoachLineDuration}ms">
+    ${lines.map((line, index) => `<span class="pump-level-coach-line" style="--pump-coach-line-start:${delays[index]}ms">${line}</span>`).join('')}
+  </p>`;
+}
+
+function animatePumpCoachRabbit(phone, source, from, to, duration, returning = false) {
+  const frame = phone.getBoundingClientRect();
+  const scale = frame.width / phone.offsetWidth;
+  if (!scale || !from.width || !to.width) return null;
+  const hop = source.ownerDocument.createElement('span');
+  hop.className = 'pump-level-coach-hop';
+  hop.classList.toggle('is-returning', returning);
+  hop.setAttribute('aria-hidden', 'true');
+  const trail = source.ownerDocument.createElement('span');
+  trail.className = 'pump-level-coach-trail';
+  hop.append(trail, source.cloneNode());
+  Object.assign(hop.style, {
+    left: `${(from.left-frame.left)/scale}px`,
+    top: `${(from.top-frame.top)/scale}px`,
+    width: `${from.width/scale}px`,
+    height: `${from.height/scale}px`
+  });
+  phone.append(hop);
+  const deltaX = (to.left + to.width/2 - from.left - from.width/2) / scale;
+  const deltaY = (to.top + to.height/2 - from.top - from.height/2) / scale;
+  const landingScale = to.width / from.width;
+  const flight = hop.animate([
+    {transform: 'none'},
+    {transform: `translate(${deltaX*.24-24}px,${deltaY*.2}px) scale(${1+(landingScale-1)*.28}) rotate(${returning ? 10 : -12}deg)`, offset:.3},
+    {transform: `translate(${deltaX*.8-14}px,${deltaY*.74}px) scale(${1+(landingScale-1)*.78}) rotate(${returning ? 5 : -7}deg)`, offset:.77},
+    {transform: `translate(${deltaX}px,${deltaY}px) scale(${landingScale})`}
+  ], {duration,easing:'ease-in-out',fill:'both'});
+  trail.animate([
+    {opacity:0,scale:'.68 .65'},
+    {opacity:1,scale:'1 1',offset:.31},
+    {opacity:.9,scale:'1.05 1.1',offset:.72},
+    {opacity:0,scale:'.82 .72'}
+  ], {duration,easing:'ease-out',fill:'both'});
+  flight.addEventListener('finish', () => hop.remove(), {once:true});
+  return flight;
+}
+
+root.addEventListener('click', event => {
+  const coach = pumpLevelCoach();
+  const target = event.target;
+  if (coach?.stage !== 'lowered' || !target.closest('.v4-control') ||
+      target.closest('button, a, input, select, textarea, [tabindex], [contenteditable], .pump-level-coach, [role="dialog"]')) return;
+  if (performance.now() - coach.messageStartedAt < pumpCoachFollowUpDelay + pumpCoachLineDuration) return;
+
+  const phone = root.closest('#air2-phone-shell');
+  const source = root.querySelector('.pump-level-coach-rabbit img');
+  const from = source?.getBoundingClientRect();
+  state.pumpLevelCoach = null;
+  state.automaticLetdownDelayMs = pumpCoachLetdownDelay;
+  state.automaticLetdownConfirmedAt = performance.now();
+  v4View();
+
+  const destination = root.querySelector('.pump-control-header .cozie-control-entry img');
+  if (phone && from?.width && destination && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    animatePumpCoachRabbit(phone, source, from, destination.getBoundingClientRect(), 820, true);
+  }
+});
+
 function air2LevelCard(max = 15) {
   state.levelL = clampPumpLevel(state.levelL, max);
   state.levelR = clampPumpLevel(state.levelR, max);
-  return `<section class="v4-levels c12-levels c12-${max} air2-level-card" data-level-max="${max}">
-    <h2><img src="./assets/pdcp-level-gauge.svg" alt="">Level <span>0~${max}</span></h2>
+  const coach = pumpLevelCoach();
+  const levelText = state.levelL === state.levelR
+    ? `Level ${state.levelL}`
+    : `L ${state.levelL} · R ${state.levelR}`;
+  const maskElapsed = coach ? performance.now() - coach.appearedAt : Infinity;
+  const maskEntry = maskElapsed < pumpCoachMaskDuration
+    ? ` data-coach-mask-entering style="--pump-coach-mask-duration:${pumpCoachMaskDuration}ms;--pump-coach-mask-delay:-${maskElapsed.toFixed(0)}ms"`
+    : '';
+  return `<section class="v4-levels c12-levels c12-${max} air2-level-card" data-level-max="${max}"${maskEntry}>
+    ${coach ? `<aside class="pump-level-coach" data-coach-message="${coach.messageStartedAt}">
+      ${pumpLevelCoachMessage(coach, levelText)}
+      <button type="button" class="cozie-control-entry pump-level-coach-rabbit" data-cozie-sheet aria-label="Open Cozie AI" aria-haspopup="dialog" aria-controls="cozie-sheet">
+        <img src="${pumpLevelRestRabbit}" alt="">
+      </button>
+    </aside>` : ''}
+    <h2>Level <span>0~${max}</span></h2>
     ${v4Track('l', state.levelL, max)}
     <section class="v4-both">
       <label><img src="./assets/pdcp-level-link.svg" alt=""> Both</label>
       <div class="v4-both-hit" data-r43-boss="true" role="group" tabindex="0" aria-label="Adjust both levels"><span class="r43-boss-toast" aria-live="polite">+0</span><div class="v4-both-box">
         <span class="v4-both-lines" aria-hidden="true">${'<i></i>'.repeat(7)}</span>
+        ${coach?.stage === 'initial' ? '<span class="pump-level-up-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span>' : ''}
         <i class="v4-both-knob"><img src="./assets/pdcp-level-knob.svg" alt="Drag both levels"></i>
       </div></div>
     </section>

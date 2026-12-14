@@ -562,7 +562,7 @@
   function controlSignature() {
     /* flowKind changes are paint-only. Including them here rebuilt both flow
        labels and restarted their entrance animation during ordinary ticks. */
-    return [state.page, state.modal || '', state.mode, !!state.auto, state.selectedProgram || '', Number(state.rhythmIndex) || 0, !!state.running, !!state.paused, state.levelL, state.levelR, state.speed, state.m5Side, state.m5Synced, pumpControlNotice()?.id].join('|');
+    return [state.page, state.modal || '', state.mode, !!state.auto, state.selectedProgram || '', Number(state.rhythmIndex) || 0, !!state.running, !!state.paused, state.levelL, state.levelR, state.speed, state.m5Side, state.m5Synced, pumpControlNotice()?.id, pumpLevelCoach()?.messageStartedAt].join('|');
   }
   function updateRunningControl() {
     var host = document.querySelector('#demo > .v4-control');
@@ -668,7 +668,9 @@
       const previousId = state.air2ActiveSessionId;
       state.air2ActiveSessionId = 'manual-' + Date.now();
       air2CaptureSession(state.milkL, state.milkR, recordedAt);
-      state.air2SessionHistory.at(-1).duration = Number(target.closest('.v4-log')?.querySelector('[data-session-log-duration]')?.value) || undefined;
+      const record = state.air2SessionHistory.at(-1);
+      record.duration = Number(target.closest('.v4-log')?.querySelector('[data-session-log-duration]')?.value) || undefined;
+      window.Air2Report?.rememberMilkRecord(record);
       state.air2ActiveSessionId = previousId;
       state.hasLogged = true;
     }

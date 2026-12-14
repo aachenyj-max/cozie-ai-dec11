@@ -27,9 +27,55 @@
   mask:var(--pump-front) center/contain no-repeat!important;
 }
 :is(#demo,.air1-first-pump) .c32-photo-outline .c32-liquid { height:calc(var(--liquid-height) * (100 / 94))!important; }
-/* Flow overlays: none / one slow drop / several normal drops / high-flow pattern. */
-.c32-drops{position:absolute;z-index:3;top:7px;left:24px;width:43px;height:58px;pointer-events:none}.c32-drops img{position:absolute;display:block;width:9.25px!important;height:10.75px!important;opacity:0}.c32-drops-low img{top:2px;left:16px;animation:c32-drop-slow 2.2s ease-in infinite}.c32-drops-medium img{animation:c32-drop-normal 1.15s ease-in infinite}.c32-drops-high img{animation:c32-drop-fast .62s linear infinite}.c32-drops-medium img:nth-child(1),.c32-drops-high img:nth-child(1){top:0;left:16px}.c32-drops-medium img:nth-child(2),.c32-drops-high img:nth-child(2){top:19px;left:5px;animation-delay:calc(var(--drop)*.12s)}.c32-drops-medium img:nth-child(3),.c32-drops-high img:nth-child(3){top:22px;right:4px;animation-delay:calc(var(--drop)*.12s)}.c32-drops-high img:nth-child(4){top:34px;left:7px;animation-delay:calc(var(--drop)*.1s)}.c32-drops-high img:nth-child(5){top:35px;right:6px;animation-delay:calc(var(--drop)*.1s)}.c32-drops-high img:nth-child(6){top:45px;left:16px;animation-delay:calc(var(--drop)*.1s)}
-@keyframes c32-water-wave{0%{transform:translateX(0) translateY(1px)}50%{transform:translateX(25%) translateY(-1.5px)}100%{transform:translateX(50%) translateY(1px)}}@keyframes c32-drop-slow{0%,38%{opacity:0;transform:translateY(-4px)}48%,84%{opacity:1}100%{opacity:0;transform:translateY(11px)}}@keyframes c32-drop-normal{0%{opacity:0;transform:translateY(-4px)}18%,75%{opacity:1}100%{opacity:0;transform:translateY(11px)}}@keyframes c32-drop-fast{0%{opacity:0;transform:translateY(-4px)}12%,74%{opacity:1}100%{opacity:0;transform:translateY(11px)}}
+/* Both flow patterns share one outlet, with the liquid surface above the stream. */
+.c32-milk-stream {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: none;
+  stroke: #fff9fd;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.c32-milk-stream[data-stream="off"] { display: none; }
+.c32-stream-core {
+  opacity: .66;
+  stroke-width: 1.6;
+  transition: stroke-width 320ms ease, opacity 320ms ease;
+}
+.c32-stream-pulses {
+  opacity: .9;
+  stroke: #fff;
+  stroke-width: 1.65;
+  stroke-dasharray: 17 18;
+  animation: c32-milk-feed 760ms linear infinite;
+  transition: stroke-width 320ms ease;
+}
+.c32-stream-fan {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.c32-stream-fan-base { opacity: .52; stroke-width: 1.45; }
+.c32-stream-fan-pulses {
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-dasharray: 20 15;
+  animation: c32-milk-feed 510ms linear infinite;
+}
+.c32-milk-stream[data-stream="spray"] .c32-stream-core { opacity: .86; stroke-width: 3.5; }
+.c32-milk-stream[data-stream="spray"] .c32-stream-pulses { stroke-width: 3.85; animation-duration: 380ms; }
+.c32-milk-stream[data-stream="spray"] .c32-stream-fan { opacity: 1; }
+.c32-right .c32-stream-pulses,
+.c32-right .c32-stream-fan-pulses { animation-delay: -160ms; }
+@keyframes c32-milk-feed { to { stroke-dashoffset: -35; } }
+@media (prefers-reduced-motion: reduce) {
+  .c32-milk-stream * { animation: none; transition: none; }
+  .c32-stream-pulses, .c32-stream-fan-pulses { display: none; }
+}
+@keyframes c32-water-wave{0%{transform:translateX(0) translateY(1px)}50%{transform:translateX(25%) translateY(-1.5px)}100%{transform:translateX(50%) translateY(1px)}}
 
 :is(#demo,.air1-first-pump) .c32-vessel:is(.c32-flow-paused,.c32-flow-none) .c32-liquid svg {
   animation-play-state:paused!important;
@@ -37,7 +83,7 @@
 :is(#demo,.air1-first-pump) .c32-vessel.c32-flow-full .c32-liquid {
   transition:none!important;
 }
-:is(#demo,.air1-first-pump) .c32-vessel.c32-flow-full :is(.c32-liquid svg,.c32-drops) {
+:is(#demo,.air1-first-pump) .c32-vessel.c32-flow-full :is(.c32-liquid svg,.c32-milk-stream) {
   display:none!important;
 }
 @media (prefers-reduced-motion: no-preference) {

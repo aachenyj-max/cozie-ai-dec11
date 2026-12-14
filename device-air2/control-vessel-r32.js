@@ -1,4 +1,4 @@
-/* Running-vessel renderer.  The base, liquid and droplets are separate layers. */
+/* Running-vessel renderer.  The base, milk stream and liquid surface are separate layers. */
 function c32FlowKind(side, source = state) {
   if (source.stoppedSides?.[side]) return 'full';
   if (source.paused) return 'paused';
@@ -25,11 +25,25 @@ function c32Vessel(side,amount,source = state,model = window.Air2PumpModels.curr
   const vesselStyle = photoOutline ? ' c32-front-view c32-photo-outline' : front ? ' c32-front-view' : '';
   const mask = front ? `--pump-front:url('${front}');` : '';
   const settle = flow === 'full' ? `--full-settle-delay:${c32FullSettleDelay(side,source)};` : '';
-  return `<div class="v4-pump c32-pump ${right?'right':''}"><span class="c32-vessel ${right?'c32-right':'c32-left'} c32-flow-${flow}${vesselStyle}" style="${mask}${settle}">${shell}<span class="c32-liquid-clip"><span class="c32-liquid" style="--liquid-height:${level}px;height:${level}px"><svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q12 3 25 9 T50 9 T75 9 T100 9 V18 H0Z"/></svg><i></i></span>${c32Drops(flow)}</span></span><span class="amount">${label}</span></div>`;
+  return `<div class="v4-pump c32-pump ${right?'right':''}"><span class="c32-vessel ${right?'c32-right':'c32-left'} c32-flow-${flow}${vesselStyle}" style="${mask}${settle}">${shell}<span class="c32-liquid-clip">${c32StreamMarkup(flow,source)}<span class="c32-liquid" style="--liquid-height:${level}px;height:${level}px"><svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q12 3 25 9 T50 9 T75 9 T100 9 V18 H0Z"/></svg><i></i></span></span></span><span class="amount">${label}</span></div>`;
 }
-function c32Drops(flow){
-  var count=flow==='low'?1:flow==='medium'?3:flow==='high'?6:0;
-  return count?`<span class="c32-drops c32-drops-${flow}" data-flow-kind="${flow}">${Array.from({length:count},function(_,i){return `<img src="./assets/figma-control-r15/milk-drop.svg" style="--drop:${i}" alt="">`;}).join('')}</span>`:'';
+function c32StreamMode(flow, source) {
+  if (flow === 'paused' || flow === 'full') return 'off';
+  if (source.letdownPhase === 'active' && source.mode === 'expression') return 'spray';
+  return flow === 'none' ? 'off' : 'trickle';
+}
+
+function c32StreamMarkup(flow, source) {
+  const core = 'M50 5 C47 28 52 55 49 99';
+  const fan = 'M50 5 Q37 21 27 67 M50 5 Q61 21 73 59';
+  return `<svg class="c32-milk-stream" data-stream="${c32StreamMode(flow, source)}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path class="c32-stream-core" d="${core}"/>
+    <path class="c32-stream-pulses" d="${core}" pathLength="100"/>
+    <g class="c32-stream-fan">
+      <path class="c32-stream-fan-base" d="${fan}"/>
+      <path class="c32-stream-fan-pulses" d="${fan}" pathLength="100"/>
+    </g>
+  </svg>`;
 }
 function c32UpdateVessel(pump, side, amount, source = state) {
   if (!pump) return;
@@ -45,12 +59,13 @@ function c32UpdateVessel(pump, side, amount, source = state) {
   const vessel = pump.querySelector('.c32-vessel');
   if (!vessel) return;
   const flow = c32FlowKind(side, source);
+  const stream = vessel.querySelector('.c32-milk-stream');
+  const streamMode = c32StreamMode(flow, source);
+  if (stream && stream.dataset.stream !== streamMode) stream.dataset.stream = streamMode;
   if (vessel.classList.contains('c32-flow-' + flow)) return;
   if (flow === 'full') vessel.style.setProperty('--full-settle-delay', c32FullSettleDelay(side, source));
   for (const kind of ['none','low','medium','high','paused','full']) vessel.classList.remove('c32-flow-' + kind);
   vessel.classList.add('c32-flow-' + flow);
-  vessel.querySelector('.c32-drops')?.remove();
-  vessel.querySelector('.c32-liquid-clip')?.insertAdjacentHTML('beforeend',c32Drops(flow));
 }
 v4Hardware=function(side,amount,source = state,model = window.Air2PumpModels.current()){
   return source.running ? c32Vessel(side,amount,source,model) : c15Hardware(side,amount,model);

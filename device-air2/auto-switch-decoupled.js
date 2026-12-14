@@ -25,14 +25,23 @@
       .replace(/<div class="r49-boost__switch"><span>Auto Switch<\/span>[\s\S]*?<\/div>(?=<\/section>)/, '');
   }
 
-  var modes = {stimulation: 'Stimulation', expression: 'Expression', mixed: 'Mixed'};
-  var displayedMode = null;
-  var outgoingMode = null;
-  var changedAt = 0;
+  const sensingSparkle = './assets/report-upgrade/insight-sparkle.svg';
+  const sensingFlowDuration = 9500;
+  function sensingFlowStyle() {
+    const elapsed = performance.now() % sensingFlowDuration;
+    return `--air2-flow-duration:${sensingFlowDuration}ms;--air2-flow-delay:-${elapsed.toFixed(0)}ms`;
+  }
+
+  var modes = {stimulation: 'Stimulation', expression: 'Expression', mixed: 'Protection'};
+  const modeOrder = Object.keys(modes);
+  const modeSlideDuration = 520;
+  let displayedMode = null;
+  let previousPosition = 0;
+  let changedAt = -Infinity;
 
   function resetModeFeedback() {
-    displayedMode = outgoingMode = null;
-    changedAt = 0;
+    displayedMode = null;
+    changedAt = -Infinity;
   }
 
   document.addEventListener('click', function (event) {
@@ -48,28 +57,37 @@
     return state.paused ? 'paused' : 'active';
   }
 
-  function modeButton(mode, selected, entering, guided) {
+  function modeButton(mode, selected, guided) {
     var deep = mode === 'expression' && !guided ? deepExpressionState() : '';
     var action = guided ? 'data-fp-mode="' + mode + '"' : 'data-v4="mode"';
     return '<button type="button" ' + action + ' data-mode="' + mode +
       '" aria-pressed="' + selected + '"' +
       (deep ? ' data-deep-expression="' + deep + '" aria-label="Expression, deep suction"' : '') +
-      '><span class="auto-mode-label' +
-      (entering ? ' auto-mode-entering' : '') + '"><img src="./assets/pdcp-mode-' +
+      '><span class="auto-mode-label"><img src="./assets/pdcp-mode-' +
       mode + '.svg" alt="">' + modes[mode] + '</span></button>';
   }
 
-  function renderModeCard({mode,manual,clock,headingId = 'auto-mode-title',moving = false,elapsed = 0,guided = false}) {
-    var title = manual ? 'Manual' : 'Auto Switch';
+  function renderModeCard({mode,manual,clock,headingId = 'auto-mode-title',slide = null,guided = false,pumping = false}) {
+    var title = manual ? 'Manual' : 'Mode switch';
     var methodAction = guided ? 'data-fp-action="method"' : 'data-v4="list"';
-    return '<section class="auto-mode-card' + (manual ? '' : ' auto-mode-edge-sweep') +
-      '" aria-labelledby="' + headingId + '" style="--mode-delay:-' + elapsed.toFixed(1) + 'ms">' +
-      '<div class="auto-mode-head">' + (manual ? '<img src="./assets/pdcp-manual-header.svg" alt="">' : '') + '<h2 id="' + headingId + '" aria-live="polite">' + title + '</h2>' + clock +
+    const badge = manual ? '' : `<div class="auto-mode-ai"${pumping ? ' data-pumping' : ''}>
+      <span class="auto-mode-badge"${pumping ? ` style="${sensingFlowStyle()}"` : ''}>
+        <img src="${sensingSparkle}" alt="" width="15" height="15">Auto Switch
+      </span>
+    </div>`;
+    const sweepLeft = slide && slide.from > modeOrder.indexOf(mode);
+    const slideAttributes = slide
+      ? ` data-mode-sliding style="--mode-from:${slide.from};--mode-delay:-${slide.elapsed.toFixed(1)}ms;--mode-duration:${modeSlideDuration}ms;--mode-sweep-start:${sweepLeft ? '0%' : '100%'};--mode-sweep-end:${sweepLeft ? '100%' : '0%'}"`
+      : '';
+    return '<section class="auto-mode-card"' + (manual ? '' : ' data-auto-switch') + slideAttributes +
+      ' aria-labelledby="' + headingId + '">' +
+      '<div class="auto-mode-head">' + (manual ? '<img src="./assets/pdcp-manual-header.svg" alt="">' : '') +
+      '<div class="auto-mode-title-group"><h2 id="' + headingId + '" aria-live="polite">' + title + '</h2>' + clock + '</div>' + badge +
       '<button type="button" ' + methodAction + ' aria-label="Change pumping method">' +
       '<img src="./assets/figma-r106-arrow.svg" alt=""></button></div>' +
       '<div class="auto-mode-buttons" role="group" aria-label="Pumping mode">' +
-      Object.keys(modes).map(function (key) {
-        return modeButton(key, key === mode, key === mode && moving, guided);
+      modeOrder.map(function (key) {
+        return modeButton(key, key === mode, guided);
       }).join('') + '</div></section>';
   }
 
@@ -77,18 +95,25 @@
     var mode = Object.hasOwn(modes, state.mode) ? state.mode : 'stimulation';
     var now = performance.now();
     if (displayedMode && displayedMode !== mode) {
-      outgoingMode = displayedMode;
-      changedAt = now;
+      const buttons = root.querySelector(':scope > .v4-control .auto-mode-buttons');
+      const thumb = buttons && getComputedStyle(buttons, '::before');
+      const width = Number.parseFloat(thumb?.width);
+      previousPosition = width && thumb.transform !== 'none'
+        ? new DOMMatrixReadOnly(thumb.transform).m41 / width
+        : modeOrder.indexOf(displayedMode);
+      changedAt = thumb ? now : -Infinity;
     }
     displayedMode = mode;
-    // If another control redraws the card, resume the same transition.
-    var elapsed = now - changedAt;
-    var moving = outgoingMode && elapsed < 360;
+    const elapsed = now - changedAt;
+    // Resume from the current thumb position if the card redraws or another mode is selected.
+    const slide = elapsed < modeSlideDuration ? {from:previousPosition, elapsed} : null;
     var manual = !air2AutoSwitchEnabled();
-    var clock = state.running || state.paused
-      ? '<em class="auto-mode-clock" aria-label="Elapsed pumping time">' + time(state.timer) + '</em>'
+    const showClock = state.running || state.paused;
+    const clock = showClock || !manual
+      ? '<em class="auto-mode-clock" aria-label="Elapsed pumping time"' + (showClock ? '' : ' aria-hidden="true"') +
+        '>' + time(showClock ? state.timer : 0) + '</em>'
       : '';
-    return renderModeCard({mode,manual,clock,moving,elapsed});
+    return renderModeCard({mode,manual,clock,slide,pumping:state.running});
   }
 
   window.air1GuidedManualCard = mode => renderModeCard({
@@ -134,13 +159,65 @@
     };
   }
 
+  window.animatePumpActivation = function (screen, idlePhotos) {
+    const readout = screen?.querySelector('.air2-measurements[data-pumping]');
+    if (!readout || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const motion = {duration: 820, easing: 'cubic-bezier(.22,.7,.28,1)'};
+    const badges = [readout, screen.querySelector('.auto-mode-ai[data-pumping] .auto-mode-badge')].filter(Boolean);
+    badges.forEach((badge, index) => {
+      const delay = 85 * index;
+      const shadow = getComputedStyle(badge).boxShadow;
+      badge.animate([
+        {scale: '.98 .88', boxShadow: shadow},
+        {scale: '1.025 1.15', boxShadow: 'inset 0 0 12px #fff7fc, 0 0 0 2px #f8c1e189, 0 0 24px #c39ff8a6', offset: .36},
+        {scale: '1 1.025', boxShadow: 'inset 0 0 6px #fff7fc, 0 0 12px #dcb5ee70', offset: .73},
+        {scale: '1', boxShadow: shadow}
+      ], {...motion, duration: 1050, delay, fill: 'backwards'});
+
+      const cover = document.createElement('span');
+      cover.className = 'air2-sensing-activation';
+      cover.setAttribute('aria-hidden', 'true');
+      badge.append(cover);
+      const reveal = cover.animate([
+        {clipPath: 'inset(0)', opacity: 1},
+        {clipPath: 'inset(0 0 0 54%)', opacity: .92, offset: .5},
+        {clipPath: 'inset(0 0 0 100%)', opacity: 0}
+      ], {duration: 860, delay, easing: 'ease-in-out', fill: 'both'});
+      reveal.onfinish = () => cover.remove();
+    });
+    screen.querySelectorAll('.c32-vessel').forEach((vessel, index) => {
+      const timing = {...motion, delay: 65 * index, fill: 'backwards'};
+      vessel.animate([
+        {scale: '.93', translate: '0 4px'},
+        {scale: '1.07', translate: '0 -4px', offset: .44},
+        {scale: '1', translate: '0 0'}
+      ], timing);
+      vessel.querySelector('.c32-base')?.animate([
+        {opacity: .25}, {opacity: 1, offset: .65}, {opacity: 1}
+      ], timing);
+
+      const photo = idlePhotos[index];
+      if (!photo?.naturalWidth) return;
+      const outgoing = photo.cloneNode();
+      outgoing.className = 'air2-start-pump-photo';
+      outgoing.alt = '';
+      vessel.append(outgoing);
+      const fade = outgoing.animate(
+        [{opacity: 1}, {opacity: .8, offset: .25}, {opacity: 0}],
+        {...timing, duration: 630}
+      );
+      fade.onfinish = () => outgoing.remove();
+    });
+  };
+
   function renderMeasurementStrip(data,{running,expanded,detailsId}) {
     var units = running ? '<small>oz</small>' : '';
     var label = expanded ? 'Collapse' : 'Expand';
-    return `<section class="air2-measurements" aria-label="Session measurements">
+    return `<section class="air2-measurements" aria-label="Session measurements"${running ? ` data-pumping style="${sensingFlowStyle()}"` : ''}>
       <button type="button" class="air2-measurements-toggle" aria-label="${label} session details"
               aria-expanded="${expanded}" aria-controls="${detailsId}">
-        <span></span>
+        <img class="air2-measurements-sparkle" src="${sensingSparkle}" alt="" width="18" height="18">
         <span class="air2-milk-value" aria-label="Left milk"><strong data-measurement="left">${data.left}</strong>${units}</span>
         <span class="air2-milk-value" aria-label="Right milk"><strong data-measurement="right">${data.right}</strong>${units}</span>
         <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
@@ -152,7 +229,8 @@
         <span>Let-downs</span>
         <div><strong data-measurement="letdowns">${data.letdowns}</strong></div>
         <div><strong data-measurement="letdowns">${data.letdowns}</strong></div>
-      </div></section>`;
+      </div>
+    </section>`;
   }
 
   function measurementStrip() {
@@ -183,6 +261,10 @@
     }
     var strip = screen?.querySelector('.air2-measurements');
     if (!strip) return;
+    if (state.running && !strip.hasAttribute('data-pumping')) {
+      strip.style.cssText = sensingFlowStyle();
+    }
+    strip.toggleAttribute('data-pumping', state.running);
     var values = displayMeasurements();
     strip.querySelectorAll('[data-measurement]').forEach(function (reading) {
       var value = values[reading.dataset.measurement];

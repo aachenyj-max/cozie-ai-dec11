@@ -228,7 +228,13 @@
       const letdown = hasLetdown ? {start:session.fluidAt,baseline:baselineMilk} : null;
       session.reportTrace.sample(reading,letdown);
     }
-    const display = {paused:session.paused,demoBowlFlow:flow};
+    const earlyLetdown = hasLetdown && session.elapsed - session.fluidAt < 120;
+    const display = {
+      paused: session.paused,
+      demoBowlFlow: flow,
+      letdownPhase: earlyLetdown ? 'active' : 'baseline',
+      mode: session.mode
+    };
     for (const side of ['l','r']) {
       const amount = volume[side];
       const container = screen.querySelector(`.fp-device-hardware[data-side="${side}"]`);
@@ -413,7 +419,8 @@
     switch (action) {
       case 'settings': return openDevicePanel('settings');
       case 'method': return openDevicePanel('list');
-      case 'start':
+      case 'start': {
+        const idlePhotos = screen.querySelectorAll('.v4-front-view-pump .r2-hardware > img');
         session.running = true;
         session.pumpingAt = session.elapsed;
         session.phase = activeModePhase(session.mode);
@@ -422,7 +429,9 @@
           session.fluidAt ??= session.elapsed;
         }
         update();
+        window.animatePumpActivation?.(screen, idlePhotos);
         return focusLevels();
+      }
       case 'pause':
         session.paused = !session.paused;
         if (session.paused) window.CozieAir1Comfort?.paused(session);

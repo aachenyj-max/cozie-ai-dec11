@@ -5,6 +5,7 @@ function pumpControlNotice() {
   return notice?.kind === 'guide-skip' || notice?.kind === 'start-blocked' ? notice : null;
 }
 
+const pumpStartRabbit = './assets/device-assistant/reminder-rabbit.png';
 const pumpRabbitEnterMs = 760;
 const pumpRabbitReturnMs = 600;
 
@@ -66,12 +67,12 @@ function pumpControlHeader() {
   const returnStartedAt = wasExpanded
     ? now : Number(previousHeader?.dataset.pumpRabbitReturnAt || 0);
   const returnAge = now - returnStartedAt;
-  const returning = !notice && returnAge < pumpRabbitReturnMs;
+  const returning = !notice && !pumpLevelCoach() && returnAge < pumpRabbitReturnMs;
   const chatEntry = `data-cozie-sheet aria-haspopup="dialog" aria-controls="cozie-sheet"`;
   const settingsIcon = '<img class="pump-header-settings-icon" src="./assets/pump-header-settings.svg" alt="">';
   const actions = notice ? `<button type="button" class="cozie-control-entry pump-control-active-rabbit pump-alert-rabbit"
       ${chatEntry}${pumpingStart || startWarning ? ' data-pump-start-notice' : ''}${guideNotice ? ` data-cozie-guide-notice="${deviceGuide ? 'device' : 'pump'}"` : ' aria-describedby="pump-reminder-copy"'} aria-label="${guideNotice ? 'Open Cozie AI and find the Getting Started Guide' : 'Open Cozie AI'}">
-      <img src="${deviceGuide || startWarning || pumpingStart ? './assets/device-assistant/reminder-rabbit.png' : './assets/cozie-ip-neutral.png'}" alt="">
+      <img src="${deviceGuide || startWarning || pumpingStart ? pumpStartRabbit : pumpControlRabbit}" alt="">
     </button>` : `<div class="pump-control-header-actions">
       ${v4CozieEntry({glass:true})}
       <button type="button" data-open-pump-settings aria-label="Settings">${settingsIcon}</button>

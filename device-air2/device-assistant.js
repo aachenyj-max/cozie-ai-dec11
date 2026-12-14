@@ -409,4 +409,15 @@
   window.addEventListener('device-assistant-show-discovery', showDiscovery);
   window.addEventListener('device-assistant-select-device', () => show('selection'));
   window.addEventListener('device-assistant-open-quick-guide', () => show('welcome'));
+  window.addEventListener('cozie-home-open-pump-control', () => {
+    if (!state.running) window.Air2PumpModels.select('air-1');
+    state.page = 'control';
+    state.modal = null;
+    location.hash = 'device';
+    if (screen) show('');
+    v4View();
+    requestAnimationFrame(() => {
+      demo.querySelector(':scope > .v4-control .pump-control-header [data-v4="home"]')?.focus({ preventScroll: true });
+    });
+  });
 })();

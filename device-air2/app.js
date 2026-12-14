@@ -26,8 +26,8 @@ const state = {
   auto: true,
   running: false,
   paused: false,
-  levelL: 2,
-  levelR: 4,
+  levelL: 1,
+  levelR: 1,
   speed: 5,
   both: false,
   timer: 0,
@@ -235,13 +235,15 @@ function advanceDemoClock() {
   const now = performance.now();
   const running = state.running && !state.paused;
   const reset = state.timer !== demoClockValue;
+  let activeElapsed = 0;
   if (!state.running || reset) demoClockRemainder = 0;
   if (running && demoClockWasRunning && !reset) {
     const showingNotice = state.page === 'control' && !!state.controlNotice && !['pumping-start','start-warning','letdown'].includes(state.controlNotice.kind);
     const fast = state.auto && !state.selectedProgram && !showingNotice;
     const m5Manual = window.M5Control?.active() && !state.selectedProgram;
     const deviceRate = window.Air2PumpModels?.current().demoClockRate ?? (m5Manual ? 2 : 1);
-    demoClockRemainder += (now - demoClockAt) * (fast ? 16 : deviceRate) / 1000;
+    activeElapsed = now - demoClockAt;
+    demoClockRemainder += activeElapsed * (fast ? 16 : deviceRate) / 1000;
   }
   demoClockAt = now;
   demoClockWasRunning = running;
@@ -249,7 +251,8 @@ function advanceDemoClock() {
   demoClockRemainder -= seconds;
   if (seconds) state.timer += seconds;
   demoClockValue = state.timer;
-  return seconds > 0;
+  const modeChanged = activeElapsed > 0 && window.Air2DemoTriggers?.advanceAutomaticPumping(activeElapsed);
+  return seconds > 0 || !!modeChanged;
 }
 setInterval(() => {
   const advanced = advanceDemoClock();

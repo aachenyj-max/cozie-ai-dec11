@@ -1,9 +1,11 @@
+// Embed the Pump Control image so it also loads in local HTML previews.
+const pumpControlRabbit = './assets/cozie-ip-neutral.png';
 function v4CozieEntry({ inDock = false, glass = false } = {}) {
   const placement = inDock ? 'cozie-dock-entry' : 'cozie-control-entry';
-  const rabbit = glass ? 'cozie-ip-neutral.png' : 'cozie-ip-rabbit.svg?v=blush-1';
+  const rabbit = glass ? pumpControlRabbit : './assets/cozie-ip-rabbit.svg?v=blush-1';
   return `<button type="button" class="${placement}" data-cozie-sheet
     aria-label="Open Cozie AI" aria-haspopup="dialog" aria-controls="cozie-sheet">
-    <img src="./assets/${rabbit}" alt="">
+    <img src="${rabbit}" alt="">
   </button>`;
 }
 
@@ -191,15 +193,25 @@ function patchPumpNotice(page, modal) {
 
 function v4View(){
   if (state.page === 'settings' && !state.modal && root.querySelector(':scope > .pump-settings-page')) return;
+  const starting = state.page === 'control' && state.running &&
+    root.querySelector(':scope > .v4-control > .air2-measurements:not([data-pumping])');
+  const idlePhotos = starting ? root.querySelectorAll('.v4-front-view-pump .r2-hardware > img') : [];
   const previousList = root.querySelector(':scope > .rr-list-layer:not(.rr-list-leaving)');
   const listUnderlay = previousList?.querySelector('.rr-list-underlay > :first-child') ||
     root.querySelector(':scope > .v4-control, :scope > .v4-home');
+  const controlScrollTop = listUnderlay?.matches('.v4-control') ? listUnderlay.scrollTop : 0;
   const previousScroll = previousList?.querySelector('.rr-list-content');
   const listScroll = previousScroll?.scrollTop ?? Number(previousList?.dataset.listScroll || 0);
   const page=state.page==='device'?v4Device():state.page==='home'?v4Home():state.page==='list'?v4List():state.page==='settings'?v4PumpSettings():v4Control();
   const modal=state.modal==='fit'?v4Fit():state.modal==='confirm'?v4Confirm():state.modal==='log'?v4Log():state.modal==='logged'?v4Logged():'';
-  if (patchPumpNotice(page, modal)) return;
-  root.innerHTML=page+modal;
+  const patched = patchPumpNotice(page, modal);
+  if (!patched) {
+    root.innerHTML=page+modal;
+    const control = root.querySelector(':scope > .v4-control');
+    if (control && controlScrollTop) control.scrollTop = controlScrollTop;
+  }
+  if (starting) window.animatePumpActivation?.(root.querySelector(':scope > .v4-control'), idlePhotos);
+  if (patched) return;
   const listLayer = root.querySelector(':scope > .rr-list-layer');
   if (listLayer) {
     if (listUnderlay) listLayer.querySelector('.rr-list-underlay').append(listUnderlay);
