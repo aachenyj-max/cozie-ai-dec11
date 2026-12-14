@@ -37,8 +37,9 @@
   window.addEventListener('resize', updateTimeline);
   new ResizeObserver(updateTimeline).observe(timeline);
   updateTimeline();
-  document.querySelectorAll('.demo:not([data-video-demo])').forEach(setupDemo);
+  document.querySelectorAll('.demo:not([data-video-demo],[data-gif-demo])').forEach(setupDemo);
   document.querySelectorAll('[data-video-demo]').forEach(setupVideoDemo);
+  document.querySelectorAll('[data-gif-demo]').forEach(setupGifDemo);
 })();
 
 function showDemoStep(steps, index) {
@@ -49,6 +50,44 @@ function showDemoStep(steps, index) {
     step.querySelector('button').setAttribute('aria-expanded', String(active));
     step.querySelector('.demo-step-description').setAttribute('aria-hidden', String(!active));
   });
+}
+
+function setupGifDemo(demo) {
+  const image = demo.querySelector('img');
+  const steps = [...demo.querySelectorAll('.demo-steps li')];
+  const buttons = steps.map(step => step.querySelector('button'));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
+  let activeStep = 0;
+  let nextSlide;
+
+  function showSlide(index) {
+    clearTimeout(nextSlide);
+    activeStep = index;
+    showDemoStep(steps, index);
+    const extension = visible && !reducedMotion.matches ? 'gif' : 'jpg';
+    image.src = `${buttons[index].dataset.gif}.${extension}`;
+  }
+
+  image.addEventListener('load', () => {
+    const slide = buttons[activeStep];
+    const activeGif = new URL(`${slide.dataset.gif}.gif`, document.baseURI).href;
+    if (!visible || reducedMotion.matches || image.currentSrc !== activeGif) return;
+    clearTimeout(nextSlide);
+    nextSlide = setTimeout(() => showSlide((activeStep + 1) % steps.length), Number(slide.dataset.duration));
+  });
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    image.scrollIntoView({block:'nearest', behavior:'instant'});
+    showSlide(index);
+  }));
+  reducedMotion.addEventListener('change', () => showSlide(activeStep));
+
+  new IntersectionObserver(([entry]) => {
+    const nowVisible = entry.intersectionRatio >= .4;
+    if (nowVisible === visible) return;
+    visible = nowVisible;
+    showSlide(visible ? activeStep : 0);
+  }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(image);
 }
 
 function setupVideoDemo(demo) {
