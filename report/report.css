@@ -113,11 +113,13 @@ h2,h3,p { margin:0; }
   transform:translateX(-50%);
 }
 #open-app .teaching-camera:not([data-frame="overview"]) img {
-  inset-block-start:var(--onboarding-camera-top,0%);
+  inset-block-start:2%;
   transform:translateX(-50%);
+  border-radius:20px;
 }
-#open-app .teaching-camera[data-frame="tip"] { --onboarding-camera-top:-7%; }
-#open-app .teaching-camera[data-frame="detail"] { --onboarding-camera-top:-9%; }
+#open-app .teaching-camera[data-frame="context"] { --teaching-panel-zoom:min(90%,344px); }
+#open-app .teaching-camera[data-frame="tip"] { --teaching-panel-zoom:min(92%,354px); }
+#open-app .teaching-camera[data-frame="detail"] { --teaching-panel-zoom:min(94%,364px); }
 .phone iframe { position:absolute; inset:0 auto auto 0; display:block; width:402px; height:874px; border:0; border-radius:35px; box-shadow:0 17px 49px #240f1b29; transform:scale(var(--phone-scale,.68)) translate(var(--camera-x,0px),var(--camera-y,0px)) scale(var(--camera-zoom,1)); transform-origin:top left; pointer-events:none; }
 .phone:not(.is-demo-ready) iframe { visibility:hidden; }
 .demo-loading { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; padding:12px; }
