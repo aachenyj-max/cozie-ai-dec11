@@ -31,9 +31,11 @@
   }
   function start(s) {
     pending = null;
+    trace = createTrace(s,window.Air2PumpModels.current());
+  }
+  function createTrace(s, model) {
     const milk = readings(s);
-    const model = window.Air2PumpModels.current();
-    trace = {
+    return {
       startedAt:Date.now(), model:model.name, supportsPrograms:model.programs===true,
       measuresMilkFlow:model.measuresMilkFlow===true, elapsed:0, milk,
       samples:[{t:0,l:0,r:0}], segments:[], levelChanges:[], events:[], activeEvent:null,
@@ -44,6 +46,9 @@
   function sample(s, measured = false, sampleTime = s.timer) {
     if (!s.running || s.modal === 'fit') return;
     if (!trace || s.timer < trace.elapsed) start(s);
+    recordSample(trace,s,measured,sampleTime);
+  }
+  function recordSample(trace, s, measured, sampleTime) {
     if (!s.paused) {
       for (const side of sides) {
         if (trace.model === 'M5 Smart' ? window.M5Control.sideActive(side) : !s.stoppedSides?.[side]) {
@@ -83,8 +88,11 @@
   function letdown(s) {
     sample(s, true);
     if (!trace || trace.activeEvent) return;
+    recordLetdown(trace,Math.max(0,Number(s.timer)||0),readings(s));
+  }
+  function recordLetdown(trace, start, baseline) {
     const event={
-      start:Math.max(0, Number(s.timer)||0), baseline:readings(s),
+      start, baseline,
       l:{peakAt:null,peak:0}, r:{peakAt:null,peak:0}
     };
     trace.activeEvent=event;
@@ -112,11 +120,11 @@
       }))
     };
   }
-  function snapshot() {
-    const milk=trace.measuresMilkFlow ? readings(state) : {l:0,r:0};
+  function snapshot(trace, s) {
+    const milk=trace.measuresMilkFlow ? readings(s) : {l:0,r:0};
     const pumpedSides=[...trace.pumpedSides];
     if (pumpedSides.length===1) milk[pumpedSides[0]==='l'?'r':'l']=0;
-    const elapsed=Math.max(trace.elapsed, Number(state.timer)||0);
+    const elapsed=Math.max(trace.elapsed, Number(s.timer)||0);
     const segments=[...trace.segments];
     if (trace.current) {
       const current={...trace.current, duration:elapsed-trace.current.start};
@@ -129,6 +137,19 @@
     }]));
     return {startedAt:trace.startedAt, model:trace.model, supportsPrograms:trace.supportsPrograms, measuresMilkFlow:trace.measuresMilkFlow, elapsed, duration:elapsed, segments, samples:trace.samples,
       sides:metrics, pumpedSides, letdowns, levelChanges:trace.levelChanges, original:milk};
+  }
+
+  function createAir1Trace(firstReading) {
+    const zeroMilk = {...firstReading,milkL:0,milkR:0};
+    const trace = createTrace(zeroMilk,window.Air2PumpModels.get('air-1'));
+    trace.startedAt -= firstReading.timer * 1000;
+    return {
+      sample(s, letdown) {
+        if (letdown && !trace.events.length) recordLetdown(trace,letdown.start,letdown.baseline);
+        recordSample(trace,s,true,s.timer);
+      },
+      snapshot:s => snapshot(trace,s)
+    };
   }
   function total(r) { return r.sides.l.volume+r.sides.r.volume; }
   const chartPadding={l:34,r:12,t:18,b:26};
@@ -381,10 +402,17 @@
     return true;
   }
 
-  function done() {
+  function clearReport() {
     cancelRhythmHold();
     stopReportMotion?.();
     stopReportMotion = null;
+    report=trace=pending=null;
+    overlay?.remove();
+    overlay=null;
+    for(const child of root.children) child.inert=false;
+  }
+
+  function done() {
     const milk=readings(state);
     for (const k of reportSides(report)) report.sides[k].volume=milk[k];
     if (total(report)>0 || report.duration>300) {
@@ -403,9 +431,7 @@
     const destination=state.logOriginPage || 'home';
     state.logOriginPage=null; state.modal=null; state.page=destination;
     state.running=false; state.paused=false;
-    report=trace=pending=null;
-    overlay.remove(); overlay=null;
-    for(const child of root.children) child.inert=false;
+    clearReport();
     v4View();
   }
 
@@ -572,6 +598,22 @@
     }
     overlay.querySelector('.report-header [data-report="done"]').focus({preventScroll:true});
   }
+
+  function openAir1(session) {
+    if (report) clearReport();
+    state.running = false;
+    window.Air2PumpModels.select('air-1');
+    const last = session.segments.at(-1);
+    Object.assign(state,{
+      page:'control',modal:'log',logOriginPage:null,paused:false,
+      timer:session.elapsed,milkL:session.original.l,milkR:session.original.r,
+      mode:last?.mode ?? 'stimulation',levelL:last?.levels.l ?? 1,levelR:last?.levels.r ?? 1,speed:last?.speed ?? 2,
+      controlNotice:null,selectedProgram:null,endingPending:false,air2SessionEnded:true,
+      air2ActiveSessionId:`air1-${session.startedAt}`
+    });
+    v4View();
+    show(session);
+  }
   document.addEventListener('air2-amount-change', () => {
     if (!report || !overlay) return;
     const milk=readings(state);
@@ -619,7 +661,7 @@
         trace.elapsed=state.logOriginPage ? 1200 : Math.max(0,Number(state.timer)||0);
         if (state.logOriginPage) { trace.current=null; trace.supportsPrograms=false; }
       }
-      const session=snapshot();
+      const session=snapshot(trace,state);
       show(session);
     }
     else if(report && overlay && !overlay.isConnected) attach();
@@ -642,5 +684,5 @@
       letdowns: s.running ? trace?.events.length || 0 : 0
     };
   }
-  window.Air2Report={start,sample,letdown,endLetdown,applyRhythmStage,live,pendingLog};
+  window.Air2Report={start,sample,letdown,endLetdown,applyRhythmStage,live,pendingLog,createAir1Trace,openAir1};
 }());

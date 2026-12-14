@@ -335,7 +335,7 @@
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-comfort"><b>05 力度太强与反复调档</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pain"><b>06 吸奶中疼痛排查</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pumping-home"><b>07 吸奶中途回到主页</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-after-pump"><b>09 吸完教学和第一次回执</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-after-pump"><b>09 吸完教学和结算</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-partial"><b>只连上一侧</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-bluetooth"><b>蓝牙不可用</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-missing"><b>未找到设备</b></button>'

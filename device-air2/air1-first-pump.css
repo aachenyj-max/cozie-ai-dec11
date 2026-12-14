@@ -181,7 +181,10 @@
   color: white;
 }
 .fp-thumb b { font-weight: 500; font-size: 17px; }
-.fp-rail-both .fp-thumb { top: 85px; background: #fff; cursor: pointer; }
+.fp-rail-both .fp-thumb { top: calc(50% + var(--fp-both-offset,0px)); background: #fff; cursor: pointer; transition: top 160ms ease-out; }
+.fp-rail-both.fp-both-dragging .fp-thumb { transition: none; }
+.fp-rail-both.fp-both-dragging .fp-target { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .fp-rail-both .fp-thumb { transition: none; } }
 .fp-rail-both .fp-thumb img { width: 17px; height: 22px; object-fit: contain; }
 .fp-target,.fp-delta {
   position: absolute;

@@ -3,6 +3,13 @@ function clampPumpLevel(value, max) {
   return Math.max(0, Math.min(max, Math.round(Number(value) || 0)));
 }
 
+const pumpBothLevelLimit = 3;
+const pumpBothDragStep = 18;
+
+function pumpBothDragDelta(distance) {
+  return Math.sign(distance) * Math.min(pumpBothLevelLimit, Math.floor(Math.abs(distance) / pumpBothDragStep));
+}
+
 function pumpLevelPosition(value, max) {
   const fraction = (max - value) / max;
   return max === 9 ? `calc(.75px + (100% - 1.5px) * ${fraction})` : Math.round(fraction * 134) + 'px';

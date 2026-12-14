@@ -36,7 +36,7 @@
     if(!boss||event.pointerId!==boss.id)return;
     event.preventDefault();event.stopImmediatePropagation();
     var distance=boss.startY-event.clientY;
-    var delta=distance===0?0:Math.sign(distance)*Math.max(0,Math.min(3,Math.floor(Math.abs(distance)/18)));
+    var delta=pumpBothDragDelta(distance);
     if(delta===boss.delta)return;
     boss.delta=delta;paintBoss(delta);
   }

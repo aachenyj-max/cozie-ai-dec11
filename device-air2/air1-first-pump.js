@@ -20,7 +20,7 @@
       mode:'stimulation', levels:{l:1,r:1}, saved:{}, running:false,
       paused:false, elapsed:0, phase:'start', speed:2, stableFrom:null, savedAt:null,
       feedback:null, waitForNewLevel:false, pumpingAt:null, fluidAt:null, measurementsExpanded:false,
-      modeSeconds:{stimulation:0,expression:0,mixed:0}
+      reportTrace:null
     };
     if (comfort) window.CozieAir1Comfort?.seed(session);
     if (pain) window.CozieAir1Pain?.seed(session);
@@ -34,8 +34,7 @@
     if (!shell || !page.documentElement.classList.contains('prototype-tab-host')) return false;
     if (screen) {
       if (settingsOpen) return false;
-      cancelHold();
-      drag = null;
+      cancelAllPointers();
       session = newSession({comfort,pain});
       backgrounded = false;
       location.hash = 'device';
@@ -85,9 +84,7 @@
         update();
       }
       if (!session.running || session.paused || settingsOpen || shell.classList.contains('cozie-sheet-open')) return;
-      const seconds = elapsedMs/1000*demoRate;
-      session.elapsed += seconds;
-      session.modeSeconds[session.mode] += seconds;
+      session.elapsed += elapsedMs/1000*demoRate;
       tick();
     },200);
     return true;
@@ -96,8 +93,7 @@
   function close({restoreRoute = true} = {}) {
     if (!screen) return false;
     clearInterval(clock);
-    cancelHold();
-    drag = null;
+    cancelAllPointers();
     window.removeEventListener('blur',cancelAllPointers);
     screen.remove();
     screen = session = controls = null;
@@ -120,7 +116,7 @@
         aria-label="${both ? 'Both levels' : label === 'L' ? 'Left level' : 'Right level'}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="9" aria-valuenow="1">
         <div class="fp-ticks" aria-hidden="true">${'<i></i>'.repeat(both ? 7 : 10)}</div>
         <span class="fp-thumb">${both ? icon('pdcp-level-knob.svg') : '<b>1</b>'}</span>
-        ${both ? '<span class="fp-target" hidden></span>' : '<span class="fp-delta" hidden></span><span class="fp-previous" aria-hidden="true" hidden></span><span class="fp-saved-mark" aria-hidden="true" hidden></span>'}
+        ${both ? '<span class="fp-target" hidden></span><span class="r43-boss-toast" aria-live="polite"></span>' : '<span class="fp-delta" hidden></span><span class="fp-previous" aria-hidden="true" hidden></span><span class="fp-saved-mark" aria-hidden="true" hidden></span>'}
       </div>
     </section>`;
   }
@@ -199,20 +195,25 @@
     const hasLetdown = session.running && session.fluidAt !== null;
     const letdownSeconds = hasLetdown ? Math.max(0,session.elapsed-session.fluidAt) : 0;
     const baselineSeconds = session.pumpingAt === null ? 0 : (session.fluidAt ?? session.elapsed)-session.pumpingAt;
+    const baselineMilk = {};
     const volume = {};
     const flow = {};
     for (const side of ['l','r']) {
       const letdown = hasLetdown ? window.Air2DemoTriggers.milkSinceLetdown(side,letdownSeconds) : null;
       const baseline = baselineFlow[side]/gramsPerOunce;
-      const amount = Math.min(AIR2_BOWL_CAPACITY_OZ,baselineSeconds*baseline+(letdown?.amount ?? 0));
+      baselineMilk[side] = baselineSeconds*baseline;
+      const amount = Math.min(AIR2_BOWL_CAPACITY_OZ,baselineMilk[side]+(letdown?.amount ?? 0));
       volume[side] = amount;
       flow[side] = session.running && !session.paused && amount < AIR2_BOWL_CAPACITY_OZ
         ? (letdown?.rate ?? baseline*60) : 0;
     }
-    return {volume,flow,hasLetdown};
+    return {volume,flow,hasLetdown,baselineMilk};
   }
 
-  const milkMl = volume => ({l:Math.round(volume.l*gramsPerOunce),r:Math.round(volume.r*gramsPerOunce)});
+  function reportReading(volume) {
+    const {elapsed,mode,levels,speed,paused} = session;
+    return {timer:elapsed,mode,levelL:levels.l,levelR:levels.r,speed,paused,milkL:volume.l,milkR:volume.r};
+  }
 
   function updateClock() {
     const clock = controls.modes.querySelector('.auto-mode-clock');
@@ -220,7 +221,13 @@
     clock.textContent = time(Math.floor(session.elapsed));
     const painClock = screen.querySelector('.fp-pain-time');
     if (painClock) painClock.textContent = clock.textContent;
-    const {volume,flow,hasLetdown} = measurements();
+    const {volume,flow,hasLetdown,baselineMilk} = measurements();
+    if (session.running) {
+      const reading = reportReading(volume);
+      session.reportTrace ??= window.Air2Report.createAir1Trace(reading);
+      const letdown = hasLetdown ? {start:session.fluidAt,baseline:baselineMilk} : null;
+      session.reportTrace.sample(reading,letdown);
+    }
     const display = {paused:session.paused,demoBowlFlow:flow};
     for (const side of ['l','r']) {
       const amount = volume[side];
@@ -334,6 +341,7 @@
 
   function adjust(side,n,relative = false) {
     if (!session.running || session.paused) return false;
+    if (side === 'both') n = Math.max(-pumpBothLevelLimit,Math.min(pumpBothLevelLimit,n));
     const before = {...session.levels};
     const next = {...before};
     for (const key of side === 'both' ? ['l','r'] : [side]) {
@@ -455,6 +463,15 @@
   }
 
   function railScale(railNode) { return railNode.getBoundingClientRect().height / railNode.offsetHeight || 1; }
+
+  function paintBothDrag(railNode,delta) {
+    const toast = railNode.querySelector('.r43-boss-toast');
+    railNode.classList.toggle('fp-both-dragging',delta !== 0);
+    railNode.style.setProperty('--fp-both-offset',`${-delta*pumpBothDragStep}px`);
+    toast.classList.toggle('visible',delta !== 0);
+    toast.textContent = delta === 0 ? '' : delta > 0 ? `+${delta}` : String(delta);
+  }
+
   function pointerDown(event) {
     if (!event.isPrimary || event.button !== 0) return;
     const finish = event.target.closest('[data-fp-action="finish"]');
@@ -466,34 +483,46 @@
       return;
     }
     const railNode = event.target.closest('[data-fp-rail]');
-    if (!railNode || !session.running || session.paused) return;
+    if (!railNode || drag || !session.running || session.paused) return;
     const side = railNode.dataset.fpRail;
-    drag = {id:event.pointerId,side,y:event.clientY,railNode,
-      levels:{...session.levels},moved:false,onThumb:!!event.target.closest('.fp-thumb')};
+    drag = {id:event.pointerId,side,x:event.clientX,y:event.clientY,railNode,
+      levels:{...session.levels},moved:false,delta:0,onThumb:!!event.target.closest('.fp-thumb')};
     railNode.focus({preventScroll:true});
     railNode.setPointerCapture(event.pointerId);
     event.preventDefault();
   }
   function pointerMove(event) {
     if (event.pointerId !== drag?.id) return;
-    const offset = (drag.y-event.clientY) / railScale(drag.railNode);
+    const scale = railScale(drag.railNode);
+    const offset = (drag.y-event.clientY) / scale;
+    if (drag.side === 'both') {
+      const delta = pumpBothDragDelta(offset);
+      drag.moved ||= Math.hypot((drag.x-event.clientX)/scale,offset) > 5;
+      if (delta !== drag.delta) {
+        drag.delta = delta;
+        paintBothDrag(drag.railNode,delta);
+      }
+      return;
+    }
     const delta = Math.round(offset/13);
     if (!delta && !drag.moved) return;
     drag.moved = true;
-    const next = {...session.levels};
-    for (const key of drag.side === 'both' ? ['l','r'] : [drag.side]) {
-      next[key] = level(drag.levels[key]+delta);
-    }
-    commitLevels(next);
+    commitLevels({...session.levels,[drag.side]:level(drag.levels[drag.side]+delta)});
   }
   function pointerUp(event) {
     if (event.pointerId === drag?.id) {
-      const {railNode,side,moved,onThumb,levels} = drag;
+      const {railNode,side,moved,onThumb,levels,delta} = drag;
       drag = null;
-      if (moved) finishAdjustment(levels);
-      else if (side === 'both') {
-        const thumb = railNode.querySelector('.fp-thumb').getBoundingClientRect();
-        adjust(side,event.clientY < thumb.top+thumb.height/2 ? 1 : -1,true);
+      if (side === 'both') {
+        if (moved) {
+          paintBothDrag(railNode,0);
+          adjust(side,delta,true);
+        } else {
+          const thumb = railNode.querySelector('.fp-thumb').getBoundingClientRect();
+          adjust(side,event.clientY < thumb.top+thumb.height/2 ? 1 : -1,true);
+        }
+      } else if (moved) {
+        finishAdjustment(levels);
       } else if (!onThumb) {
         const y = (event.clientY-railNode.getBoundingClientRect().top)/railScale(railNode);
         adjust(side,Math.round((151-y)/13));
@@ -503,13 +532,18 @@
   }
   function cancelPointer(event) {
     if (event.pointerId === drag?.id) {
-      const {moved,levels} = drag;
+      const {railNode,side,moved,levels} = drag;
       drag = null;
-      if (moved) finishAdjustment(levels);
+      if (side === 'both') paintBothDrag(railNode,0);
+      else if (moved) finishAdjustment(levels);
     }
     cancelHold();
   }
-  function cancelAllPointers() { drag = null; cancelHold(); }
+  function cancelAllPointers() {
+    if (drag?.side === 'both') paintBothDrag(drag.railNode,0);
+    drag = null;
+    cancelHold();
+  }
   function beginHold(button) {
     button.classList.add('is-holding');
     hold = setTimeout(endSession,2000);
@@ -522,13 +556,7 @@
   }
   function endSession() {
     cancelHold();
-    const {elapsed,mode,levels} = session;
-    const modeSeconds = {...session.modeSeconds};
-    const tracked = Object.values(modeSeconds).reduce((total,seconds)=>total+seconds,0);
-    modeSeconds[mode] += Math.max(0,elapsed-tracked);
-    const snapshot = {
-      elapsed,modeSeconds,levels:{...levels},milkMl:milkMl(measurements().volume)
-    };
+    const snapshot = session.reportTrace.snapshot(reportReading(measurements().volume));
     Object.assign(session,{running:false,paused:false,phase:'ended'});
     screen.dataset.fpPhase = session.phase;
     delete screen.dataset.nodeId;
