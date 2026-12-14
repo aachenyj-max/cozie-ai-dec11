@@ -37,15 +37,65 @@
   window.addEventListener('resize', updateTimeline);
   new ResizeObserver(updateTimeline).observe(timeline);
   updateTimeline();
-  document.querySelectorAll('.demo').forEach(setupDemo);
+  document.querySelectorAll('.demo:not([data-video-demo])').forEach(setupDemo);
+  document.querySelectorAll('[data-video-demo]').forEach(setupVideoDemo);
 })();
+
+function showDemoStep(steps, index) {
+  steps.forEach((step, i) => {
+    const active = i === index;
+    if (active) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
+    step.querySelector('button').setAttribute('aria-expanded', String(active));
+    step.querySelector('.demo-step-description').setAttribute('aria-hidden', String(!active));
+  });
+}
+
+function setupVideoDemo(demo) {
+  const video = demo.querySelector('video');
+  const steps = [...demo.querySelectorAll('.demo-steps li')];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const play = () => video.play().catch(() => {});
+  let visible = false;
+  let resume = !reducedMotion.matches;
+  const chapters = steps.map(step => {
+    const button = step.querySelector('button');
+    const time = Number(button.dataset.videoTime);
+    button.addEventListener('click', () => {
+      video.currentTime = time;
+      video.scrollIntoView({block:'nearest', behavior:'instant'});
+      play();
+    });
+    return time;
+  });
+  let activeStep = 0;
+  function syncChapter() {
+    const index = chapters.findLastIndex(time => time <= video.currentTime);
+    if (index === activeStep) return;
+    activeStep = index;
+    showDemoStep(steps, index);
+  }
+  video.addEventListener('timeupdate', syncChapter);
+  video.addEventListener('seeking', syncChapter);
+
+  new IntersectionObserver(([entry]) => {
+    const nowVisible = entry.intersectionRatio >= .4;
+    if (nowVisible === visible) return;
+    visible = nowVisible;
+    if (visible) {
+      if (resume && !reducedMotion.matches) play();
+    } else {
+      resume = !video.paused && !video.ended;
+      video.pause();
+    }
+  }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(video);
+}
 
 function setupDemo(demo) {
   const frame = demo.querySelector('iframe');
   const phone = frame.parentElement;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
-  const descriptions = steps.map(step => step.querySelector('.demo-step-description'));
   const status = demo.querySelector('.demo-status');
   const replayDelay = Number(demo.dataset.replayDelay ?? 2400);
   const origin = location.protocol === 'file:' ? '*' : location.origin;
@@ -154,16 +204,6 @@ function setupDemo(demo) {
     }
   }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(phone);
 
-  function showStep(index) {
-    steps.forEach((step, i) => {
-      const active = i === index;
-      if (active) step.setAttribute('aria-current', 'step');
-      else step.removeAttribute('aria-current');
-      buttons[i].setAttribute('aria-expanded', String(active));
-      descriptions[i].setAttribute('aria-hidden', String(!active));
-    });
-  }
-
   frame.addEventListener('load', () => send('report-demo-init'));
   window.addEventListener('message', event => {
     if (event.source !== frame.contentWindow || event.origin !== (origin === '*' ? 'null' : origin)) return;
@@ -182,7 +222,7 @@ function setupDemo(demo) {
         start();
       }, 220);
     }
-    if (type === 'report-demo-step' && playing) showStep(step);
+    if (type === 'report-demo-step' && playing) showDemoStep(steps, step);
     if (type === 'report-demo-complete' && playing) {
       clearTimeout(nextCycle);
       nextCycle = setTimeout(() => {

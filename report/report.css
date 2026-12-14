@@ -78,6 +78,7 @@ h2,h3,p { margin:0; }
 .demo { margin-top:18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(214px,.82fr); border:1px solid var(--line); border-radius:16px; background:var(--white); overflow:hidden; }
 .demo-visual { display:grid; place-items:center; min-width:0; overflow:clip; padding:22px 16px; background:radial-gradient(ellipse at 42% 14%,#f6dce3,transparent 75%),linear-gradient(145deg,#f3ede8,#eeebf8); }
 .phone { position:relative; width:min(100%,276px); aspect-ratio:402/874; }
+.phone video { display:block; width:100%; height:100%; border-radius:calc(100% * 35 / 402) / calc(100% * 35 / 874); background:#211321; box-shadow:0 17px 49px #240f1b29; }
 .phone iframe { position:absolute; inset:0 auto auto 0; display:block; width:402px; height:874px; border:0; border-radius:35px; box-shadow:0 17px 49px #240f1b29; transform:scale(var(--phone-scale,.68)) translate(var(--camera-x,0px),var(--camera-y,0px)) scale(var(--camera-zoom,1)); transform-origin:top left; pointer-events:none; }
 .phone:not(.is-demo-ready) iframe { visibility:hidden; }
 .demo-loading { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; padding:12px; }
