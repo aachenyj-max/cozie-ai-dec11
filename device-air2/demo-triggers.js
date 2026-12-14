@@ -237,7 +237,6 @@
     if (id === 'air1-comfort') return window.CozieAir1FirstPump?.open({comfort:true}) === true;
     if (id === 'air1-pain') return window.CozieAir1FirstPump?.open({pain:true}) === true;
     if (id === 'air1-pumping-home') return window.CozieAir1FirstPump?.openHomeDemo() === true;
-    if (id === 'air1-end') return window.CozieAir1FirstPump?.open({ending:true}) === true;
     if (id === 'air1-exit' && window.CozieAir1FirstPump?.close()) return true;
     if (id.startsWith('air1-')) window.CozieAir1FirstPump?.close({restoreRoute:false});
     if (id === 'air1-welcome') return window.CozieAir1Welcome?.open() === true;
@@ -336,7 +335,6 @@
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-comfort"><b>05 力度太强与反复调档</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pain"><b>06 吸奶中疼痛排查</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pumping-home"><b>07 吸奶中途回到主页</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-end"><b>08 结束</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-after-pump"><b>09 吸完教学和第一次回执</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-partial"><b>只连上一侧</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-bluetooth"><b>蓝牙不可用</b></button>'
