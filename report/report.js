@@ -55,12 +55,19 @@ function showDemoStep(steps, index) {
   });
 }
 
-function setupOnboardingNarration(demo) {
-  const speech = demo.querySelector('.onboarding-intro p');
-  if (!speech) return;
+function setupNarration(demo, buttons) {
+  let intro = demo.querySelector('.onboarding-intro');
+  const firstLine = buttons[0]?.dataset.narration;
+  if (!intro && firstLine) {
+    intro = document.querySelector('#open-app .onboarding-intro').cloneNode(true);
+    demo.querySelector('.demo-details').append(intro);
+  }
+  if (!intro) return;
+  const speech = intro.querySelector('p');
   const fullText = speech.querySelector('[data-narration-text]');
   const stream = speech.querySelector('[data-narration-stream]');
-  const greeting = fullText.textContent;
+  const greeting = firstLine ?? fullText.textContent;
+  fullText.textContent = greeting;
   const rabbit = demo.querySelector('.onboarding-avatar img');
   let frame;
   let hop;
@@ -105,7 +112,7 @@ function setupGifDemo(demo) {
   const viewport = camera?.parentElement ?? image;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
-  const narrate = setupOnboardingNarration(demo);
+  const narrate = setupNarration(demo, buttons);
   const keepStep = demo.hasAttribute('data-keep-step') || buttons.some(button => button.dataset.still);
   const autoplaySteps = buttons.flatMap((button, index) => button.hasAttribute('data-manual-step') ? [] : [index]);
   const galleries = new Map([...demo.querySelectorAll('[data-still-gallery]')].map(element => {
@@ -231,7 +238,10 @@ function setupDemo(demo) {
   const chart = demo.querySelector('.finish-chart');
   const chartButton = demo.querySelector('[data-finish-chart]');
   const steps = [...demo.querySelectorAll('.demo-steps li')];
-  const chapterButtons = steps.map(step => step.querySelector('button')).filter(button => button !== chartButton);
+  const buttons = steps.map(step => step.querySelector('button'));
+  const chapterButtons = buttons.filter(button => button !== chartButton);
+  const narrate = setupNarration(demo, buttons);
+  let narratedStep;
   const status = demo.querySelector('.demo-status');
   const origin = location.protocol === 'file:' ? '*' : location.origin;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -319,10 +329,17 @@ function setupDemo(demo) {
     start();
   });
 
+  function showStep(index) {
+    showDemoStep(steps, index);
+    if (!buttons[index] || narratedStep === index) return;
+    narratedStep = index;
+    narrate?.(buttons[index].dataset.narration, !reducedMotion.matches);
+  }
+
   function showChart(visible) {
     demo.classList.toggle('is-chart-visible', visible);
     chart.hidden = !visible;
-    if (visible) showDemoStep(steps, steps.indexOf(chartButton.closest('li')));
+    if (visible) showStep(buttons.indexOf(chartButton));
   }
 
   function stop() {
@@ -343,7 +360,7 @@ function setupDemo(demo) {
   function requestStep(index) {
     requestedStep = index;
     showChart(false);
-    showDemoStep(steps, index);
+    showStep(index);
     phone.scrollIntoView({block:'nearest', behavior:'instant'});
     if (visible) start();
   }
@@ -384,11 +401,11 @@ function setupDemo(demo) {
         phone.classList.add('is-demo-ready');
         loading.hidden = true;
         chapterButtons.forEach(button => { button.disabled = false; });
-        if (chart.hidden) showDemoStep(steps, 0);
+        if (chart.hidden && requestedStep === undefined) showStep(0);
         start();
       }, 220);
     }
-    if (type === 'report-demo-step' && playing) showDemoStep(steps, step);
+    if (type === 'report-demo-step' && playing) showStep(step);
     if (type === 'report-demo-complete') playing = false;
     if (type === 'report-demo-error') {
       stop();
