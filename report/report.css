@@ -107,6 +107,11 @@ h2,h3,p { margin:0; }
 }
 .teaching-visual [data-frame="tip"] { --teaching-panel-zoom:104%; }
 .teaching-visual [data-frame="detail"] { --teaching-panel-zoom:108%; }
+#pumping .teaching-camera { --teaching-panel-zoom:102%; }
+#pumping .teaching-camera[data-frame="modes"] img {
+  inset-block-start:0;
+  transform:translateX(-50%);
+}
 #open-app .teaching-camera:not([data-frame="overview"]) img {
   inset-block-start:var(--onboarding-camera-top,0%);
   transform:translateX(-50%);
@@ -165,6 +170,7 @@ h2,h3,p { margin:0; }
     transition:width .42s, inset-block-start .42s, transform .42s, border-radius .42s, box-shadow .42s;
     transition-timing-function:cubic-bezier(.25,.65,.3,1);
   }
+  #pumping .teaching-camera img { transition-duration:.56s; }
   .phone iframe { transition:transform .58s cubic-bezier(.25,.65,.3,1); }
   .timeline-content { transition:transform .34s cubic-bezier(.25,.65,.3,1); }
   .timeline a { transition:opacity .2s ease; }

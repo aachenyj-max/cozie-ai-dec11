@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=8adfdd804b3f">
+  <link rel="stylesheet" href="report.css?v=e6d756b44202">
   <script src="report.js?v=8852fb794659" defer></script>
 </head>
 <body>
@@ -124,24 +124,26 @@
           <h2 id="pumping-title">吸乳中</h2>
           <p>数据洞察发现，73.57% 的用户整次吸乳只用一种模式，容易错过随奶流变化切换模式的时机。无引导时，平均要吸乳 20 次才能摸索出稳定的切换路径。Cozie 在首次吸乳时主动引导调档，并在奶阵来临和结束时提示切换模式。</p>
           <div class="demo" data-gif-demo>
-            <div class="demo-visual">
-              <div class="phone">
-                <img src="air1-during-level.jpg" width="360" height="782" alt="Air 1 首次吸乳控制页演示">
+            <div class="demo-visual teaching-visual">
+              <div class="teaching-camera-stage">
+                <div class="phone teaching-camera" data-frame="overview">
+                  <img src="air1-during-level-hd.jpg" width="640" height="1392" alt="Air 1 首次吸乳控制页演示">
+                </div>
               </div>
             </div>
             <div class="demo-details">
               <h3 id="pumping-guidance-title">首次吸乳引导</h3>
               <ol class="demo-steps" aria-label="首次吸乳演示步骤">
                 <li aria-current="step">
-                  <button type="button" data-gif="air1-during-level" data-duration="20400" aria-expanded="true" aria-controls="pumping-level">找到高效舒适档位</button>
+                  <button type="button" data-gif="air1-during-level-hd" data-focus="levels" data-focus-delay="2200" data-focus-reset="19200" data-duration="20450" aria-expanded="true" aria-controls="pumping-level">找到高效舒适档位</button>
                   <div class="demo-step-description" id="pumping-level" aria-hidden="false"><span>小兔子引导用户从低档逐档尝试。感到不适时退回上一档，恢复舒适后确认。</span></div>
                 </li>
                 <li>
-                  <button type="button" data-gif="air1-during-letdown-start" data-duration="5000" aria-expanded="false" aria-controls="pumping-letdown-start">奶阵来临，切到吸乳模式</button>
+                  <button type="button" data-gif="air1-during-letdown-start-hd" data-focus="modes" data-focus-delay="450" data-focus-reset="4250" data-duration="5300" aria-expanded="false" aria-controls="pumping-letdown-start">奶阵来临，切到吸乳模式</button>
                   <div class="demo-step-description" id="pumping-letdown-start" aria-hidden="true"><span>检测到奶阵时，控制页切到吸乳模式（Expression），小兔子同步提示。</span></div>
                 </li>
                 <li>
-                  <button type="button" data-gif="air1-during-letdown-end" data-duration="6200" aria-expanded="false" aria-controls="pumping-letdown-end">奶阵结束，切回刺激模式</button>
+                  <button type="button" data-gif="air1-during-letdown-end-hd" data-focus="modes" data-focus-delay="450" data-focus-reset="5000" data-duration="6250" aria-expanded="false" aria-controls="pumping-letdown-end">奶阵结束，切回刺激模式</button>
                   <div class="demo-step-description" id="pumping-letdown-end" aria-hidden="true"><span>检测到奶阵结束时，控制页切回刺激模式（Stimulation），小兔子提醒用户当前模式。</span></div>
                 </li>
               </ol>
