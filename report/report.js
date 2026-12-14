@@ -37,38 +37,10 @@
   window.addEventListener('resize', updateTimeline);
   new ResizeObserver(updateTimeline).observe(timeline);
   updateTimeline();
-  setupFinishTabs();
   document.querySelectorAll('.demo:not([data-video-demo],[data-gif-demo])').forEach(setupDemo);
   document.querySelectorAll('[data-video-demo]').forEach(setupVideoDemo);
   document.querySelectorAll('[data-gif-demo]').forEach(setupGifDemo);
 })();
-
-function setupFinishTabs() {
-  const tabs = [...document.querySelectorAll('.finish-tabs [role="tab"]')];
-  function select(active) {
-    tabs.forEach(tab => {
-      tab.setAttribute('aria-selected', String(tab === active));
-      tab.tabIndex = tab === active ? 0 : -1;
-      document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== active;
-    });
-  }
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => select(tab));
-    tab.addEventListener('keydown', event => {
-      const destinations = {
-        ArrowLeft:(index - 1 + tabs.length) % tabs.length,
-        ArrowRight:(index + 1) % tabs.length,
-        Home:0,
-        End:tabs.length - 1
-      };
-      const next = tabs[destinations[event.key]];
-      if (!next) return;
-      event.preventDefault();
-      select(next);
-      next.focus();
-    });
-  });
-}
 
 function showDemoStep(steps, index) {
   steps.forEach((step, i) => {
@@ -181,10 +153,11 @@ function setupVideoDemo(demo) {
 function setupDemo(demo) {
   const frame = demo.querySelector('iframe');
   const phone = frame.parentElement;
+  const viewport = phone.parentElement;
+  const visual = viewport.parentElement;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
   const status = demo.querySelector('.demo-status');
-  const replay = demo.querySelector('[data-demo-replay]');
   const origin = location.protocol === 'file:' ? '*' : location.origin;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const width = Number(frame.width);
@@ -196,6 +169,7 @@ function setupDemo(demo) {
   let loadWhenVisible;
   let loadTimeout;
   let revealing = false;
+  let cameraTarget;
   const loading = document.createElement('div');
   loading.className = 'demo-loading';
   const progress = document.createElement('div');
@@ -231,23 +205,36 @@ function setupDemo(demo) {
   }
   retry.addEventListener('click', () => loadDemo(true));
 
-  new ResizeObserver(() => phone.style.setProperty('--phone-scale', phone.getBoundingClientRect().width / width)).observe(phone);
+  new ResizeObserver(() => {
+    phone.style.setProperty('--phone-scale', viewport.clientWidth / width);
+    setCamera(cameraTarget);
+  }).observe(viewport);
   function send(type, step) {
     frame.contentWindow.postMessage({type, step}, origin);
   }
 
   function setCamera(target) {
+    cameraTarget = target;
     let zoom = 1;
     let x = 0;
     let y = 0;
+    let expansion = 0;
     if (target && !reducedMotion.matches) {
       const inset = 12;
-      // Keep the whole control in view and pan only as far as the phone edges.
-      zoom = Math.max(1, Math.min(target.zoom, (width - inset * 2) / target.width, (height - inset * 2) / target.height));
-      const offset = (center, size) => Math.min(0, Math.max(size * (1 - zoom), size / 2 - center * zoom));
-      x = offset(target.x + target.width / 2, width);
+      const scale = viewport.clientWidth / width;
+      const padding = getComputedStyle(visual);
+      const available = visual.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+      const extra = Math.max(0, Math.min(44, available - viewport.clientWidth)) / scale;
+      // Widen the frame where space allows so broad charts stay readable in close-up.
+      zoom = Math.max(1, Math.min(target.zoom, (width + extra - inset * 2) / target.width, (height - inset * 2) / target.height));
+      const expandedWidth = Math.min(extra, width * (zoom - 1));
+      expansion = expandedWidth * scale;
+      const offset = (center, size, extraSize = 0) =>
+        Math.min(-extraSize / 2, Math.max(size * (1 - zoom) + extraSize / 2, size / 2 - center * zoom));
+      x = offset(target.x + target.width / 2, width, expandedWidth);
       y = offset(target.y + target.height / 2, height);
     }
+    phone.style.setProperty('--camera-expansion', expansion + 'px');
     frame.style.setProperty('--camera-zoom', zoom);
     frame.style.setProperty('--camera-x', x + 'px');
     frame.style.setProperty('--camera-y', y + 'px');
@@ -274,7 +261,6 @@ function setupDemo(demo) {
     if (visible) start();
   }
   buttons.forEach((button, index) => button.addEventListener('click', () => requestStep(index)));
-  replay.addEventListener('click', () => requestStep(0));
 
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .4;
@@ -305,7 +291,6 @@ function setupDemo(demo) {
         phone.classList.add('is-demo-ready');
         loading.hidden = true;
         buttons.forEach(button => { button.disabled = false; });
-        replay.disabled = false;
         showDemoStep(steps, 0);
         start();
       }, 220);

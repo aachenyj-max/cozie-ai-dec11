@@ -6,7 +6,6 @@
   const homePreview = scenario === 'home-preview';
   const deviceSetup = scenario === 'device-setup';
   const pumping = scenario === 'pumping';
-  const pumpingReport = scenario === 'pumping-report';
   const personalRhythm = scenario === 'personal-rhythm';
   const find = selector => document.querySelector(selector);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,10 +55,11 @@
     parent.postMessage({type:'report-demo-camera', camera:zoom === 1 ? null : {x,y,width,height,zoom}}, postOrigin);
   }
 
-  function focusOn(target, zoom) {
+  function focusOn(target, zoom, horizontalInset = 0) {
     const element = typeof target === 'string' ? find(target) : target;
     if (!element) throw new Error('Missing demo focus: ' + target);
-    camera(zoom, element.getBoundingClientRect());
+    const {left, top, width, height} = element.getBoundingClientRect();
+    camera(zoom, {left:left + horizontalInset, top, width:width - 2 * horizontalInset, height});
   }
 
   function animate(duration, update) {
@@ -96,9 +96,8 @@
   }
 
   function showInitialState() {
-    if (pumpingReport || personalRhythm) {
+    if (personalRhythm) {
       showPumpingReport();
-      if (personalRhythm) queueMicrotask(() => scrollReport('.report-insight', 0));
       return;
     }
     if (homePreview) {
@@ -275,15 +274,15 @@
 
   function showPumpingReport() {
     find('.report-header [data-report="done"]')?.click();
-    if (personalRhythm) {
-      window.dispatchEvent(new Event('report-rhythm-reset'));
-      window.Air2Report.setDemoLearningSessions(9);
-    }
-    window.Air2PumpModels.select('air-2');
+    state.running = false;
+    window.dispatchEvent(new Event('report-rhythm-reset'));
+    window.Air2Report.setDemoLearningSessions(9);
+    window.Air2PumpModels.select('air-1');
     Object.assign(state, {
       page:'control', modal:null, timer:0, running:true, paused:false,
       milkL:0, milkR:0, mode:'stimulation', auto:false, autoSwitchPreference:true, selectedProgram:null,
       air2SessionEnded:false, stoppedSides:{l:false, r:false}, controlNotice:null, levelL:2, levelR:2,
+      demoBowlFlow:null,
       air2ActiveSessionId:'report-demo-sample', logOriginPage:null
     });
     const report = window.Air2Report;
@@ -328,33 +327,6 @@
     });
   }
 
-  function reportChapters(schedule, from, chapters, end) {
-    const offset = chapters[from][0];
-    chapters.slice(from).forEach(([delay, action], index) => {
-      schedule(delay - offset, () => {
-        post('report-demo-step', from + index);
-        action();
-      });
-    });
-    schedule(end - offset, complete);
-  }
-
-  function playPumpingReport(schedule, from) {
-    reportChapters(schedule, from, [
-      [0, () => {}],
-      [3950, () => {
-        scrollReport('#report-preferences-title', 780);
-        schedule(1200, () => tap('.report-bars .letdown'));
-        schedule(2450, () => scrollReport('.report-insight', 700));
-      }],
-      [10900, () => {
-        scrollReport('.report-comfort', 760, () => {
-          schedule(650, () => tap('.report-comfort [data-comfort="8"]'));
-        }, 215);
-      }]
-    ], 15000);
-  }
-
   function openRhythmList() {
     tap('.report-actions [data-report="done"]', false);
     state.page = 'control';
@@ -362,33 +334,72 @@
     tap('#demo [data-v4="list"]', false);
   }
 
-  function reviewRhythm() {
-    tap('#demo [data-rr="review-habit"][data-insight="milk-flow"]');
+  function reviewRhythm(showMarker = true) {
+    tap('#demo [data-rr="review-habit"][data-insight="milk-flow"]', showMarker);
   }
 
   function playPersonalRhythm(schedule, from) {
-    if (from > 0) openRhythmList();
-    if (from > 1) reviewRhythm();
-    reportChapters(schedule, from, [
-      [0, () => schedule(1500, () => window.Air2Report.setDemoLearningSessions(10))],
-      [4600, () => {
-        if (from === 0) openRhythmList();
-        schedule(2250, reviewRhythm);
+    if (from >= 4) {
+      window.Air2Report.setDemoLearningSessions(10);
+      openRhythmList();
+      if (from === 5) reviewRhythm(false);
+    }
+
+    const chapters = [
+      [0, () => {
+        schedule(1700, () => focusOn('.report-milk-chart-scroll', 1.13, 22));
       }],
-      [11200, () => {
+      [4350, () => {
+        scrollReport('#report-preferences-title', 780, () => focusOn('.report-signature', 1.17));
+        schedule(1600, () => tap('.report-bars .letdown'));
+        schedule(2950, () => {
+          camera();
+          scrollReport('.report-insight', 700, () => focusOn('.report-insight', 1.15), 100);
+        });
+      }],
+      [10300, () => {
+        scrollReport('.report-comfort', 760, () => {
+          focusOn('.report-comfort [role="group"]', 1.18, 13);
+          schedule(650, () => tap('.report-comfort [data-comfort="8"]'));
+        }, 230);
+      }],
+      [14600, () => {
+        scrollReport('.report-learning', 700, () => focusOn('.report-learning', 1.16), 175);
+        schedule(1750, () => window.Air2Report.setDemoLearningSessions(10));
+      }],
+      [19450, () => {
+        if (from < 4) openRhythmList();
+        schedule(550, () => focusOn('.rr-list-insight', 1.14, 24));
+        schedule(2700, () => {
+          camera();
+          reviewRhythm();
+        });
+        schedule(3400, () => focusOn('.rr-phase-list', 1.15, 23));
+      }],
+      [25700, () => {
         tap('#demo [data-rr="open-save"]');
         find('#rr-rhythm-name').value = 'My Personal Rhythm';
-        schedule(1500, () => tap('#demo [data-rr="confirm-save"]'));
-        schedule(3750, () => {
+        schedule(1450, () => tap('#demo [data-rr="confirm-save"]'));
+        schedule(3500, () => {
           const playButton = find('#demo .rr-created-card.expanded [data-rr="start-program"]');
           if (!playButton) throw new Error('Saved personal rhythm not found');
           playButton.scrollIntoView({block:'nearest'});
           showTap(playButton);
           playButton.click();
         });
-        schedule(5300, () => tap('#demo [data-rr="confirm-program"]'));
+        schedule(5000, () => tap('#demo [data-rr="confirm-program"]'));
+        schedule(6100, () => focusOn('#demo .v4-pump-row', 1.24, 48));
       }]
-    ], 19400);
+    ];
+    const offset = chapters[from][0];
+    chapters.slice(from).forEach(([delay, action], index) => {
+      schedule(delay - offset, () => {
+        camera();
+        post('report-demo-step', from + index);
+        action();
+      });
+    });
+    schedule(36100 - offset, complete);
   }
 
   function playHomePreview(schedule, from) {
@@ -431,8 +442,8 @@
     document.querySelectorAll('.report-demo-tap').forEach(marker => marker.remove());
     camera();
     showInitialState();
-    if (pumpingReport || personalRhythm) {
-      schedule(0, () => (pumpingReport ? playPumpingReport : playPersonalRhythm)(schedule, from));
+    if (personalRhythm) {
+      schedule(0, () => playPersonalRhythm(schedule, from));
       return;
     }
     if (homePreview) {
