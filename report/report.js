@@ -427,9 +427,11 @@ function setupDemo(demo) {
   const visual = viewport.parentElement;
   const chart = demo.querySelector('.finish-chart');
   const chartButton = demo.querySelector('[data-finish-chart]');
+  const reminderButton = demo.querySelector('[data-finish-reminder]');
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
-  const chapterButtons = buttons.filter(button => button !== chartButton);
+  const chapterButtons = buttons.filter(button => button !== chartButton && button !== reminderButton);
+  const reminderStep = buttons.indexOf(reminderButton);
   const narrate = setupNarration(demo, buttons);
   let narratedStep;
   const status = demo.querySelector('.demo-status');
@@ -539,7 +541,7 @@ function setupDemo(demo) {
   }
 
   function start() {
-    if (!ready || !visible || !chart.hidden ||
+    if (!ready || !visible || !chart.hidden || narratedStep === reminderStep ||
         (requestedStep === undefined && (playing || reducedMotion.matches))) return;
     playing = true;
     status.hidden = true;
@@ -555,6 +557,12 @@ function setupDemo(demo) {
     if (visible) start();
   }
   chapterButtons.forEach((button, index) => button.addEventListener('click', () => requestStep(index)));
+  reminderButton.addEventListener('click', () => {
+    requestedStep = undefined;
+    stop();
+    showChart(false);
+    showStep(reminderStep);
+  });
   chartButton.addEventListener('click', () => {
     requestedStep = undefined;
     stop();
@@ -591,7 +599,7 @@ function setupDemo(demo) {
         phone.classList.add('is-demo-ready');
         loading.hidden = true;
         chapterButtons.forEach(button => { button.disabled = false; });
-        if (chart.hidden && requestedStep === undefined) showStep(0);
+        if (chart.hidden && requestedStep === undefined && narratedStep !== reminderStep) showStep(0);
         start();
       }, 220);
     }

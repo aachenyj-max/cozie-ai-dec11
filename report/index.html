@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=b4c2c8cc87d7">
-  <script src="report.js?v=47b0a6ead9be" defer></script>
+  <link rel="stylesheet" href="report.css?v=8740dc4a90f7">
+  <script src="report.js?v=d3090419fb91" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -199,7 +199,7 @@
               </figure>
               <div class="finish-viewport">
                 <div class="phone">
-                  <iframe data-src="../index.html?v=8d4234d161c4&amp;cozie=report-demo&amp;demo=personal-rhythm#device" width="402" height="874" title="从吸乳结算到个人韵律的连续演示" tabindex="-1"></iframe>
+                  <iframe data-src="../index.html?v=cb77b5f20fee&amp;cozie=report-demo&amp;demo=personal-rhythm#device" width="402" height="874" title="从吸乳结算到个人韵律的连续演示" tabindex="-1"></iframe>
                 </div>
               </div>
             </div>
@@ -219,12 +219,12 @@
                   <div class="demo-step-description" id="finish-record-comfort" aria-hidden="true"><span>记录这次吸乳的体感，让 Cozie 学习当前更适合你的设置。</span></div>
                 </li>
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="finish-rhythm-learning" disabled data-narration="第十次有效学习完成啦！我可以用这几次的记录为你生成韵律了。">完成第 10 次有效学习</button>
-                  <div class="demo-step-description" id="finish-rhythm-learning" aria-hidden="true"><span>学习进度从 9/10 到 10/10，Cozie 根据多次吸乳中反复出现的设置生成韵律。</span></div>
-                </li>
-                <li>
                   <button type="button" aria-expanded="false" aria-controls="finish-rhythm-review" disabled data-narration="根据 10 次有效学习，生成个人韵律，释放双手">韵律生成</button>
                   <div class="demo-step-description" id="finish-rhythm-review" aria-hidden="true"><span>根据 10 次有效学习，生成个人韵律，释放双手</span></div>
+                </li>
+                <li>
+                  <button type="button" data-finish-reminder aria-expanded="false" aria-controls="finish-adjustment-reminder" data-narration="每月提醒硅胶塞尺寸和吸力变更。">调节提醒</button>
+                  <div class="demo-step-description" id="finish-adjustment-reminder" aria-hidden="true"><span>每月提醒硅胶塞尺寸和吸力变更。</span></div>
                 </li>
                 <li>
                   <button type="button" data-finish-chart aria-expanded="false" aria-controls="finish-data-description finish-level-chart" data-narration="图里可以看到，不同阶段的档位偏好会变。我们可以按你当下的感受再调。">数据洞察</button>
@@ -233,10 +233,6 @@
               </ol>
               <p class="demo-status" role="status" hidden></p>
             </div>
-          </div>
-          <div class="finish-reminder">
-            <h3>每月提醒</h3>
-            <p>提醒用户检查硅胶塞尺寸与当前吸力，按当下的舒适度确认是否需要调整。</p>
           </div>
         </section>
       </div>

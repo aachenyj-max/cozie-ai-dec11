@@ -339,11 +339,6 @@
   }
 
   function playPersonalRhythm(schedule, from) {
-    if (from >= 4) {
-      window.Air2Report.setDemoLearningSessions(10);
-      openRhythmList();
-    }
-
     const chapters = [
       [0, () => {
         schedule(1700, () => focusOn('.report-milk-chart-scroll', 1.13, 22));
@@ -365,30 +360,31 @@
       [14600, () => {
         scrollReport('.report-learning', 700, () => focusOn('.report-learning', 1.16), 175);
         schedule(1750, () => window.Air2Report.setDemoLearningSessions(10));
-      }],
-      [19450, () => {
-        if (from < 4) openRhythmList();
-        schedule(550, () => focusOn('.rr-list-insight', 1.14, 24));
-        schedule(2700, () => {
+        schedule(4850, () => {
+          camera();
+          openRhythmList();
+        });
+        schedule(5400, () => focusOn('.rr-list-insight', 1.14, 24));
+        schedule(7550, () => {
           camera();
           reviewRhythm();
         });
-        schedule(3400, () => focusOn('.rr-phase-list', 1.15, 23));
-        schedule(6250, () => {
+        schedule(8250, () => focusOn('.rr-phase-list', 1.15, 23));
+        schedule(11100, () => {
           camera();
           tap('#demo [data-rr="open-save"]');
           find('#rr-rhythm-name').value = 'My Personal Rhythm';
         });
-        schedule(7700, () => tap('#demo [data-rr="confirm-save"]'));
-        schedule(9750, () => {
+        schedule(12550, () => tap('#demo [data-rr="confirm-save"]'));
+        schedule(14600, () => {
           const playButton = find('#demo .rr-created-card.expanded [data-rr="start-program"]');
           if (!playButton) throw new Error('Saved personal rhythm not found');
           playButton.scrollIntoView({block:'nearest'});
           showTap(playButton);
           playButton.click();
         });
-        schedule(11250, () => tap('#demo [data-rr="confirm-program"]'));
-        schedule(12350, () => focusOn('#demo .v4-pump-row', 1.24, 48));
+        schedule(16100, () => tap('#demo [data-rr="confirm-program"]'));
+        schedule(17200, () => focusOn('#demo .v4-pump-row', 1.24, 48));
       }]
     ];
     const offset = chapters[from][0];
