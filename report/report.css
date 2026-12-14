@@ -132,13 +132,17 @@ h2,h3,p { margin:0; }
 .insight-slides button { display:grid; place-items:center; width:30px; height:28px; padding:0; border:0; border-radius:99px; background:none; cursor:pointer; }
 .insight-slides button::before { content:""; width:7px; height:7px; border-radius:50%; background:#ac8795; }
 .insight-slides button[aria-pressed="true"]::before { background:#782843; }
-.pumping-insight { margin-top:10px; border:1px solid var(--line); border-radius:12px; background:var(--white); }
-.pumping-insight:first-of-type { margin-top:16px; }
-.pumping-insight summary { padding:11px 16px; font-size:14px; font-weight:600; cursor:pointer; }
-.pumping-insight[open] summary { background:var(--pink); border-radius:11px 11px 0 0; }
-.pumping-insight > p { margin:12px 16px; color:var(--body); font-size:14px; }
-.pumping-insight-images { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); align-items:center; gap:16px; padding:0 16px 16px; }
-.pumping-insight-images img { display:block; width:100%; max-width:360px; height:auto; justify-self:center; border:1px solid var(--line); border-radius:12px; }
+#pumping .demo-visual { position:relative; }
+#pumping .phone:has(img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"])) { position:static; }
+#pumping .phone img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"]) {
+  position:absolute;
+  inset:50% auto auto 50%;
+  width:min(90%,360px);
+  height:auto;
+  transform:translate(-50%,-50%);
+  border:1px solid var(--line);
+  border-radius:12px;
+}
 #open-app .teaching-camera:not([data-frame="overview"]) img {
   inset-block-start:2%;
   transform:translateX(-50%);
