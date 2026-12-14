@@ -113,7 +113,7 @@
     expand.hidden = !compactToolbar;
   }
 
-  function openSheet(button, fullscreen = button.classList.contains('cozie-dock-entry')) {
+  function openSheet(button, fullscreen = button.classList.contains('cozie-dock-entry'), demoSession = false) {
     if (layer.classList.contains('is-open')) return;
     opener = button;
     const rabbitToolbar = button.matches('.cozie-control-entry, [data-cozie-guide-notice], .pump-start-popup-chat');
@@ -128,10 +128,12 @@
     if (sheet.matches('.cozie-sheet-history-open, .cozie-sheet-diary-open')) frame.focus({ preventScroll: true });
     else close.focus({ preventScroll: true });
     const controlEntry = button.matches('.cozie-control-entry, .pump-start-popup-chat');
-    pendingSession = button.hasAttribute('data-cozie-device-check') ? 'device-selection-check' :
-      controlEntry && state.running ? (state.air2ActiveSessionId || null) : null;
+    const air1Reminder = button.dataset.air1Reminder;
+    pendingSession = air1Reminder === 'valve' || air1Reminder === 'finish' ? 'air1-reminder-' + air1Reminder :
+      button.hasAttribute('data-cozie-device-check') ? 'device-selection-check' :
+      controlEntry && state.running && !demoSession ? (state.air2ActiveSessionId || null) : null;
     pendingGuideEntry = button.dataset.cozieGuideNotice || '';
-    painSession = controlEntry && !pendingGuideEntry ? v3ProPainSession() : null;
+    painSession = controlEntry && !pendingGuideEntry && !demoSession ? v3ProPainSession() : null;
     if (painSession) pendingSession = painSession;
     sheet.classList.toggle('cozie-device-guide-sheet', pendingGuideEntry === 'device');
     hasPendingSession = true;
@@ -212,6 +214,7 @@
     openSheet(button);
   });
   window.addEventListener('device-assistant-open-cozie', event => openSheet(event.detail, true));
+  window.addEventListener('cozie-air1-first-pump-chat', event => openSheet(event.detail, false, true));
   expand.addEventListener('click', () => {
     if (layer.inert || expand.hidden) return;
     setSheetLayout(true, false);

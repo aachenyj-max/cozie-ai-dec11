@@ -574,51 +574,8 @@
     if (timer) timer.textContent = state.selectedProgram && !timer.hasAttribute('data-program-session-clock') ? air2ProgramClock(state) : timerText;
     window.paintAir2PresetScrub?.();
     var pumps = host.querySelectorAll('.c32-pump');
-    [Number(state.milkL) || 0, Number(state.milkR) || 0].forEach(function (amount, index) {
-      var pump = pumps[index];
-      if (!pump) return;
-      var label = pump.querySelector('.amount');
-      if (label) label.textContent = (amount <= .02 ? '0' : amount.toFixed(1)) + ' oz';
-      var liquid = pump.querySelector('.c32-liquid');
-      if (liquid) {
-        var level = Math.max(0, Math.min(94, Math.round(amount / FULL_OZ * 94)));
-        liquid.style.setProperty('--liquid-height', level + 'px');
-        liquid.style.height = level + 'px';
-        liquid.style.display = level === 0 ? 'none' : '';
-      }
-      /* Flow changes are deliberately patched in place. Previously the DOM
-         stayed in its initial `none` state until the mode card rebuilt, so
-         the first visible frame jumped straight from no drops to many. */
-      var vessel = pump.querySelector('.c32-vessel');
-      var nextFlow = c32FlowKind(index === 0 ? 'l' : 'r');
-      if (vessel) {
-        if (nextFlow === 'full' && !vessel.classList.contains('c32-flow-full')) {
-          vessel.style.setProperty('--full-settle-delay', c32FullSettleDelay(index === 0 ? 'l' : 'r'));
-        }
-        ['none','low','medium','high','paused','full'].forEach(function (kind) {
-          vessel.classList.remove('c32-flow-' + kind);
-        });
-        vessel.classList.add('c32-flow-' + nextFlow);
-        var oldDrops = vessel.querySelector('.c32-drops');
-        var oldFlow = oldDrops ? (oldDrops.getAttribute('data-flow-kind') || '') : '';
-        if (oldDrops && oldFlow !== nextFlow) oldDrops.remove();
-        if (['low','medium','high'].includes(nextFlow) && (!oldDrops || oldFlow !== nextFlow)) {
-          var count = nextFlow === 'low' ? 1 : nextFlow === 'medium' ? 3 : 6;
-          var drops = document.createElement('span');
-          drops.className = 'c32-drops c32-drops-' + nextFlow;
-          drops.setAttribute('data-flow-kind', nextFlow);
-          for (var dropIndex = 0; dropIndex < count; dropIndex += 1) {
-            var drop = document.createElement('img');
-            drop.src = './assets/figma-control-r15/milk-drop.svg';
-            drop.alt = '';
-            drop.style.setProperty('--drop', dropIndex);
-            drops.appendChild(drop);
-          }
-          var clip = vessel.querySelector('.c32-liquid-clip');
-          if (clip) clip.appendChild(drops);
-        }
-      }
-    });
+    c32UpdateVessel(pumps[0], 'l', Number(state.milkL) || 0);
+    c32UpdateVessel(pumps[1], 'r', Number(state.milkR) || 0);
     host.querySelectorAll('.r60-flow-readout').forEach(function (readout) {
       var value = readout.querySelector('b');
       var nextValue = sideFlowOz(readout.getAttribute('data-flow-side')).toFixed(3);

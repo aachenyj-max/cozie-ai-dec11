@@ -36,13 +36,17 @@ function air2SpeedCard() {
     state.air2ManualSpeed = null;
   }
   state.speed = Math.min(3, Math.max(1, Math.round(Number(state.speed) || 3)));
+  return air2ManualSpeedCard(state.speed);
+}
+
+function air2ManualSpeedCard(selected, guided = false) {
   var speeds = ['Slow', 'Regular', 'Fast'];
   return `<section class="v4-speed air2-speed-card">
     <h2><img src="./assets/pdcp-speed-heading.svg" alt="">Speed</h2>
     <div class="air2-speed-options" role="group" aria-label="Pumping speed">
       ${speeds.map(function (label, index) {
         var speed = index + 1;
-        return `<button type="button" data-v4="speed" data-speed="${speed}" aria-pressed="${state.speed === speed}">
+      return `<button type="button" ${guided ? `data-fp-speed="${speed}"` : 'data-v4="speed"'} data-speed="${speed}" aria-pressed="${selected === speed}">
           <span class="air2-speed-icon"><img src="./assets/pdcp-speed-${label.toLowerCase()}.svg" alt=""></span>
           <span class="air2-speed-label">${label}</span>
         </button>`;

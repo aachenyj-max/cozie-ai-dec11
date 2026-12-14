@@ -48,14 +48,29 @@
     return state.paused ? 'paused' : 'active';
   }
 
-  function modeButton(mode, selected, entering) {
-    var deep = mode === 'expression' ? deepExpressionState() : '';
-    return '<button type="button" data-v4="mode" data-mode="' + mode +
+  function modeButton(mode, selected, entering, guided) {
+    var deep = mode === 'expression' && !guided ? deepExpressionState() : '';
+    var action = guided ? 'data-fp-mode="' + mode + '"' : 'data-v4="mode"';
+    return '<button type="button" ' + action + ' data-mode="' + mode +
       '" aria-pressed="' + selected + '"' +
       (deep ? ' data-deep-expression="' + deep + '" aria-label="Expression, deep suction"' : '') +
       '><span class="auto-mode-label' +
       (entering ? ' auto-mode-entering' : '') + '"><img src="./assets/pdcp-mode-' +
       mode + '.svg" alt="">' + modes[mode] + '</span></button>';
+  }
+
+  function renderModeCard({mode,manual,clock,headingId = 'auto-mode-title',moving = false,elapsed = 0,guided = false}) {
+    var title = manual ? 'Manual' : 'Auto Switch';
+    var methodAction = guided ? 'data-fp-action="method"' : 'data-v4="list"';
+    return '<section class="auto-mode-card' + (manual ? '' : ' auto-mode-edge-sweep') +
+      '" aria-labelledby="' + headingId + '" style="--mode-delay:-' + elapsed.toFixed(1) + 'ms">' +
+      '<div class="auto-mode-head">' + (manual ? '<img src="./assets/pdcp-manual-header.svg" alt="">' : '') + '<h2 id="' + headingId + '" aria-live="polite">' + title + '</h2>' + clock +
+      '<button type="button" ' + methodAction + ' aria-label="Change pumping method">' +
+      '<img src="./assets/figma-r106-arrow.svg" alt=""></button></div>' +
+      '<div class="auto-mode-buttons" role="group" aria-label="Pumping mode">' +
+      Object.keys(modes).map(function (key) {
+        return modeButton(key, key === mode, key === mode && moving, guided);
+      }).join('') + '</div></section>';
   }
 
   function autoModeCard() {
@@ -70,20 +85,16 @@
     var elapsed = now - changedAt;
     var moving = outgoingMode && elapsed < 360;
     var manual = !air2AutoSwitchEnabled();
-    var title = manual ? 'Manual' : 'Auto Switch';
     var clock = state.running || state.paused
       ? '<em class="auto-mode-clock" aria-label="Elapsed pumping time">' + time(state.timer) + '</em>'
       : '';
-    return '<section class="auto-mode-card' + (manual ? '' : ' auto-mode-edge-sweep') +
-      '" aria-labelledby="auto-mode-title" style="--mode-delay:-' + elapsed.toFixed(1) + 'ms">' +
-      '<div class="auto-mode-head">' + (manual ? '<img src="./assets/pdcp-manual-header.svg" alt="">' : '') + '<h2 id="auto-mode-title" aria-live="polite">' + title + '</h2>' + clock +
-      '<button type="button" data-v4="list" aria-label="Change pumping method">' +
-      '<img src="./assets/figma-r106-arrow.svg" alt=""></button></div>' +
-      '<div class="auto-mode-buttons" role="group" aria-label="Pumping mode">' +
-      Object.keys(modes).map(function (key) {
-        return modeButton(key, key === mode, key === mode && moving);
-      }).join('') + '</div></section>';
+    return renderModeCard({mode,manual,clock,moving,elapsed});
   }
+
+  window.air1GuidedManualCard = mode => renderModeCard({
+    mode,manual:true,guided:true,headingId:'air1-guided-mode-title',
+    clock:'<em class="auto-mode-clock" aria-label="Elapsed pumping time" hidden></em>'
+  });
 
   var previousAutoCard = window.v4AutoCard;
 
@@ -123,19 +134,18 @@
     };
   }
 
-  function measurementStrip() {
-    var data = displayMeasurements();
-    var units = state.running ? '<small>oz</small>' : '';
-    var label = measurementsExpanded ? 'Collapse' : 'Expand';
+  function renderMeasurementStrip(data,{running,expanded,detailsId}) {
+    var units = running ? '<small>oz</small>' : '';
+    var label = expanded ? 'Collapse' : 'Expand';
     return `<section class="air2-measurements" aria-label="Session measurements">
       <button type="button" class="air2-measurements-toggle" aria-label="${label} session details"
-              aria-expanded="${measurementsExpanded}" aria-controls="air2-live-details">
+              aria-expanded="${expanded}" aria-controls="${detailsId}">
         <span></span>
         <span class="air2-milk-value" aria-label="Left milk"><strong data-measurement="left">${data.left}</strong>${units}</span>
         <span class="air2-milk-value" aria-label="Right milk"><strong data-measurement="right">${data.right}</strong>${units}</span>
         <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
       </button>
-      <div class="air2-live-details" id="air2-live-details"${measurementsExpanded ? '' : ' hidden'}>
+      <div class="air2-live-details" id="${detailsId}"${expanded ? '' : ' hidden'}>
         <span>Flow rate</span>
         <div><strong data-measurement="leftFlow">${data.leftFlow}</strong> <small>oz/min</small></div>
         <div><strong data-measurement="rightFlow">${data.rightFlow}</strong> <small>oz/min</small></div>
@@ -144,6 +154,13 @@
         <div><strong data-measurement="letdowns">${data.letdowns}</strong></div>
       </div></section>`;
   }
+
+  function measurementStrip() {
+    return renderMeasurementStrip(displayMeasurements(),{running:state.running,expanded:measurementsExpanded,detailsId:'air2-live-details'});
+  }
+
+  window.air1GuidedMeasurementStrip = (data,running,expanded) =>
+    renderMeasurementStrip(data,{running,expanded,detailsId:'air1-guided-live-details'});
 
   var previousControl = window.v4Control;
   window.v4Control = v4Control = function () {

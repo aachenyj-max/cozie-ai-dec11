@@ -1,9 +1,13 @@
 /* Demo device catalog and product artwork. */
 window.Air2PumpModels = (function () {
   const asset = name => './assets/pump-models/' + name;
+  const air1Front = 'assets/air1-pairing-pump.webp';
+  const air1VesselOutline = './assets/figma-control-r32/vessel-air1-outline.svg';
   const air2Front = './assets/pump-models/air-2-front.png';
+  const airDemo = {demoUsualLevel: 6, autoSwitch: true, programs: true, measuresMilkFlow: true};
   const catalog = {
-    'air-2': {name: 'Air 2', dockImage: air2Front, controlImage: air2Front, demoUsualLevel: 6, autoSwitch: true, programs: true, measuresMilkFlow: true, battery: {left: 80, right: 75}, levels: [state.levelL, state.levelR]},
+    'air-1': {...airDemo, name: 'Air 1', dockImage: air1Front, controlImage: air1Front, vesselOutline: air1VesselOutline, battery: {left: 80, right: 75}, levels: [state.levelL, state.levelR]},
+    'air-2': {...airDemo, name: 'Air 2', dockImage: air2Front, controlImage: air2Front, battery: {left: 80, right: 75}, levels: [state.levelL, state.levelR]},
     'm5-smart': {name: 'M5 Smart', demoUsualLevel: 3, image: asset('m5-smart.png'), battery: {left: 100, right: 100}, levels: [5, 6]},
     'v3-pro': {
       name: 'V3 Pro', demoUsualLevel: 4, image: asset('v3-pro.png'), dockImage: asset('v3-pro-dock-white.png'), controlImage: asset('v3-pro-control.png'),
@@ -25,7 +29,7 @@ window.Air2PumpModels = (function () {
   }
 
   function current() {
-    return catalog[selected()] || catalog['air-2'];
+    return catalog[selected()] || catalog['air-1'];
   }
 
   function supportsAutoSwitch() {
@@ -38,7 +42,7 @@ window.Air2PumpModels = (function () {
   }
 
   function picker() {
-    const ids = connected();
+    const ids = connected().filter(id => id === 'air-1' || id === 'v3-pro');
     const active = selected();
     const options = ids.map(id => {
       const checked = id === active;
@@ -62,7 +66,7 @@ window.Air2PumpModels = (function () {
     if (!toggle || !menu) return;
     toggle.setAttribute('aria-expanded', String(value));
     menu.hidden = !value;
-    if (value) menu.querySelector('[aria-checked="true"]')?.focus();
+    if (value) (menu.querySelector('[aria-checked="true"]') || menu.firstElementChild)?.focus();
     else if (restoreFocus) toggle.focus();
   }
 
@@ -114,5 +118,5 @@ window.Air2PumpModels = (function () {
     options[next]?.focus();
   }, true);
 
-  return {current, picker, select, supportsAutoSwitch, setBattery};
+  return {current, get:id=>catalog[id], picker, select, supportsAutoSwitch, setBattery};
 }());

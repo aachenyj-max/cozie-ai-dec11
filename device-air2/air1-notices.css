@@ -1,0 +1,71 @@
+.air1-first-pump[data-fp-reminder] .fp-header-circle { display: none; }
+.air1-first-pump[data-fp-reminder] .fp-header .cozie-control-entry {
+  width: 54px;
+  height: 52px;
+}
+.air1-first-pump[data-fp-reminder] .fp-header .cozie-control-entry img {
+  width: 43px;
+  height: 43px;
+}
+.air1-first-pump.fp-running:not(.fp-paused,[data-fp-reminder]) .fp-header .cozie-control-entry > img {
+  filter: drop-shadow(0 0 4px #ed91ad60);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .air1-first-pump.fp-running:not(.fp-paused,[data-fp-reminder]) .fp-header .cozie-control-entry {
+    position: relative !important;
+  }
+  .air1-first-pump.fp-running:not(.fp-paused,[data-fp-reminder]) .fp-header .cozie-control-entry::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: 50%;
+    padding: 1.5px;
+    background: conic-gradient(transparent 0 72%,#f1a1bb22 79%,#fae1eb 88%,#ef9ab2a8 94%,transparent);
+    mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: cozie-rabbit-sweep 6s linear infinite;
+    pointer-events: none;
+  }
+}
+.air1-first-pump .fp-coach > .fp-reminder-message {
+  position: relative;
+  flex-shrink: 1;
+  min-width: 0;
+  height: auto;
+  padding: 7px 16px;
+  border: 1px solid #f4e7e8;
+  text-align: left;
+  background: #fffaf3;
+  color: var(--fp-ink);
+  font: 400 17px/22px Georgia,"Source Serif 4",serif;
+  pointer-events: auto;
+}
+.air1-first-pump .fp-reminder-rabbit {
+  flex: 0 0 65px;
+  width: 65px;
+  height: 67px;
+  margin-left: 2px;
+  object-fit: contain;
+}
+.air1-first-pump[data-fp-reminder="valve"] .fp-levels > .fp-coach {
+  top: -12px;
+  right: -4px;
+  left: 6px;
+  justify-content: flex-end;
+}
+.air1-first-pump[data-fp-reminder="finish"] .fp-footer > .fp-coach {
+  top: auto;
+  right: -12px;
+  bottom: calc(100% + 7px);
+  left: -8px;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+.air1-first-pump[data-fp-reminder="finish"] .fp-footer > .fp-coach .fp-reminder-message { padding-block: 3px; }
+.air1-first-pump[data-fp-reminder="finish"] .fp-levels h2 { visibility: visible; }
+.air1-first-pump[data-fp-reminder="finish"] .fp-finish { box-shadow: 0 0 19px 7px #eb688d95; }
+.air1-first-pump[data-fp-reminder="finish"] .fp-reminder-rabbit { width: 55px; height: 62px; flex-basis: 55px; }
+@media (max-width:370px) {
+  .air1-first-pump .fp-coach > .fp-reminder-message { padding-inline: 11px; font-size: 16px; }
+  .air1-first-pump[data-fp-reminder="finish"] .fp-footer > .fp-coach { right: -7px; left: -6px; }
+}

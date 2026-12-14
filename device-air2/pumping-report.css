@@ -289,20 +289,16 @@ body:has(#demo > .air2-report-overlay) .demo-trigger-root {display:none}
 .report-feeding-selection.is-callout-left .report-feeding-tip { left:auto; right:calc(100% - var(--feed-x) + 8px); }
 
 .report-preferences { margin-top:32px; }
-.report-insight { position:relative; min-height:110px; padding:0 8px; }
-.report-insight h3 { display:flex; gap:6px; align-items:center; margin:0; font:500 16px/22px var(--font); }
-.report-insight h3 span { --insight-ink:#240f1b; --insight-light-width:64px; }
-.report-insight p { --insight-ink:#503f49; --insight-light-width:144px; margin:0; font:400 14px/20px var(--font); }
-.report-insight :is(h3 span,p) { color:var(--insight-ink); }
+.report-preferences > h2 { padding-block:2px; }
+.report-insight { position:relative; min-height:91px; padding:0 8px 9px; }
+.report-insight h3 { display:flex; gap:6px; align-items:center; margin:0; color:#240f1b; font:500 16px/22px var(--font); }
+:is(.report-insight,.h7-personalized-intro) p { --insight-ink:#503f49; --insight-light-width:144px; color:var(--insight-ink); }
+.report-insight p { margin:0; font:400 14px/20px var(--font); }
 .report-learning { position:relative; display:flex; align-items:center; min-height:32px; margin:4px 0 12px; padding:0 12px; gap:8px; border-radius:16px; background:#fff; color:#770523; isolation:isolate; font:400 14px/20px var(--font); }
 .report-learning-art { position:absolute; z-index:-1; inset:0 auto 0 0; width:var(--learning-progress); border-radius:16px; overflow:hidden; background:url("./assets/report-upgrade/learning-fill.svg") left center/100% 32px no-repeat; }
-.report-learning-art > span { position:absolute; inset:0; mask:url("./assets/report-upgrade/learning-silk.svg") left center/100% 32px no-repeat; }
-.report-learning-art::after {
-  content:""; position:absolute; left:-76px; top:0; width:76px; height:100%;
-  background:linear-gradient(105deg,#d35a8400 4%,#d35a8466 30%,#fffafd 54%,#e58ba970 74%,#e58ba900 96%);
-}
+.report-learning-art > span { position:absolute; inset:0; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 111 32' preserveAspectRatio='none'%3E%3Cpath d='M0 0H108.473C108.834 10.6667 110.639 20.1481 111 32H0V0Z'/%3E%3C/svg%3E") left center/100% 32px no-repeat; }
 .report-learning-art i { position:absolute; inset:-44px -839px -44px -1130px; background-image:linear-gradient(55.94130607741992deg, rgba(255, 224, 230, 0.14) 5.871%, rgba(255, 251, 250, 0.32) 9.2397%, rgba(255, 251, 250, 0.41) 13.571%, rgba(255, 224, 230, 0.13) 17.421%, rgba(255, 192, 203, 0.27) 21.27%, rgba(255, 224, 230, 0.13) 24.639%, rgba(255, 251, 250, 0.4) 28.248%, rgba(255, 251, 250, 0.36) 30.895%, rgba(255, 192, 203, 0.2) 34.264%, rgba(255, 224, 230, 0.11) 37.151%, rgba(255, 251, 250, 0.29) 40.038%, rgba(255, 251, 250, 0.39) 43.888%, rgba(255, 192, 203, 0.23) 47.257%, rgba(255, 224, 230, 0.13) 51.107%, rgba(255, 224, 230, 0.14) 53.994%, rgba(255, 251, 250, 0.32) 57.363%, rgba(255, 251, 250, 0.41) 61.694%, rgba(255, 224, 230, 0.13) 65.544%, rgba(255, 192, 203, 0.27) 69.394%, rgba(255, 224, 230, 0.13) 72.762%, rgba(255, 251, 250, 0.4) 76.372%, rgba(255, 251, 250, 0.36) 79.018%, rgba(255, 192, 203, 0.2) 82.387%, rgba(255, 224, 230, 0.11) 85.274%, rgba(255, 251, 250, 0.29) 88.162%, rgba(255, 251, 250, 0.39) 92.012%, rgba(255, 192, 203, 0.23) 95.38%, rgba(255, 224, 230, 0.13) 99.23%, rgba(255, 224, 230, 0.14) 102.12%); }
-.report-learning-art b { position:absolute; top:-72.74px; left:-1285px; }
+.report-learning-art b { position:absolute; top:-72.74px; left:-1285px; opacity:.85; }
 .report-learning-art img { display:block; max-width:none; }
 .report-learning > b { margin-left:auto; font:500 12px/16px var(--font); }
 .report-learning .report-heading-info { margin-left:0; }
@@ -381,11 +377,10 @@ body:has(#demo > .air2-report-overlay) .demo-trigger-root {display:none}
 @media (prefers-reduced-motion: no-preference) {
   .report-voice-art > span,.report-learning.is-sweeping .report-learning-art i { animation:rr-silk-flow 12s linear infinite; }
   .report-voice-art > img,.report-learning.is-sweeping .report-learning-art b { animation:rr-silk-highlight 12s linear infinite,rr-silk-highlight-opacity 12s linear infinite; }
-  .report-learning.is-sweeping .report-learning-art::after { animation:report-learning-sweep 3s linear infinite; }
 }
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   @supports (background-clip:text) {
-    .report-insight :is(h3 span,p).is-sweeping {
+    :is(.report-insight,.h7-personalized-intro) p.is-sweeping {
       color:transparent;
       background-image:linear-gradient(105deg,#fff0 8%,#fff8 36%,#fff 50%,#fff8 64%,#fff0 92%),linear-gradient(var(--insight-ink),var(--insight-ink));
       background-position:calc(-1 * var(--insight-light-width)) 0,0 0;
@@ -397,6 +392,5 @@ body:has(#demo > .air2-report-overlay) .demo-trigger-root {display:none}
   }
 }
 @keyframes report-insight-pulse { 0% { background-position-x:calc(-1 * var(--insight-light-width)),0; } 82%,100% { background-position-x:calc(100% + var(--insight-light-width)),0; } }
-@keyframes report-learning-sweep { 0% { left:-76px; } 82%,100% { left:100%; } }
 .report-feeding-axis { position:absolute; inset:0; pointer-events:none; color:#7c6f76; font:400 10px/13px var(--font); }
 .report-feeding-axis span { position:absolute; }

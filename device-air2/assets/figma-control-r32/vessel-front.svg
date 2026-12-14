@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="91.2895" height="93.4842" viewBox="0 0 91.2895 93.4842">
+  <defs>
+    <radialGradient id="shell" gradientUnits="userSpaceOnUse" cx="68" cy="45" r="68">
+      <stop stop-color="#FFDDE1"/>
+      <stop offset="1" stop-color="#EE9CA7"/>
+    </radialGradient>
+    <filter id="gloss" x="-25%" y="-50%" width="150%" height="200%">
+      <feGaussianBlur stdDeviation="1.1"/>
+    </filter>
+  </defs>
+  <path fill="url(#shell)" d="M45.645 0C22 0 4.5 15 1 38.5C-2.8 58.5 4.8 73.8 15.5 85C20.4 90.2 24.6 93.4842 29 93.4842H62.29C66.69 93.4842 70.89 90.2 75.79 85C86.49 73.8 94.09 58.5 90.29 38.5C86.79 15 69.29 0 45.645 0Z"/>
+  <ellipse cx="45.645" cy="14.77" rx="12" ry="6" fill="white" opacity=".3" filter="url(#gloss)"/>
+</svg>

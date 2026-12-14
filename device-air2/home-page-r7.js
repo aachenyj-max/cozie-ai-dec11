@@ -67,13 +67,13 @@ function h7NewAsset(name, alt = '') {
 
 // The sample records use December 2026 as the opening month.
 const h7SampleMonth = 2026 * 12 + 11;
+const h7DefaultDemandMl = 350;
 const h7MonthName = new Intl.DateTimeFormat('en-US', {month:'short', timeZone:'UTC'});
 const h7MonthTitle = new Intl.DateTimeFormat('en-US', {month:'short', year:'numeric', timeZone:'UTC'});
 const h7MonthDate = (month, day = 1) => new Date(Date.UTC(Math.floor(month / 12), month % 12, day));
-const h7HistoryRings = ['supply','supply','supply','demand','demand','ring-14','ring-14',
-  'ring-2','ring-14','supply','ring-4','ring-14','demand','ring-8'];
-const h7SampleSupply = [18.1,18.6,20.1,19.4,21.2,20.6,19.4,18.9,19.5,21.3,20.8,20.1];
-const h7SampleDemand = [18.9,19.1,18.9,19.6,19.8,19.4,19,19.5,20.2,20,19.4,18.7];
+const h7HistoryCoverage = ['supply','supply','supply','demand','demand','','',
+  'both','','supply','both','','demand','both'];
+const h7BalanceKinds = ['supply', 'demand'];
 const h7RecordDate = new Intl.DateTimeFormat('en-US', {year:'numeric', month:'numeric', day:'numeric', timeZone:'Asia/Shanghai'});
 let h7VisibleMonth = h7SampleMonth;
 
@@ -91,32 +91,67 @@ function h7BalanceRecords(month) {
   const dayCount = h7MonthDate(month + 1, 0).getUTCDate();
   return Array.from({length:dayCount}, (_, i) => {
     const day = i + 1;
-    const selected = month === h7SampleMonth && day === 12;
-    let ring = 'ring-14';
-    if (month < h7SampleMonth) ring = h7HistoryRings[(h7SampleMonth - month + day - 2) % h7HistoryRings.length];
-    if (month === h7SampleMonth && day <= 12) ring = selected ? 'ring-13' : 'ring-' + day;
-    if (month === h7SampleMonth - 1 && day === 30) ring = 'ring-0';
-    const variation = Math.abs(month * 3 + day * 7);
-    let supply = ring === 'ring-14' || ring === 'demand' ? null : h7SampleSupply[month === h7SampleMonth ? i : variation % h7SampleSupply.length];
-    const demand = ring === 'ring-14' || ring === 'supply' ? null : h7SampleDemand[month === h7SampleMonth ? i : (variation + day) % h7SampleDemand.length];
-    if (recordedSupply.has(day)) {
-      supply = recordedSupply.get(day);
-      if (ring === 'ring-14' || ring === 'demand') ring = demand === null ? 'supply' : 'ring-1';
-    }
-    return {day, ring, selected, supply, demand};
+    let coverage = '';
+    if (month < h7SampleMonth) coverage = h7HistoryCoverage[(h7SampleMonth - month + day - 2) % h7HistoryCoverage.length];
+    if ((month === h7SampleMonth && day <= 12 && day !== 6 && day !== 7) ||
+        (month === h7SampleMonth - 1 && day === 30)) coverage = 'both';
+    // Sample neighboring days along gradual trends before applying the demo recording gaps.
+    const elapsed = (h7MonthDate(month, day) - h7MonthDate(h7SampleMonth)) / 86400000;
+    const supply = Math.round(575 + 26 * Math.sin((elapsed - 3) / 3.4) + 10 * Math.sin(elapsed / 8));
+    const demand = Math.round(559 + 16 * Math.sin((elapsed - 5) / 3.9) + 7 * Math.sin(elapsed / 9));
+    const hasRecordedSupply = recordedSupply.has(day);
+    const hasSampleDemand = coverage === 'both' || coverage === 'demand';
+    const usesDefaultDemand = hasRecordedSupply && !hasSampleDemand;
+    return {
+      day,
+      hasRecordedSupply,
+      supply: hasRecordedSupply ? Math.round(recordedSupply.get(day) * 29.5735) : coverage === 'both' || coverage === 'supply' ? supply : null,
+      demand: hasSampleDemand ? demand : usesDefaultDemand ? h7DefaultDemandMl : null,
+      usesDefaultDemand
+    };
   });
+}
+
+function h7BalanceRingLabel(record) {
+  return h7BalanceKinds.map(kind => `${kind}: ${h7BalanceValueLabel(record, kind)}`).join(', ');
+}
+
+function h7BalanceRing(record) {
+  const {supply, demand} = record;
+  const radius = 12.7;
+  const stroke = 4.8;
+  const size = 2 * (radius + stroke / 2 + .65);
+  const center = size / 2;
+  const gap = (stroke + 1.3) / (2 * Math.PI * radius);
+  const supplyShare = supply !== null && demand !== null && supply + demand ? supply / (supply + demand) : .5;
+  const circle = `cx="${center}" cy="${center}" r="${radius}" stroke-width="${stroke}" fill="none"`;
+  const colors = ['#a91640', '#ff83a5'];
+  const segments = h7BalanceKinds.map((kind, i) => {
+    if (record[kind] === null) return '';
+    const share = i ? 1 - supplyShare : supplyShare;
+    const start = i ? supplyShare : 0;
+    return `<circle ${circle} pathLength="1" stroke="${colors[i]}" stroke-linecap="round" stroke-dasharray="${Math.max(.001, share - gap)} 1" stroke-dashoffset="${-start - gap / 2}" transform="rotate(90 ${center} ${center})"/>`;
+  }).join('');
+  return `<svg class="h7-volume-ring" viewBox="0 0 ${size} ${size}" role="img" aria-label="${h7BalanceRingLabel(record)}">
+    <circle ${circle} stroke="#eadadd"/>${segments}</svg>`;
+}
+
+function h7BalanceValueLabel(record, kind) {
+  if (record[kind] === null) return 'no record';
+  const note = kind === 'demand' && record.usesDefaultDemand ? ' (demo default)' : '';
+  return `${record[kind]} ml${note}`;
 }
 
 function h7CalendarMonth(month) {
   const first = h7MonthDate(month);
   const firstWeekdayColumn = (first.getUTCDay() + 6) % 7 + 1;
-  const cells = h7BalanceRecords(month).map(({day, ring, selected}) => {
+  const cells = h7BalanceRecords(month).map(record => {
+    const {day} = record;
     const date = h7MonthDate(month, day);
-    const halfRing = ring === 'supply' || ring === 'demand';
-    const alt = ring === 'ring-14' ? 'No record' : ring === 'supply' ? 'Pumping record' :
-      ring === 'demand' ? 'Feeding record' : 'Pumping and feeding records';
-    return `<time class="h7-month-date${selected ? ' is-selected' : ''}${halfRing ? ' h7-month-date-half-ring' : ''}" datetime="${date.toISOString().slice(0, 10)}">
-      <small>${day}</small>${selected ? h7NewAsset('month-selected-day.svg') : ''}${h7NewAsset('month-' + ring + '.svg', alt)}
+    const selected = month === h7SampleMonth && day === 12;
+    const marked = month === h7SampleMonth && [3, 5, 6, 10, 12].includes(day);
+    return `<time class="h7-month-date${selected ? ' is-selected' : ''}" datetime="${date.toISOString().slice(0, 10)}">
+      <small>${day}</small>${selected ? h7NewAsset('month-selected-day.svg') : ''}${h7BalanceRing(record)}${marked ? '<i class="h7-month-marker" aria-hidden="true"></i>' : ''}
     </time>`;
   });
   return `<section class="h7-calendar-month" data-calendar-month="${month}" aria-label="${h7MonthTitle.format(first)}" style="--first-weekday:${firstWeekdayColumn}">
@@ -125,35 +160,61 @@ function h7CalendarMonth(month) {
   </section>`;
 }
 
+function h7SmoothTrendPath(points) {
+  const segments = points.slice(1).map(([x, y], i) => {
+    const [previousX, previousY] = points[i];
+    const width = x - previousX;
+    return {width, slope:(y - previousY) / width};
+  });
+  const tangents = points.map((_, i) => {
+    const before = segments[i - 1];
+    const after = segments[i];
+    if (!before || !after) return (before || after)?.slope ?? 0;
+    if (before.slope * after.slope <= 0) return 0;
+
+    // Monotone cubic interpolation accounts for gaps without overshooting the recorded values.
+    const beforeWeight = before.width + 2 * after.width;
+    const afterWeight = 2 * before.width + after.width;
+    return (beforeWeight + afterWeight) / (beforeWeight / before.slope + afterWeight / after.slope);
+  });
+  return points.map(([x, y], i) => {
+    if (!i) return `M ${x} ${y}`;
+    const [previousX, previousY] = points[i - 1];
+    const width = segments[i - 1].width;
+    const startSlope = tangents[i - 1];
+    const endSlope = tangents[i];
+    // Give flat tangents longer handles to round out crests and troughs.
+    const startHandle = startSlope === 0 ? width * .45 : width / 3;
+    const endHandle = endSlope === 0 ? width * .45 : width / 3;
+    return `C ${previousX + startHandle} ${previousY + startHandle * startSlope}, ${x - endHandle} ${y - endHandle * endSlope}, ${x} ${y}`;
+  }).join(' ');
+}
+
 function h7BalanceTrend(month) {
   const records = h7BalanceRecords(month);
   const values = records.flatMap(({supply, demand}) => [supply, demand]).filter(value => value !== null);
-  const min = Math.min(16, ...values);
-  const max = Math.max(24, ...values);
-  const step = Math.ceil((max - min) / 8) * 4;
+  const min = Math.min(500, ...values);
+  const max = Math.max(700, ...values);
+  const step = Math.ceil((max - min) / 400) * 100;
   const low = Math.floor(min / step) * step;
-  const high = Math.ceil(max / step) * step;
+  const high = Math.max(low + 2 * step, Math.ceil(max / step) * step);
   const levels = Array.from({length:(high - low) / step + 1}, (_, i) => low + i * step);
-  const x = day => 29 + (day - 1) * 283 / (records.length - 1);
-  const y = amount => 87 - (amount - low) * 60 / (high - low);
+  const plot = {left:29.1453, right:312.137, top:27.8604, bottom:86.9789};
+  const x = day => plot.left + (day - 1) * (plot.right - plot.left) / (records.length - 1);
+  const y = amount => plot.bottom - (amount - low) * (plot.bottom - plot.top) / (high - low);
   const days = [1, 5, 10, 15, 20, 25, records.length];
   const label = h7MonthName.format(h7MonthDate(month));
-  const series = ['supply', 'demand'].map(kind => {
+  const series = h7BalanceKinds.map(kind => {
     const points = records.filter(record => record[kind] !== null).map(record => [x(record.day), y(record[kind]), record]);
-    const path = points.map(([px, py], i) => {
-      if (!i) return `M ${px} ${py}`;
-      const [lastX, lastY] = points[i - 1];
-      const third = (px - lastX) / 3;
-      return `C ${lastX + third} ${lastY}, ${px - third} ${py}, ${px} ${py}`;
-    }).join(' ');
+    const path = h7SmoothTrendPath(points);
     return `<g class="h7-trend-${kind}"><path d="${path}"/>${points.map(([px, py, record]) =>
-      `<circle cx="${px}" cy="${py}" r="${points.length === 1 ? 2 : 1}" data-day="${record.day}"><title>${label} ${record.day} · ${kind}: ${Number(record[kind].toFixed(2))} oz</title></circle>`).join('')}</g>`;
+      `<circle cx="${px}" cy="${py}" r="${points.length === 1 ? 2 : 3}" ${points.length === 1 ? '' : 'class="h7-trend-hit"'} data-day="${record.day}"><title>${label} ${record.day} · ${kind}: ${h7BalanceValueLabel(record, kind)}</title></circle>`).join('')}</g>`;
   }).join('');
-  return `<svg class="h7-trend-plot" viewBox="0 0 330 109" role="img" aria-label="${h7MonthTitle.format(h7MonthDate(month))} supply and demand in ounces">
-    <g class="h7-trend-grid">${levels.map(level => `<line x1="29" x2="312" y1="${y(level)}" y2="${y(level)}"/>`).join('')}
-    ${days.map(day => `<line x1="${x(day)}" x2="${x(day)}" y1="27" y2="87"/>`).join('')}</g>
-    <g class="h7-trend-labels">${levels.map(level => `<text x="8" y="${y(level) + 2}">${level}</text>`).join('')}
-    ${days.map(day => `<text x="${x(day)}" y="101" text-anchor="middle">${day === 1 ? label + ' 1' : day}</text>`).join('')}</g>
+  return `<svg class="h7-trend-plot" viewBox="0 0 330 109.403" role="img" aria-label="${h7MonthTitle.format(h7MonthDate(month))} supply and demand in milliliters">
+    <g class="h7-trend-grid">${levels.map(level => `<line x1="${plot.left}" x2="${plot.right}" y1="${y(level)}" y2="${y(level)}"/>`).join('')}
+    ${days.map(day => `<line x1="${x(day)}" x2="${x(day)}" y1="${plot.top}" y2="${plot.bottom}"/>`).join('')}</g>
+    <g class="h7-trend-labels"><text x="15" y="16.1">ml</text>${levels.map(level => `<text x="9.85" y="${y(level) + 2.65}">${level}</text>`).join('')}
+    ${days.map(day => `<text x="${x(day)}" y="100.5" text-anchor="middle">${day === 1 ? label + ' 1' : day}</text>`).join('')}</g>
     ${series}${values.length ? '' : '<text class="h7-trend-labels" x="171" y="60" text-anchor="middle">No records</text>'}</svg>`;
 }
 
@@ -195,27 +256,46 @@ function h7InitializeCalendar() {
   }, {passive:true});
 }
 
-new MutationObserver(h7InitializeCalendar).observe(document.getElementById('demo'), {childList:true, subtree:true});
+let h7InsightText;
+let h7StopInsightSweep;
+new MutationObserver(() => {
+  h7InitializeCalendar();
+  const text = document.querySelector('#demo .h7-personalized-intro p');
+  if (text === h7InsightText) return;
+  h7StopInsightSweep?.();
+  h7InsightText = text;
+  h7StopInsightSweep = text ? observeCozieTextSweep(text, text.closest('.v4-home-cards')) : null;
+}).observe(document.getElementById('demo'), {childList:true, subtree:true});
 
 function h7MilkBalance() {
   const month = h7BalanceMode === 'month';
-  const ring = (day, art) => `<span><small>${day}</small>${h7NewAsset(art)}</span>`;
-  const week = ['day-1', 'day-2', 'day-3', 'day-4', 'day-5', 'day-empty', 'day-empty'];
+  const records = h7BalanceRecords(h7SampleMonth);
+  const summary = records.findLast(({supply, demand}) => supply !== null || demand !== null);
+  const {supply, demand} = summary;
+  const difference = supply - demand;
+  const balanceLabel = difference > 0 ? `↗ &nbsp;Surplus +${difference} ml` :
+    difference < 0 ? `↘ &nbsp;Shortfall ${Math.abs(difference)} ml` : 'Balanced';
+  const amount = value => value === null ? '–' : `${value} <small>ml</small>`;
   return `<section class="h7-balance${month ? ' h7-balance-month' : ''}" aria-label="Milk balance">
     <div class="h7-balance-tabs" role="group" aria-label="Milk balance period">
       <button type="button" data-balance-mode="day" aria-label="Day" aria-pressed="${!month}">D</button>
       <button type="button" data-balance-mode="month" aria-label="Month" aria-pressed="${month}">M</button>
     </div>
     ${month ? h7BalanceCalendar() : `
-      <div class="h7-balance-weeks">${week.map((art,i)=>ring(i+1,art+'.svg')).join('')}</div>
+      <div class="h7-balance-weeks">${records.slice(0, 7).map(record => {
+        const {day} = record;
+        const art = day <= 5 ? `day-${day}.svg` : 'day-empty.svg';
+        const ring = record.hasRecordedSupply ? h7BalanceRing(record) : h7NewAsset(art, h7BalanceRingLabel(record));
+        return `<span${day === 3 ? ' class="is-selected"' : ''}><small>${day}</small>${ring}</span>`;
+      }).join('')}</div>
       <div class="h7-balance-ring">
-        ${h7NewAsset('balance.svg')}
-        <div class="h7-balance-figures"><span>Mom<br>Supply<b>594 <small>ml</small></b></span><span>Baby<br>Need<b>556 <small>ml</small></b></span></div>
-        <span class="h7-balance-surplus">↗ &nbsp;Surplus +38 ml</span>
+        ${h7NewAsset('balance.svg', h7BalanceRingLabel(summary))}
+        <div class="h7-balance-figures"><span>Mom<br>Supply<b>${amount(supply)}</b></span><span>Baby<br>Need<b>${amount(demand)}</b></span></div>
+        ${supply !== null && demand !== null ? `<span class="h7-balance-surplus">${balanceLabel}</span>` : ''}
       </div>`}
-    <section class="h7-balance-trend"><h2>Supply vs. Demand Trend</h2>
+    <section class="h7-balance-trend" aria-label="Supply vs. Demand Trend">
       <span class="h7-balance-key">${h7NewAsset('dot-supply.svg')}<span>Supply</span>${h7NewAsset('dot-demand.svg')}<span>Demand</span></span>
-      ${month ? h7BalanceTrend(h7VisibleMonth) : h7NewAsset('trend-day.svg', 'December supply and demand trend')}
+      ${h7BalanceTrend(month ? h7VisibleMonth : h7SampleMonth)}
     </section>
   </section>`;
 }

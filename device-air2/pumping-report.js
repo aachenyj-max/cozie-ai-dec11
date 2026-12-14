@@ -561,10 +561,9 @@
     });
     render();attach();
     const scroll = overlay.querySelector('.report-scroll');
-    const stopTitle = observeCozieTextSweep(scroll.querySelector('.report-insight h3 span'), scroll);
     const stopInsight = observeCozieTextSweep(scroll.querySelector('.report-insight p'), scroll);
     const stopLearning = observeCozieTextSweep(scroll.querySelector('.report-learning'), scroll);
-    stopReportMotion = () => { stopTitle(); stopInsight(); stopLearning(); };
+    stopReportMotion = () => { stopInsight(); stopLearning(); };
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       overlay.querySelector('.air2-report').animate(
         [{transform:'translateY(100%)'},{transform:'translateY(0)'}],

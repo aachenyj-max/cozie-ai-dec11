@@ -216,6 +216,20 @@
   }
   function fitOk(){ var s=st(); if(!s) return false; if(s.modal==='fit'){ clearFit(); s.fitAdjust=false; s.fitStage=3; paint(); fitTimers.push(setTimeout(function(){s.fitStage=4;paint();},650)); fitTimers.push(setTimeout(function(){s.fitStage=5;paint();},1300)); fitTimers.push(setTimeout(function(){s.fitStage=6;paint();},1900)); fitTimers.push(setTimeout(function(){beginSession(s);paint();},2500)); return true; } if(s.paused&&(s.severeLeak||s.leakAdjusting)){ s.severeLeak=false; s.leakAdjusting=false; s.leakSide=null; s.paused=false; s.air2LastPhysicsAt=Date.now(); s.controlNotice=null; paint(); setTimeout(function(){ var c=st(); if(!c) return; c.controlNotice={kind:'leak',phase:'recovered',text:'Suction pressure normal',id:Date.now()}; paint(); },160); setTimeout(function(){ var c=st(); if(c&&c.controlNotice&&c.controlNotice.kind==='leak'&&c.controlNotice.phase==='recovered'){ c.controlNotice={kind:'leak',phase:'closing-recovered',text:'Suction pressure normal',id:c.controlNotice.id}; paint(); } },2960); setTimeout(function(){ var c=st(); if(c&&c.controlNotice&&c.controlNotice.kind==='leak'){ c.controlNotice=null; paint(); } },3320); return true; } return false; }
   function trigger(id) {
+    if (id === 'air1-first-pump') return window.CozieAir1FirstPump?.open() === true;
+    if (id === 'air1-comfort') return window.CozieAir1FirstPump?.open({comfort:true}) === true;
+    if (id === 'air1-pain') return window.CozieAir1FirstPump?.open({pain:true}) === true;
+    if (id === 'air1-notices') return window.CozieAir1FirstPump?.open({notices:true}) === true;
+    if (id === 'air1-pumping-home') return window.CozieAir1FirstPump?.openHomeDemo() === true;
+    if (id === 'air1-exit' && window.CozieAir1FirstPump?.close()) return true;
+    if (id.startsWith('air1-')) window.CozieAir1FirstPump?.close({restoreRoute:false});
+    if (id === 'air1-welcome') return window.CozieAir1Welcome?.open() === true;
+    if (id === 'air1-pairing') return window.CozieAir1Pairing?.open() === true;
+    if (id === 'air1-before-pump') return window.CozieAir1BeforePump?.open() === true;
+    if (id === 'air1-partial') return window.CozieAir1Pairing?.simulate('partial') === true;
+    if (id === 'air1-bluetooth') return window.CozieAir1Pairing?.simulate('bluetooth') === true;
+    if (id === 'air1-missing') return window.CozieAir1Pairing?.simulate('missing') === true;
+    if (id === 'air1-exit') return window.CozieAir1Pairing?.close() || window.CozieAir1Welcome?.close() === true;
     if (id === 'device-discovery') {
       window.dispatchEvent(new Event('device-assistant-show-discovery'));
       return true;
@@ -298,6 +312,18 @@
     }
     host.className='demo-trigger-root';
     html='<button class="demo-trigger-toggle" type="button" aria-expanded="false"><span>Triggers</span></button><section class="demo-trigger-panel" role="dialog"><header class="demo-trigger-head"><div><h2 class="demo-trigger-title">Event Triggers</h2></div><button class="demo-trigger-close" type="button">×</button></header><div class="demo-trigger-content">';
+    if (window.CozieAir1Welcome) html+='<section class="demo-trigger-group" data-trigger-group="air1"><h3>Air 1</h3><div class="demo-trigger-grid"><button class="demo-trigger-action" type="button" data-demo-trigger="air1-welcome"><b>01 欢迎问答</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pairing"><b>02 主页和连接设备</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-before-pump"><b>03 吸奶前教学</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-first-pump"><b>04 首次吸奶</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-comfort"><b>05 力度太强与反复调档</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pain"><b>06 仍然疼痛，暂停排查</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-notices"><b>07 吸奶中的提示</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pumping-home"><b>08 吸奶中途回到主页</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-partial"><b>只连上一侧</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-bluetooth"><b>蓝牙不可用</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-missing"><b>未找到设备</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-exit"><b>退出 Air 1 演示</b></button></div></section>';
     html+=group('设备连接','connection');
     html+='<section class="demo-trigger-group"><h3>Guide</h3><div class="demo-trigger-grid"><button class="demo-trigger-action" type="button" data-demo-guide><b>Pump control guide</b></button><button class="demo-trigger-action" type="button" data-demo-device-assistant><b>设备助手</b></button></div></section>';
     html+=group('Cozie AI','cozie','<button class="demo-trigger-action" type="button" data-demo-chat-motion><b>Packing checklist animation</b></button>');

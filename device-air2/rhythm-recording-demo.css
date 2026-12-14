@@ -279,7 +279,6 @@ body:has(#demo .rr-list-layer) .cozie-status-bar > i { filter:brightness(0) inve
   color:#867b83;
   font:400 14px/20px var(--font);
 }
-#demo .rr-list .air2-list-mode-card[aria-pressed="true"] { border-color:transparent; box-shadow:none; }
 #demo .rr-list .air2-list-mode-card { min-height:74px; }
 
 #demo .rr-program-head {

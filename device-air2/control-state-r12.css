@@ -22,7 +22,7 @@
   background: #fff;
 }
 #demo .air2-level-card h2,
-#demo .air2-speed-card h2 {
+:is(#demo,.air1-first-pump) .air2-speed-card h2 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -32,7 +32,7 @@
 #demo .air2-level-card h2 { position: absolute; top: 16px; left: 20px; margin: 0; }
 #demo .air2-level-card h2 span { margin-left: -5px; color: #9f969b; font-weight: 400; }
 #demo .air2-level-card h2 img,
-#demo .air2-speed-card h2 img { width: 20px; height: 20px; object-fit: contain; }
+:is(#demo,.air1-first-pump) .air2-speed-card h2 img { width: 20px; height: 20px; object-fit: contain; }
 
 #demo .air2-level-card .v4-level > label,
 #demo .air2-level-card .v4-both > label {
@@ -81,20 +81,21 @@
 }
 #demo .air2-level-card .v4-both-knob img { width: 18px; height: 18px; }
 
-#demo .v4-controls > .air2-speed-card {
+#demo .v4-controls > .air2-speed-card,
+.air1-first-pump .fp-speed > .air2-speed-card {
   padding: 16px 20px;
   height: 138px;
   border-radius: 24px;
   background: #fff;
 }
-#demo .air2-speed-card h2 { margin: 0 0 16px; }
-#demo .air2-speed-options {
+:is(#demo,.air1-first-pump) .air2-speed-card h2 { margin: 0 0 16px; }
+:is(#demo,.air1-first-pump) .air2-speed-options {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 4px;
 }
-#demo .air2-speed-options::before {
+:is(#demo,.air1-first-pump) .air2-speed-options::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -102,7 +103,7 @@
   border-radius: 99px;
   background: rgba(36, 15, 27, .04);
 }
-#demo .air2-speed-options button {
+:is(#demo,.air1-first-pump) .air2-speed-options button {
   position: relative;
   display: grid;
   gap: 12px;
@@ -115,13 +116,13 @@
   text-align: center;
   cursor: pointer;
 }
-#demo .air2-speed-icon { display: grid; place-items: center; height: 36px; border-radius: 31px; }
-#demo .air2-speed-icon img { width: 20px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .22; }
-#demo .air2-speed-options button[aria-pressed="true"] .air2-speed-icon { background: #fff; box-shadow: 0 4px 8px rgba(36, 15, 27, .08); }
-#demo .air2-speed-options button[aria-pressed="true"] img { opacity: 1; }
-#demo .air2-speed-options button[aria-pressed="true"] .air2-speed-label {
+:is(#demo,.air1-first-pump) .air2-speed-icon { display: grid; place-items: center; height: 36px; border-radius: 31px; }
+:is(#demo,.air1-first-pump) .air2-speed-icon img { width: 20px; height: 18px; object-fit: contain; filter: brightness(0); opacity: .22; }
+:is(#demo,.air1-first-pump) .air2-speed-options button[aria-pressed="true"] .air2-speed-icon { background: #fff; box-shadow: 0 4px 8px rgba(36, 15, 27, .08); }
+:is(#demo,.air1-first-pump) .air2-speed-options button[aria-pressed="true"] img { opacity: 1; }
+:is(#demo,.air1-first-pump) .air2-speed-options button[aria-pressed="true"] .air2-speed-label {
   color: #240f1b;
   font-size: 14px;
   font-weight: 500;
 }
-#demo .air2-speed-options button:focus-visible { outline: 2px solid #97002d; outline-offset: 2px; }
+:is(#demo,.air1-first-pump) .air2-speed-options button:focus-visible { outline: 2px solid #97002d; outline-offset: 2px; }

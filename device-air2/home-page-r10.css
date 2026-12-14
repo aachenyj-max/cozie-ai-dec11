@@ -21,27 +21,30 @@
 #demo .h7-home-upgrade .v4-home-cards > section { flex:none; width:100%; margin:0; box-sizing:border-box; }
 #demo .h7-home-upgrade .v4-home-card.v4-lactation { min-height:0!important; height:auto!important; padding-bottom:20px; }
 #demo .h7-home-upgrade .h7-home-dock { z-index:10; }
-.h7-balance { position:relative; height:427px; overflow:clip; background:#fefdfd; border-radius:24px; padding:20px; color:#540b0b; font:400 12px/18px var(--font); }
+.h7-balance { --milk-month-font:"Milk Balance Inter",Arial,sans-serif; position:relative; height:427px; overflow:clip; background:#fefdfd; border-radius:24px; padding:20px; color:#540b0b; font:400 12px/18px var(--font); }
 .h7-balance-tabs { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; width:211px; height:24px; padding:2px; margin:0 auto 13px; border-radius:20px; background:#f5f2f2; }
 .h7-balance-tabs button { padding:0; border:0; border-radius:99px; background:none; color:#6f4e55; font:500 11px/20px var(--font); cursor:pointer; }
 .h7-balance-tabs button[aria-pressed="true"] { background:#fffdfd; color:#540b0b; box-shadow:0 1px 3px #40141a0d; }
-.h7-balance-weeks { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); place-items:center; }
-.h7-balance-weeks > span { display:grid; justify-items:center; gap:4px; }
-.h7-balance-weeks > span img { width:32.456px; height:32.456px; }
-.h7-balance-weeks small { font-size:10px; line-height:14px; }
+.h7-balance-weeks { display:flex; justify-content:space-between; }
+.h7-balance-weeks > span { position:relative; display:grid; justify-items:center; grid-template-rows:18px auto; }
+.h7-balance-weeks :is(img,.h7-volume-ring) { display:block; width:32.4561px; height:32.4561px; }
+.h7-balance-weeks small { position:relative; z-index:1; padding-top:2.26px; color:#310d10; font:500 9.442px/11.141px var(--milk-month-font); }
+.h7-balance-weeks .is-selected::before { content:""; position:absolute; top:.59px; left:4.13px; width:24.195px; height:15.933px; border-radius:8px; background:#f0e5e6; }
+.h7-balance-weeks .is-selected small,.h7-balance-weeks > span:nth-child(5) small { color:#650e13; }
+.h7-balance-weeks > span:nth-child(5) small { font-weight:600; }
 .h7-balance-ring { position:relative; width:170.247px; height:166.707px; margin:12px auto; }
-.h7-balance-ring > img { display:block; width:170.247px; height:166.707px; }
+.h7-balance-ring > img { display:block; }
 .h7-balance-figures { display:grid; grid-template-columns:1fr 1fr; position:absolute; top:40px; left:27px; right:27px; text-align:center; }
 .h7-balance-figures > span { color:#6f4e55; font:400 9px/10px var(--font); }
 .h7-balance-figures > span + span { border-left:1px solid #eae4e4; }
 .h7-balance-figures b { display:block; margin-top:5px; color:#540b0b; font:400 18px/21px var(--font); white-space:nowrap; }
 .h7-balance-figures b small { font:400 10px/12px var(--font); }
 .h7-balance-surplus { position:absolute; top:98px; left:35px; right:35px; border-radius:16px; background:#fce8ed; text-align:center; font:500 10px/19px var(--font); }
-.h7-balance-trend { position:absolute; left:20px; right:20px; bottom:20px; height:110px; border:1px solid #f0eeee; border-radius:12px; overflow:hidden; }
-.h7-balance-trend > img { position:absolute; top:0; left:0; max-width:none; pointer-events:none; }
-.h7-balance-trend h2 { position:absolute; z-index:1; top:5px; left:9px; margin:0; font:600 10px/14px var(--font); }
-.h7-balance-key { display:flex; align-items:center; gap:4px; position:absolute; top:6px; right:9px; z-index:1; font:400 8px/13px var(--font); }
+.h7-balance-trend { position:absolute; left:20px; right:20px; bottom:20px; height:109.403px; background:#fefdfd; border-radius:11.552px; box-shadow:inset 0 0 0 .578px #f0eeee; overflow:hidden; }
+.h7-balance-key { display:flex; align-items:center; gap:4.084px; position:absolute; top:7.57px; left:68.494%; z-index:1; color:#6f4e55; font:400 8.154px/9.785px var(--milk-month-font); }
 .h7-balance-key img { display:block; width:5.436px; height:5.436px; }
+.h7-balance-key img:nth-of-type(2) { position:absolute; left:50.63px; }
+.h7-balance-key span:last-child { position:absolute; left:60.14px; top:0; }
 @font-face {
   font-family:"Milk Balance Inter";
   src:url("./assets/pump-home/Inter-Latin.woff2") format("woff2");
@@ -50,7 +53,6 @@
   font-display:swap;
 }
 .h7-balance-month {
-  --milk-month-font:"Milk Balance Inter",Arial,sans-serif;
   height:610.443px;
   padding:0;
   font-family:var(--milk-month-font);
@@ -116,10 +118,10 @@
 .h7-calendar-month-heading > strong,.h7-calendar-grid > :first-child { grid-column-start:var(--first-weekday); }
 .h7-month-date { position:relative; width:31.258px; height:42.712px; }
 .h7-month-date small { position:absolute; z-index:1; top:1.12px; }
-.h7-month-date img { position:absolute; top:5.44px; left:0; }
-.h7-month-date-half-ring img { top:9.72px; left:50%; transform:translateX(-50%); }
+.h7-month-date .h7-volume-ring { position:absolute; top:9.72px; left:50%; width:31.258px; height:31.258px; transform:translateX(-50%); }
+.h7-month-marker { position:absolute; top:8px; right:2px; width:4.75px; height:4.75px; border-radius:50%; background:#ff83a5; }
 .h7-month-date.is-selected small { top:-1.96px; color:#fff; }
-.h7-month-date.is-selected img:first-of-type { top:-2.96px; left:9.63px; }
+.h7-month-date.is-selected img { position:absolute; top:-2.96px; left:9.63px; }
 .h7-calendar-month-heading > strong {
   width:31.258px;
   color:#540b0b;
@@ -129,29 +131,15 @@
 .h7-balance-month .h7-balance-trend {
   top:481.04px;
   bottom:auto;
-  height:109.403px;
-  border:0;
-  border-radius:11.552px;
-  box-shadow:inset 0 0 0 .578px #f0eeee;
 }
-.h7-balance-month .h7-balance-trend h2 { top:6.57px; left:9.17px; font:600 9.853px/11.824px var(--milk-month-font); }
-.h7-balance-month .h7-balance-key {
-  top:7.57px;
-  right:auto;
-  left:226.03px;
-  gap:4.084px;
-  color:#6f4e55;
-  font:400 8.154px/9.785px var(--milk-month-font);
-}
-.h7-balance-month .h7-balance-key img:nth-of-type(2) { position:absolute; left:50.63px; }
-.h7-balance-month .h7-balance-key span:last-child { position:absolute; left:60.14px; top:0; }
 .h7-trend-plot { display:block; width:100%; height:100%; }
-.h7-trend-grid { stroke:#eadfe2; stroke-width:.6; stroke-dasharray:1 2; }
+.h7-trend-grid { stroke:#e9e4e4; stroke-width:.475666; stroke-dasharray:1 1.72; stroke-linecap:round; }
 .h7-trend-labels { fill:#6f4e55; font:400 7.475px var(--milk-month-font); }
 .h7-trend-supply { color:#a91640; }
-.h7-trend-demand { color:#ff789e; }
-.h7-trend-plot path { fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:round; }
+.h7-trend-demand { color:#ff83a5; }
+.h7-trend-plot path { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
 .h7-trend-plot circle { fill:currentColor; }
+.h7-trend-plot .h7-trend-hit { fill:transparent; }
 
 #demo .h7-home-upgrade .r53-real-session { border:0; padding:0; cursor:pointer; }
 #demo .h7-home-upgrade .r53-real-session:focus-visible { outline:2px solid #770523; outline-offset:-2px; border-radius:8px; }
@@ -161,12 +149,7 @@
 .h7-personalized h2 { margin:0; font:500 16px/22px var(--font); letter-spacing:.32px; }
 .h7-personalized-intro { min-height:106px; padding:0 8px; }
 .h7-personalized-intro h3 { display:flex; align-items:center; gap:6px; margin:0; font:500 16px/22px var(--font); }
-.h7-personalized-intro p {
-  margin:5.24px 0 0;
-  background-image:linear-gradient(270deg,#ee9ca700 39%,#ee9ca76b 50%,#ee9ca700 61%),linear-gradient(#503f49,#503f49);
-  background-clip:text,text;
-  color:transparent;
-}
+.h7-personalized-intro p { margin:5.24px 0 0; }
 .h7-preference {
   position:relative;
   isolation:isolate;
