@@ -380,7 +380,9 @@
   }
 
   function preferences(r) {
-    const sessions = Math.min(10, reportHistory.length + 3);
+    const sessions = reportDemo && state.reportDemoLearningSessions != null
+      ? state.reportDemoLearningSessions
+      : Math.min(10, reportHistory.length + 3);
     const remaining = 10 - sessions;
     const learningMessage = remaining
       ? `${remaining} more session${remaining === 1 ? '' : 's'} to go`
@@ -705,6 +707,11 @@
     const speed = Number(phase.speed);
     if (Number.isFinite(speed)) s.speed = speed;
   }
+  function setDemoLearningSessions(sessions) {
+    if (!reportDemo) return;
+    state.reportDemoLearningSessions = sessions;
+    if (overlay) render();
+  }
   function live(s) {
     const latest = trace?.samples[trace.samples.length - 1];
     return {
@@ -713,5 +720,5 @@
       letdowns: s.running ? trace?.events.length || 0 : 0
     };
   }
-  window.Air2Report={start,sample,letdown,endLetdown,applyRhythmStage,live,pendingLog,createAir1Trace,openAir1,rememberMilkRecord};
+  window.Air2Report={start,sample,letdown,endLetdown,applyRhythmStage,live,pendingLog,createAir1Trace,openAir1,rememberMilkRecord,setDemoLearningSessions};
 }());

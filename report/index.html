@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=3f967368cadb">
-  <script src="report.js?v=c9a1f54f33ce" defer></script>
+  <link rel="stylesheet" href="report.css?v=5f06e9d128ed">
+  <script src="report.js?v=e2c319efa91f" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -152,39 +152,87 @@
           </div>
         </section>
         <section class="stage stage-feature" id="finish" aria-labelledby="finish-title">
-          <h2 id="finish-title">完成首次吸乳</h2>
-          <p>吸乳结束后，可以补记左右奶量，对照历史记录，并查看本次的奶阵和档位变化。</p>
-          <div class="demo" data-replay-delay="4400">
+          <h2 id="finish-title">个性化调节</h2>
+          <p>每次吸乳结束都有数据洞察。完成 10 次有效学习后，Cozie 将常用设置生成个人韵律，下次一键运行，减少手动调节。</p>
+          <div class="finish-tabs" role="tablist" aria-label="个性化调节演示">
+            <button type="button" id="finish-record-tab" role="tab" aria-selected="true" aria-controls="finish-record">结束页洞察</button>
+            <button type="button" id="finish-rhythm-tab" role="tab" aria-selected="false" aria-controls="finish-rhythm" tabindex="-1">个人韵律生成</button>
+          </div>
+          <div class="demo finish-demo" id="finish-record" role="tabpanel" aria-labelledby="finish-record-tab">
             <div class="demo-visual">
               <div class="phone">
-                <iframe data-src="../index.html?v=e468813a8173&amp;cozie=report-demo&amp;demo=pumping-report#device" title="首次吸乳结算演示画面" tabindex="-1"></iframe>
+                <iframe data-src="../index.html?v=31368a0bb946&amp;cozie=report-demo&amp;demo=pumping-report#device" width="402" height="874" title="吸乳结束页回放" tabindex="-1"></iframe>
               </div>
             </div>
             <div class="demo-details">
-              <h3>查看并补记本次吸乳</h3>
-              <ol class="demo-steps" aria-label="吸乳结算演示步骤">
+              <h3>每次结束，都有数据洞察</h3>
+              <ol class="demo-steps" aria-label="吸乳结束页演示步骤">
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-16" disabled>查看奶量记录</button>
-                  <div class="demo-step-description" id="demo-step-16" aria-hidden="true"><span>结算页以 mL 显示左右两侧奶量，下方的柱状图对比本次总奶量和历史记录。</span></div>
+                  <button type="button" aria-expanded="false" aria-controls="finish-record-volume" disabled>回顾本次奶量</button>
+                  <div class="demo-step-description" id="finish-record-volume" aria-hidden="true"><span>结束页汇总左右奶量，并把本次总量和历史记录放在一起对照。</span></div>
                 </li>
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-17" disabled>手动调整</button>
-                  <div class="demo-step-description" id="demo-step-17" aria-hidden="true"><span>上下拖动奶瓶手柄，液面和对应一侧的奶量数字会一起更新。</span></div>
+                  <button type="button" aria-expanded="false" aria-controls="finish-record-insight" disabled>查看本次吸乳洞察</button>
+                  <div class="demo-step-description" id="finish-record-insight" aria-hidden="true"><span>查看流速、奶阵次数、首次奶阵时间和本次吸力档位变化。</span></div>
                 </li>
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-18" disabled>语音补记奶量</button>
-                  <div class="demo-step-description" id="demo-step-18" aria-hidden="true"><span>点按麦克风，说出「左边 101 毫升，右边 130 毫升」，再点一次结束。演示使用模拟语音。</span></div>
-                </li>
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-19" disabled>查看流速和奶阵</button>
-                  <div class="demo-step-description" id="demo-step-19" aria-hidden="true"><span>点击吸乳特征图中的柱形可查看示例流速。下方洞察汇总本次奶阵、总奶量和档位变化。</span></div>
-                </li>
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-20" disabled>记录舒适度</button>
-                  <div class="demo-step-description" id="demo-step-20" aria-hidden="true"><span>选择本次吸乳的舒适度评分，下方可查看奶量与喂养服务。</span></div>
+                  <button type="button" aria-expanded="false" aria-controls="finish-record-comfort" disabled>主观舒适度打分</button>
+                  <div class="demo-step-description" id="finish-record-comfort" aria-hidden="true"><span>记录这次吸乳的体感，让 Cozie 学习当前更适合你的设置。</span></div>
                 </li>
               </ol>
+              <div class="finish-demo-controls">
+                <button type="button" class="finish-replay" data-demo-replay disabled>重播演示</button>
+                <a href="pumping-finish.mp4" download>下载录屏</a>
+              </div>
               <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+          <div class="demo finish-demo" id="finish-rhythm" role="tabpanel" aria-labelledby="finish-rhythm-tab" hidden>
+            <div class="demo-visual">
+              <div class="phone">
+                <iframe data-src="../index.html?v=31368a0bb946&amp;cozie=report-demo&amp;demo=personal-rhythm#device" width="402" height="874" title="个人韵律生成回放" tabindex="-1"></iframe>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>完成 10 次有效学习，生成个人韵律</h3>
+              <ol class="demo-steps" aria-label="个人韵律演示步骤">
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="finish-rhythm-learning" disabled>完成第 10 次有效学习</button>
+                  <div class="demo-step-description" id="finish-rhythm-learning" aria-hidden="true"><span>学习进度从 9/10 到 10/10，Cozie 根据多次吸乳中反复出现的设置生成韵律。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="finish-rhythm-review" disabled>查看生成的 Cozie AI 02</button>
+                  <div class="demo-step-description" id="finish-rhythm-review" aria-hidden="true"><span>在 List 的 Customize 中查看新方案，确认刺激与吸乳阶段各自的时长、吸力和速度。</span></div>
+                </li>
+                <li>
+                  <button type="button" aria-expanded="false" aria-controls="finish-rhythm-start" disabled>保存韵律，下次一键运行</button>
+                  <div class="demo-step-description" id="finish-rhythm-start" aria-hidden="true"><span>保存后，设备会按个人韵律切换模式和档位，吸乳时可以腾出双手。</span></div>
+                </li>
+              </ol>
+              <div class="finish-demo-controls">
+                <button type="button" class="finish-replay" data-demo-replay disabled>重播演示</button>
+                <a href="personal-rhythm.mp4" download>下载录屏</a>
+              </div>
+              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+          <div class="finish-followup">
+            <div class="finish-observations">
+              <h3>长期使用中的变化</h3>
+              <dl>
+                <div>
+                  <dt>乳头形态与耐受度</dt>
+                  <dd>吸乳一段时间后，乳头形态和对吸力的耐受度可能变化。</dd>
+                </div>
+                <div>
+                  <dt>偏好的吸力档位</dt>
+                  <dd>用户数据中，偏好的档位呈逐月上升趋势。</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="finish-reminder">
+              <h3>每月提醒</h3>
+              <p>提醒用户检查硅胶塞尺寸与当前吸力，按当下的舒适度确认是否需要调整。</p>
             </div>
           </div>
         </section>

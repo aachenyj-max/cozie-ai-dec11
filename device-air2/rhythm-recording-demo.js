@@ -4,6 +4,8 @@
 
   var host = document.getElementById('demo');
   var originalLogged = window.v4Logged;
+  var reportParams = new URLSearchParams(location.search);
+  var personalRhythmDemo = reportParams.get('cozie') === 'report-demo' && reportParams.get('demo') === 'personal-rhythm';
 
   state.rrListTab = state.rrListTab || 'created';
   state.rrPanel = state.rrPanel || null;
@@ -33,6 +35,15 @@
   ];
   var savedInsights = new Map();
   var reviewedInsights = new Set();
+  if (personalRhythmDemo) {
+    window.addEventListener('report-rhythm-reset', function () {
+      var savedId = savedInsights.get('milk-flow');
+      state.rrCreatedRecords = state.rrCreatedRecords.filter(function (record) { return record.id !== savedId; });
+      savedInsights.delete('milk-flow');
+      state.rrSaveOpen = false;
+      state.rrPendingProgram = null;
+    });
+  }
   var returnFromList = 'control';
   var featuredParts = [['stim',2],['expr',8],['stim',2],['expr',8]];
   state.rrSessionLogs = state.rrSessionLogs || [
@@ -303,7 +314,9 @@
     reviewedInsights.add(id);
     state.rrConclusionPhases = clonePhases(insight.phases);
     state.rrConclusionDuration = insight.duration;
-    state.rrConclusionMeta = 'Built from ' + insight.sessions + ' similar sessions';
+    state.rrConclusionMeta = personalRhythmDemo && id === 'milk-flow'
+      ? 'Built from 10 qualifying sessions'
+      : 'Built from ' + insight.sessions + ' similar sessions';
     state.rrConclusionProgram = insight.source || null;
     state.riConclusionSource = insight.source ? 'rhythm-record' : 'manual-record';
     return true;

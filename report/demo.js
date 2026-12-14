@@ -7,6 +7,7 @@
   const deviceSetup = scenario === 'device-setup';
   const pumping = scenario === 'pumping';
   const pumpingReport = scenario === 'pumping-report';
+  const personalRhythm = scenario === 'personal-rhythm';
   const find = selector => document.querySelector(selector);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ease = progress => progress * progress * (3 - 2 * progress);
@@ -14,24 +15,12 @@
   let initialized = false;
   let awaitingGuide = false;
 
-  if (pumpingReport) {
-    // Feed a scripted recognition result through the real voice entry UI.
-    window.SpeechRecognition = class {
-      start() { this.onaudiostart?.(); }
-      stop() {
-        const result = [{transcript:'左边 101 毫升，右边 130 毫升'}];
-        result.isFinal = true;
-        this.onresult?.({resultIndex:0, results:[result]});
-        this.onend?.();
-      }
-      abort() {}
-    };
-  }
-
   const style = document.createElement('style');
   style.textContent = `
     .demo-trigger-root { display:none !important; }
     #demo .beginner-guide [data-guide-next]:focus-visible { outline:none; }
+    .air2-report .report-header button:focus-visible,
+    .rr-list-sheet button:focus-visible { outline:none; }
     .report-demo-tap {
       position:fixed; z-index:20000; width:22px; height:22px; margin:-11px;
       border:2px solid white; border-radius:50%; background:#9f385b;
@@ -42,11 +31,6 @@
       from { scale:.55; opacity:.9; }
       55% { scale:1.08; opacity:1; }
       to { scale:1.4; opacity:0; }
-    }
-    .report-demo-drag {
-      position:fixed; z-index:20000; top:0; left:0; width:26px; height:26px;
-      margin:-13px; border:2px solid white; border-radius:50%;
-      background:#9f385bcc; box-shadow:0 0 0 4px #9f385b48; pointer-events:none;
     }
     #demo .beginner-guide [data-guide-skip].report-skip-target {
       background:#fbe7ee; color:#770523; border-color:#ae5873;
@@ -112,7 +96,11 @@
   }
 
   function showInitialState() {
-    if (pumpingReport) return;
+    if (pumpingReport || personalRhythm) {
+      showPumpingReport();
+      if (personalRhythm) queueMicrotask(() => scrollReport('.report-insight', 0));
+      return;
+    }
     if (homePreview) {
       find('.da-selection-toolbar [data-da="exit"]')?.click();
       if (location.hash !== '#v1/nudge') location.hash = 'v1/nudge';
@@ -287,11 +275,15 @@
 
   function showPumpingReport() {
     find('.report-header [data-report="done"]')?.click();
+    if (personalRhythm) {
+      window.dispatchEvent(new Event('report-rhythm-reset'));
+      window.Air2Report.setDemoLearningSessions(9);
+    }
     window.Air2PumpModels.select('air-2');
     Object.assign(state, {
       page:'control', modal:null, timer:0, running:true, paused:false,
-      milkL:0, milkR:0, mode:'stimulation', auto:false, selectedProgram:null,
-      stoppedSides:{l:false, r:false}, controlNotice:null, levelL:2, levelR:2,
+      milkL:0, milkR:0, mode:'stimulation', auto:false, autoSwitchPreference:true, selectedProgram:null,
+      air2SessionEnded:false, stoppedSides:{l:false, r:false}, controlNotice:null, levelL:2, levelR:2,
       air2ActiveSessionId:'report-demo-sample', logOriginPage:null
     });
     const report = window.Air2Report;
@@ -318,89 +310,85 @@
     window.v4View();
   }
 
-  function playPumpingReport(schedule, from) {
-    const scroll = (selector, duration, onComplete = () => {}) => {
-      const target = find(selector);
-      if (!target) throw new Error('Missing pumping report section: ' + selector);
-      const pane = target.closest('.report-scroll');
-      const headerBottom = find('.air2-report .report-header').getBoundingClientRect().bottom;
-      const start = pane.scrollTop;
-      const end = Math.max(0, Math.min(pane.scrollHeight - pane.clientHeight,
-        start + target.getBoundingClientRect().top - headerBottom - 14));
-      animate(duration, progress => {
-        if (!pane.isConnected) return false;
-        pane.scrollTop = start + (end - start) * ease(progress);
-        if (progress === 1) onComplete();
-      });
-    };
-    showPumpingReport();
-    const offset = [0, 3000, 7200, 12100, 19000][from];
-    const step = (index, delay, action) => {
-      if (index < from) return;
-      schedule(delay - offset, () => {
-        action?.();
-        post('report-demo-step', index);
-      });
-    };
-    step(0, 0);
-    step(1, 3450, () => {
-      focusOn('.air2-report .r47-log-wrap', 1.48);
-      schedule(730, animatePumpingAmount);
-      schedule(3000, () => camera());
-    });
-    step(2, 7650, () => {
-      focusOn('.air2-report .r47-voice-icon', 1.45);
-      schedule(720, () => tap('.air2-report .r47-voice-icon'));
-      schedule(2450, () => {
-        tap('.air2-report .r47-voice-icon');
-        camera();
-      });
-    });
-    step(3, 12550, () => {
-      scroll('#report-preferences-title', 840, () => focusOn('.report-signature', 1.24));
-      schedule(1800, () => tap('.report-bars .letdown'));
-      schedule(3000, () => {
-        camera();
-        scroll('.report-insight', 760);
-      });
-    });
-    step(4, 19450, () => {
-      scroll('.report-comfort', 820, () => {
-        tap('.report-comfort [data-comfort="8"]');
-        schedule(1300, () => scroll('.report-service', 920, complete));
-      });
+  function scrollReport(selector, duration, onComplete = () => {}, topInset = 14) {
+    const target = find(selector);
+    if (!target) throw new Error('Missing pumping report section: ' + selector);
+    const pane = target.closest('.report-scroll');
+    const start = pane.scrollTop;
+    const end = start + target.getBoundingClientRect().top - pane.getBoundingClientRect().top - topInset;
+    if (!duration) {
+      pane.scrollTop = end;
+      onComplete();
+      return;
+    }
+    animate(duration, progress => {
+      if (!pane.isConnected) return false;
+      pane.scrollTop = start + (end - start) * ease(progress);
+      if (progress === 1) onComplete();
     });
   }
 
-  function animatePumpingAmount() {
-    const vessel = find('.air2-report [data-r47-vessel="l"]');
-    if (!vessel) throw new Error('Missing left milk amount control');
-    const setAmount = value => window.air2DragLogAmount(vessel, value);
-    const target = 4.6;
-    if (reducedMotion.matches) {
-      setAmount(target);
-      return;
-    }
-    const startAmount = state.milkL;
-    const handle = vessel.querySelector('[data-r47-milk]').getBoundingClientRect();
-    const x = handle.left + handle.width / 2;
-    const y = handle.top + handle.height / 2;
-    const scale = vessel.getBoundingClientRect().height / vessel.offsetHeight;
-    const knobTop = () => parseFloat(vessel.style.getPropertyValue('--knob-top'));
-    const startTop = knobTop();
-    const marker = document.createElement('span');
-    marker.className = 'report-demo-drag';
-    marker.setAttribute('aria-hidden', 'true');
-    document.body.append(marker);
-    animate(1150, progress => {
-      if (!vessel.isConnected) {
-        marker.remove();
-        return false;
-      }
-      setAmount(startAmount + (target - startAmount) * ease(progress));
-      marker.style.transform = `translate3d(${x}px,${y + (knobTop() - startTop) * scale}px,0)`;
-      if (progress === 1) marker.remove();
+  function reportChapters(schedule, from, chapters, end) {
+    const offset = chapters[from][0];
+    chapters.slice(from).forEach(([delay, action], index) => {
+      schedule(delay - offset, () => {
+        post('report-demo-step', from + index);
+        action();
+      });
     });
+    schedule(end - offset, complete);
+  }
+
+  function playPumpingReport(schedule, from) {
+    reportChapters(schedule, from, [
+      [0, () => {}],
+      [3950, () => {
+        scrollReport('#report-preferences-title', 780);
+        schedule(1200, () => tap('.report-bars .letdown'));
+        schedule(2450, () => scrollReport('.report-insight', 700));
+      }],
+      [10900, () => {
+        scrollReport('.report-comfort', 760, () => {
+          schedule(650, () => tap('.report-comfort [data-comfort="8"]'));
+        }, 215);
+      }]
+    ], 15000);
+  }
+
+  function openRhythmList() {
+    tap('.report-actions [data-report="done"]', false);
+    state.page = 'control';
+    window.v4View();
+    tap('#demo [data-v4="list"]', false);
+  }
+
+  function reviewRhythm() {
+    tap('#demo [data-rr="review-habit"][data-insight="milk-flow"]');
+  }
+
+  function playPersonalRhythm(schedule, from) {
+    if (from > 0) openRhythmList();
+    if (from > 1) reviewRhythm();
+    reportChapters(schedule, from, [
+      [0, () => schedule(1500, () => window.Air2Report.setDemoLearningSessions(10))],
+      [4600, () => {
+        if (from === 0) openRhythmList();
+        schedule(2250, reviewRhythm);
+      }],
+      [11200, () => {
+        tap('#demo [data-rr="open-save"]');
+        find('#rr-rhythm-name').value = 'My Personal Rhythm';
+        schedule(1500, () => tap('#demo [data-rr="confirm-save"]'));
+        schedule(3750, () => {
+          const playButton = find('#demo .rr-created-card.expanded [data-rr="start-program"]');
+          if (!playButton) throw new Error('Saved personal rhythm not found');
+          playButton.scrollIntoView({block:'nearest'});
+          showTap(playButton);
+          playButton.click();
+        });
+        schedule(5300, () => tap('#demo [data-rr="confirm-program"]'));
+      }]
+    ], 19400);
   }
 
   function playHomePreview(schedule, from) {
@@ -440,11 +428,11 @@
         console.error(error);
       }
     }, delay);
-    document.querySelectorAll('.report-demo-tap, .report-demo-drag').forEach(marker => marker.remove());
+    document.querySelectorAll('.report-demo-tap').forEach(marker => marker.remove());
     camera();
     showInitialState();
-    if (pumpingReport) {
-      schedule(0, () => playPumpingReport(schedule, from));
+    if (pumpingReport || personalRhythm) {
+      schedule(0, () => (pumpingReport ? playPumpingReport : playPersonalRhythm)(schedule, from));
       return;
     }
     if (homePreview) {
@@ -523,9 +511,13 @@
     if (event.data?.type === 'report-demo-stop') {
       playback++;
       awaitingGuide = false;
-      document.querySelectorAll('.report-demo-tap, .report-demo-drag').forEach(marker => marker.remove());
+      document.querySelectorAll('.report-demo-tap').forEach(marker => marker.remove());
       if (homePreview) showInitialState();
       if (pumping) showPumpingControl();
+      if (personalRhythm && state.running) {
+        state.running = false;
+        window.v4View();
+      }
       find('.report-guide-exit')?.classList.remove('report-guide-exit');
       find('.report-skip-target')?.classList.remove('report-skip-target', 'report-skip-pressed');
     }

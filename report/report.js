@@ -37,10 +37,38 @@
   window.addEventListener('resize', updateTimeline);
   new ResizeObserver(updateTimeline).observe(timeline);
   updateTimeline();
+  setupFinishTabs();
   document.querySelectorAll('.demo:not([data-video-demo],[data-gif-demo])').forEach(setupDemo);
   document.querySelectorAll('[data-video-demo]').forEach(setupVideoDemo);
   document.querySelectorAll('[data-gif-demo]').forEach(setupGifDemo);
 })();
+
+function setupFinishTabs() {
+  const tabs = [...document.querySelectorAll('.finish-tabs [role="tab"]')];
+  function select(active) {
+    tabs.forEach(tab => {
+      tab.setAttribute('aria-selected', String(tab === active));
+      tab.tabIndex = tab === active ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== active;
+    });
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', event => {
+      const destinations = {
+        ArrowLeft:(index - 1 + tabs.length) % tabs.length,
+        ArrowRight:(index + 1) % tabs.length,
+        Home:0,
+        End:tabs.length - 1
+      };
+      const next = tabs[destinations[event.key]];
+      if (!next) return;
+      event.preventDefault();
+      select(next);
+      next.focus();
+    });
+  });
+}
 
 function showDemoStep(steps, index) {
   steps.forEach((step, i) => {
@@ -146,16 +174,15 @@ function setupDemo(demo) {
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
   const status = demo.querySelector('.demo-status');
-  const replayDelay = Number(demo.dataset.replayDelay ?? 2400);
+  const replay = demo.querySelector('[data-demo-replay]');
   const origin = location.protocol === 'file:' ? '*' : location.origin;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const width = frame.offsetWidth;
-  const height = frame.offsetHeight;
+  const width = Number(frame.width);
+  const height = Number(frame.height);
   let visible = false;
   let ready = false;
   let playing = false;
   let requestedStep;
-  let nextCycle;
   let loadWhenVisible;
   let loadTimeout;
   let revealing = false;
@@ -219,25 +246,25 @@ function setupDemo(demo) {
 
   function stop() {
     setCamera();
-    clearTimeout(nextCycle);
-    if (playing) send('report-demo-stop');
+    if (ready) send('report-demo-stop');
     playing = false;
   }
 
   function start() {
-    if (!ready || !visible || (playing && requestedStep === undefined)) return;
-    clearTimeout(nextCycle);
+    if (!ready || !visible || (requestedStep === undefined && (playing || reducedMotion.matches))) return;
     playing = true;
     status.hidden = true;
     send('report-demo-play', requestedStep);
     requestedStep = undefined;
   }
 
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
+  function requestStep(index) {
     requestedStep = index;
-    phone.scrollIntoView({block:'center', behavior:'instant'});
+    phone.scrollIntoView({block:'nearest', behavior:'instant'});
     if (visible) start();
-  }));
+  }
+  buttons.forEach((button, index) => button.addEventListener('click', () => requestStep(index)));
+  replay.addEventListener('click', () => requestStep(0));
 
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .4;
@@ -268,16 +295,13 @@ function setupDemo(demo) {
         phone.classList.add('is-demo-ready');
         loading.hidden = true;
         buttons.forEach(button => { button.disabled = false; });
+        replay.disabled = false;
+        showDemoStep(steps, 0);
         start();
       }, 220);
     }
     if (type === 'report-demo-step' && playing) showDemoStep(steps, step);
-    if (type === 'report-demo-complete' && playing) {
-      clearTimeout(nextCycle);
-      nextCycle = setTimeout(() => {
-        if (visible && playing) send('report-demo-play');
-      }, replayDelay);
-    }
+    if (type === 'report-demo-complete') playing = false;
     if (type === 'report-demo-error') {
       stop();
       status.hidden = false;
