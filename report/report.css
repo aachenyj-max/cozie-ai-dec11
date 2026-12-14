@@ -134,8 +134,8 @@ h2,h3,p { margin:0; }
 .insight-slides button::before { content:""; width:7px; height:7px; border-radius:50%; background:#ac8795; }
 .insight-slides button[aria-pressed="true"]::before { background:#782843; }
 #pumping .demo-visual { position:relative; }
-#pumping .phone:has(img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"])) { position:static; }
-#pumping .phone img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"]) {
+#pumping .phone:has(img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"],[src="pumping-workflow-events.jpg"])) { position:static; }
+#pumping .phone img:is([src="pumping-channel-table.png"],[src="pumping-learning-trend.png"],[src="pumping-workflow-events.jpg"]) {
   position:absolute;
   inset:50% auto auto 50%;
   width:min(90%,360px);
@@ -299,3 +299,6 @@ h2,h3,p { margin:0; }
   .finish-demo .phone { transition:width .58s cubic-bezier(.25,.65,.3,1); }
   .finish-demo .phone iframe { transition-property:transform,left; }
 }
+
+#pumping .pumping-design-result { display:block; margin-block-start:8px; color:var(--ink); }
+#pumping .pumping-workflow-link { color:#770523; text-decoration:underline; }
