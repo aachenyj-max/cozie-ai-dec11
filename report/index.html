@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=5223466e877d">
-  <script src="report.js?v=b48424e7ea9c" defer></script>
+  <link rel="stylesheet" href="report.css?v=b36b6c19372a">
+  <script src="report.js?v=81fd7c7b3e6c" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -172,8 +172,11 @@
         <section class="stage stage-feature" id="finish" aria-labelledby="finish-title">
           <h2 id="finish-title">个性化调节</h2>
           <p>每次吸乳结束都有数据洞察。完成 10 次有效学习后，Cozie 将常用设置生成个人韵律，下次一键运行，减少手动调节。</p>
-          <div class="demo finish-demo">
+          <div class="demo finish-demo is-chart-visible">
             <div class="demo-visual">
+              <figure class="finish-chart" id="finish-level-chart">
+                <img src="final-level-stages.png" width="1260" height="1800" alt="最终档位的阶段变化。第一次 4.00，样本 1,109；第三次 4.00，样本 859；第一周 4.00，样本 1,109；第二周 4.00，样本 603；第一个月 4.00，样本 1,109；第二个月 4.33，样本 464；第三个月 4.70，样本 264；第六个月 4.60，样本 43。">
+              </figure>
               <div class="finish-viewport">
                 <div class="phone">
                   <iframe data-src="../index.html?v=8d0ef1a4672c&amp;cozie=report-demo&amp;demo=personal-rhythm#device" width="402" height="874" title="从吸乳结算到个人韵律的连续演示" tabindex="-1"></iframe>
@@ -182,17 +185,11 @@
             </div>
             <div class="demo-details">
               <div class="finish-observations">
-                <h3>长期使用中的变化</h3>
-                <dl>
-                  <div>
-                    <dt>乳头形态与耐受度</dt>
-                    <dd>吸乳一段时间后，乳头形态和对吸力的耐受度可能变化。</dd>
-                  </div>
-                  <div>
-                    <dt>偏好的吸力档位</dt>
-                    <dd>用户数据中，偏好的档位呈逐月上升趋势。</dd>
-                  </div>
-                </dl>
+                <h3><button type="button" data-finish-chart aria-controls="finish-level-chart" aria-pressed="true">数据洞察 <span aria-hidden="true">←</span></button></h3>
+                <ul>
+                  <li>长期吸乳带来乳头形变和耐受度变化。</li>
+                  <li>用户偏好档位逐月呈上升趋势。</li>
+                </ul>
               </div>
               <ol class="demo-steps" aria-label="从吸乳结算到个人韵律">
                 <li>

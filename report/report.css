@@ -250,16 +250,22 @@ h2,h3,p { margin:0; }
 }
 
 .finish-demo { margin-top:18px; }
-.finish-demo .demo-visual { padding:18px 14px; }
+.finish-demo .demo-visual { grid-template-columns:minmax(0,1fr); padding:18px 14px; }
+.finish-chart,.finish-viewport { grid-area:1/1; }
+.finish-chart { width:min(100%,396px); margin:0; border:1px solid #ead9df; border-radius:16px; overflow:hidden; box-shadow:0 12px 30px #240f1b12; }
+.finish-chart img { display:block; width:100%; height:auto; }
+.finish-demo.is-chart-visible .finish-viewport { visibility:hidden; }
 .finish-viewport { position:relative; width:min(100%,284px); aspect-ratio:402/874; }
 .finish-demo .phone { position:absolute; inset:0 auto 0 50%; translate:-50% 0; width:calc(100% + var(--camera-expansion,0px)); overflow:hidden; border-radius:24px; outline:1px solid #4d2e4217; }
 .finish-demo .phone iframe { left:calc(var(--camera-expansion,0px) / 2); }
 .finish-demo .demo-details { align-self:start; }
 .finish-observations { padding:12px 14px; border:1px solid #efdee2; border-radius:10px; background:#fbf5f6; }
 .finish-observations h3,.finish-reminder h3 { padding:0; font:600 15px/1.4 var(--sans); }
-.finish-observations dl { display:grid; gap:8px; margin:8px 0 0; }
-.finish-observations dt { font-size:13px; font-weight:600; }
-.finish-observations dd { margin:2px 0 0; color:var(--body); font-size:13px; line-height:1.5; }
+.finish-observations button { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; }
+.finish-observations button span { color:#770523; font-weight:400; }
+.finish-observations button:hover { color:#770523; }
+.finish-observations ul { display:grid; gap:4px; margin:8px 0 0; padding-inline-start:1.15em; color:var(--body); font-size:13px; line-height:1.55; }
+.finish-observations li::marker { color:#a94f68; }
 .finish-reminder { margin-top:16px; padding:12px 16px 13px; border-left:2px solid #a94f68; border-radius:0 10px 10px 0; background:var(--pink); }
 .finish-reminder h3 { color:#770523; }
 .finish-reminder p { margin:3px 0 0; color:var(--body); font-size:14px; line-height:1.55; }

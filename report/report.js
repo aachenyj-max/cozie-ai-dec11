@@ -162,6 +162,8 @@ function setupDemo(demo) {
   const phone = frame.parentElement;
   const viewport = phone.parentElement;
   const visual = viewport.parentElement;
+  const chart = demo.querySelector('.finish-chart');
+  const chartButton = demo.querySelector('[data-finish-chart]');
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
   const status = demo.querySelector('.demo-status');
@@ -177,6 +179,8 @@ function setupDemo(demo) {
   let loadTimeout;
   let revealing = false;
   let cameraTarget;
+  let chartIntroPending = true;
+  let chartIntroTimer;
   const loading = document.createElement('div');
   loading.className = 'demo-loading';
   const progress = document.createElement('div');
@@ -246,9 +250,26 @@ function setupDemo(demo) {
     frame.style.setProperty('--camera-x', x + 'px');
     frame.style.setProperty('--camera-y', y + 'px');
   }
-  reducedMotion.addEventListener('change', () => setCamera());
+  reducedMotion.addEventListener('change', () => {
+    setCamera();
+    clearChartIntro();
+    start();
+  });
+
+  function showChart(visible) {
+    demo.classList.toggle('is-chart-visible', visible);
+    chart.hidden = !visible;
+    chartButton.setAttribute('aria-pressed', String(visible));
+    if (visible) showDemoStep(steps, -1);
+  }
+
+  function clearChartIntro() {
+    clearTimeout(chartIntroTimer);
+    chartIntroTimer = undefined;
+  }
 
   function stop() {
+    clearChartIntro();
     setCamera();
     if (ready) send('report-demo-stop');
     playing = false;
@@ -256,6 +277,18 @@ function setupDemo(demo) {
 
   function start() {
     if (!ready || !visible || (requestedStep === undefined && (playing || reducedMotion.matches))) return;
+    if (!chart.hidden && requestedStep === undefined) {
+      if (chartIntroPending && chartIntroTimer === undefined) {
+        chartIntroTimer = setTimeout(() => {
+          chartIntroPending = false;
+          showChart(false);
+          start();
+        }, 7000);
+      }
+      return;
+    }
+    clearChartIntro();
+    showChart(false);
     playing = true;
     status.hidden = true;
     send('report-demo-play', requestedStep);
@@ -263,11 +296,20 @@ function setupDemo(demo) {
   }
 
   function requestStep(index) {
+    chartIntroPending = false;
     requestedStep = index;
+    showChart(false);
     phone.scrollIntoView({block:'nearest', behavior:'instant'});
     if (visible) start();
   }
   buttons.forEach((button, index) => button.addEventListener('click', () => requestStep(index)));
+  chartButton.addEventListener('click', () => {
+    chartIntroPending = false;
+    requestedStep = undefined;
+    stop();
+    showChart(true);
+    chart.scrollIntoView({block:'nearest', behavior:'instant'});
+  });
 
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .4;
@@ -298,7 +340,6 @@ function setupDemo(demo) {
         phone.classList.add('is-demo-ready');
         loading.hidden = true;
         buttons.forEach(button => { button.disabled = false; });
-        showDemoStep(steps, 0);
         start();
       }, 220);
     }
