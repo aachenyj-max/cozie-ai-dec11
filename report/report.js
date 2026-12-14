@@ -55,6 +55,38 @@ function showDemoStep(steps, index) {
   });
 }
 
+function setupOnboardingNarration(demo) {
+  const speech = demo.querySelector('.onboarding-intro p');
+  if (!speech) return;
+  const fullText = speech.querySelector('[data-narration-text]');
+  const stream = speech.querySelector('[data-narration-stream]');
+  const greeting = fullText.textContent;
+  let frame;
+
+  return (text = greeting, animate) => {
+    cancelAnimationFrame(frame);
+    fullText.textContent = text;
+    speech.classList.toggle('is-streaming', animate);
+    stream.textContent = animate ? '' : text;
+    if (!animate) return;
+
+    const characters = Array.from(text);
+    let startedAt;
+    let displayed = 0;
+    function reveal(now) {
+      startedAt ??= now;
+      const count = Math.min(characters.length, 1 + Math.floor((now - startedAt) / 28));
+      if (count !== displayed) {
+        stream.textContent = characters.slice(0, count).join('');
+        displayed = count;
+      }
+      if (count < characters.length) frame = requestAnimationFrame(reveal);
+      else speech.classList.remove('is-streaming');
+    }
+    frame = requestAnimationFrame(reveal);
+  };
+}
+
 function setupGifDemo(demo) {
   const image = demo.querySelector('img');
   const imageAlt = image.alt;
@@ -62,6 +94,7 @@ function setupGifDemo(demo) {
   const viewport = camera?.parentElement ?? image;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
+  const narrate = setupOnboardingNarration(demo);
   const hasStill = buttons.some(button => button.dataset.still);
   const galleries = new Map([...demo.querySelectorAll('[data-still-gallery]')].map(element => {
     const step = buttons.findIndex(button => button.getAttribute('aria-controls') === element.dataset.stillGallery);
@@ -100,6 +133,7 @@ function setupGifDemo(demo) {
     galleries.forEach(({element}, index) => { element.hidden = index !== activeStep; });
     gallery?.frames.forEach((button, index) => button.setAttribute('aria-pressed', String(index === activeFrame)));
     showDemoStep(steps, activeStep);
+    narrate?.(buttons[activeStep].dataset.narration, visible && !reducedMotion.matches);
     if (camera) {
       const frame = visible || slide.dataset.still ? (slide.dataset.focus ?? 'overview') : 'overview';
       const focusDelay = visible && !reducedMotion.matches ? Number(slide.dataset.focusDelay ?? 0) : 0;
@@ -132,7 +166,7 @@ function setupGifDemo(demo) {
     const nowVisible = entry.intersectionRatio >= .4;
     if (nowVisible === visible) return;
     visible = nowVisible;
-    showSlide(visible || hasStill ? activeStep : 0, activeFrame);
+    showSlide(visible || hasStill || narrate ? activeStep : 0, activeFrame);
   }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(viewport);
 }
 
