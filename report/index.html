@@ -76,35 +76,58 @@
           </div>
         </section>
         <section class="stage stage-feature" id="prepare" aria-labelledby="prepare-title">
-          <h2 id="prepare-title">准备吸乳</h2>
-          <p>用户可以先跳过新手引导，想回看时再从 Cozie AI 打开。</p>
-          <div class="demo">
+          <h2 id="prepare-title">吸乳前后</h2>
+          <p>数据洞察发现，用户初次使用时，容易在清洁、装配和倒奶环节操作失误。Cozie 在吸乳前和吸乳结束时主动给出图文提醒，把容易做错的步骤讲在动手之前。</p>
+          <div class="demo" data-video-demo>
             <div class="demo-visual">
               <div class="phone">
-                <iframe data-src="../index.html?v=e468813a8173&amp;cozie=report-demo#device" title="Air 2 新手引导演示画面" tabindex="-1"></iframe>
+                <video src="air1-before-pumping.mp4" poster="air1-before-pumping.jpg" controls muted playsinline preload="metadata" aria-label="03 吸奶前教学录屏"></video>
               </div>
             </div>
             <div class="demo-details">
-              <h3>跳过以后，随时回来</h3>
-              <ol class="demo-steps" aria-label="演示步骤">
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-8" disabled>查看新手引导</button>
-                  <div class="demo-step-description" id="demo-step-8" aria-hidden="true"><span>控制页高亮左右吸奶器的轮廓。</span></div>
+              <h3>03 吸奶前教学</h3>
+              <ol class="demo-steps" aria-label="03 吸奶前教学录屏章节">
+                <li aria-current="step">
+                  <button type="button" data-video-time="0" aria-expanded="true" aria-controls="prepare-before-1">保持气孔干燥</button>
+                  <div class="demo-step-description" id="prepare-before-1" aria-hidden="false"><span>标出电机的进气孔和出气孔，提醒用户避免进水。</span></div>
                 </li>
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-9" disabled>点击 Skip</button>
-                  <div class="demo-step-description" id="demo-step-9" aria-hidden="true"><span>回到控制页，温馨提示与放大的兔子同时出现。</span></div>
+                  <button type="button" data-video-time="4.2" aria-expanded="false" aria-controls="prepare-before-2">擦拭电机</button>
+                  <div class="demo-step-description" id="prepare-before-2" aria-hidden="true"><span>用图示区分擦拭和冲洗，提醒用户电机不能用水冲洗。</span></div>
                 </li>
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-10" disabled>点开 Cozie AI</button>
-                  <div class="demo-step-description" id="demo-step-10" aria-hidden="true"><span>点放大的兔子进入 Cozie AI 对话。技能栏里，All Skills 按钮旁是 Feature guide。</span></div>
-                </li>
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-11" disabled>重新打开引导</button>
-                  <div class="demo-step-description" id="demo-step-11" aria-hidden="true"><span>点击 Feature guide，回到引导的第一步。</span></div>
+                  <button type="button" data-video-time="8.2" aria-expanded="false" aria-controls="prepare-before-3">装配前检查隔膜</button>
+                  <div class="demo-step-description" id="prepare-before-3" aria-hidden="true"><span>开始吸乳前，提醒用户确认隔膜内侧已经干燥。</span></div>
                 </li>
               </ol>
-              <p class="demo-status" role="status" hidden></p>
+            </div>
+          </div>
+          <div class="demo" data-video-demo>
+            <div class="demo-visual">
+              <div class="phone">
+                <video src="air1-after-pumping.mp4" poster="air1-after-pumping.jpg" controls muted playsinline preload="metadata" aria-label="09 吸完教学和结算录屏"></video>
+              </div>
+            </div>
+            <div class="demo-details">
+              <h3>09 吸完教学和结算</h3>
+              <ol class="demo-steps" aria-label="09 吸完教学和结算录屏章节">
+                <li aria-current="step">
+                  <button type="button" data-video-time="0" aria-expanded="true" aria-controls="prepare-after-1">取下吸奶器</button>
+                  <div class="demo-step-description" id="prepare-after-1" aria-hidden="false"><span>吸乳结束后，先示范如何轻轻取下吸奶器。</span></div>
+                </li>
+                <li>
+                  <button type="button" data-video-time="3.5" aria-expanded="false" aria-controls="prepare-after-2">先拆电机，再倒奶</button>
+                  <div class="demo-step-description" id="prepare-after-2" aria-hidden="true"><span>在倒奶前提醒用户先把电机和集奶杯分开，避免液体进入电机。</span></div>
+                </li>
+                <li>
+                  <button type="button" data-video-time="7.6" aria-expanded="false" aria-controls="prepare-after-3">示范倒奶姿势</button>
+                  <div class="demo-step-description" id="prepare-after-3" aria-hidden="true"><span>用正反示意图对比倒奶角度，帮助用户减少洒漏。</span></div>
+                </li>
+                <li>
+                  <button type="button" data-video-time="11.8" aria-expanded="false" aria-controls="prepare-after-4">进入吸乳结算</button>
+                  <div class="demo-step-description" id="prepare-after-4" aria-hidden="true"><span>完成提示后，进入本次吸乳的结算页。</span></div>
+                </li>
+              </ol>
             </div>
           </div>
         </section>
