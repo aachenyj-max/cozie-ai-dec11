@@ -93,10 +93,12 @@ function setupGifDemo(demo) {
   let visible = false;
   let activeStep = 0;
   let nextSlide;
+  let startFocus;
   let resetFocus;
 
   function showSlide(index) {
     clearTimeout(nextSlide);
+    clearTimeout(startFocus);
     clearTimeout(resetFocus);
     activeStep = index;
     const extension = visible && !reducedMotion.matches ? 'gif' : 'jpg';
@@ -108,7 +110,12 @@ function setupGifDemo(demo) {
     const slide = buttons[activeStep];
     showDemoStep(steps, activeStep);
     if (camera) {
-      camera.dataset.frame = visible ? (slide.dataset.focus ?? 'overview') : 'overview';
+      const frame = visible ? (slide.dataset.focus ?? 'overview') : 'overview';
+      const focusDelay = visible && !reducedMotion.matches ? Number(slide.dataset.focusDelay ?? 0) : 0;
+      camera.dataset.frame = focusDelay ? 'overview' : frame;
+      if (focusDelay) {
+        startFocus = setTimeout(() => { camera.dataset.frame = frame; }, focusDelay);
+      }
     }
     if (!visible || reducedMotion.matches) return;
     clearTimeout(nextSlide);
