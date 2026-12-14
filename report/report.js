@@ -105,7 +105,7 @@ function setupGifDemo(demo) {
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
   const narrate = setupOnboardingNarration(demo);
-  const hasStill = buttons.some(button => button.dataset.still);
+  const keepStep = demo.hasAttribute('data-keep-step') || buttons.some(button => button.dataset.still);
   const autoplaySteps = buttons.flatMap((button, index) => button.hasAttribute('data-manual-step') ? [] : [index]);
   const galleries = new Map([...demo.querySelectorAll('[data-still-gallery]')].map(element => {
     const step = buttons.findIndex(button => button.getAttribute('aria-controls') === element.dataset.stillGallery);
@@ -166,7 +166,7 @@ function setupGifDemo(demo) {
   }
   image.addEventListener('load', slideLoaded);
   buttons.forEach((button, index) => button.addEventListener('click', () => {
-    viewport.scrollIntoView({block:hasStill ? 'center' : 'nearest', behavior:'instant'});
+    viewport.scrollIntoView({block:keepStep ? 'center' : 'nearest', behavior:'instant'});
     showSlide(index);
   }));
   galleries.forEach(({frames}, step) => {
@@ -178,7 +178,7 @@ function setupGifDemo(demo) {
     const nowVisible = entry.intersectionRatio >= .4;
     if (nowVisible === visible) return;
     visible = nowVisible;
-    showSlide(visible || hasStill || narrate ? activeStep : 0, activeFrame);
+    showSlide(visible || keepStep || narrate ? activeStep : 0, activeFrame);
   }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(viewport);
 }
 
