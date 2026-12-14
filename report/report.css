@@ -195,6 +195,7 @@ h2,h3,p { margin:0; }
   padding:10px 12px;
   border:1px solid #ead8df;
   border-radius:12px;
+  box-shadow:0 3px 5px -4px #53344230, 0 12px 16px -12px #53344245;
   color:var(--body);
   font-size:13px;
   line-height:1.6;

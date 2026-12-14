@@ -74,12 +74,13 @@ function setupOnboardingNarration(demo) {
     if (!animate) return;
 
     hop = rabbit.animate([
-      {transform:'translateY(0) scale(1)', offset:0},
-      {transform:'translateY(2px) scale(1.06,.94)', offset:.16},
-      {transform:'translateY(-10px) scale(.98,1.03)', offset:.47},
-      {transform:'translateY(1px) scale(1.035,.97)', offset:.78},
+      {transform:'translateY(0) scale(1)', offset:0, easing:'ease-in'},
+      {transform:'translateY(3px) scale(1.1,.87)', offset:.14, easing:'ease-out'},
+      {transform:'translateY(-22px) scale(.97,1.06)', offset:.44, easing:'ease-in'},
+      {transform:'translateY(2px) scale(1.085,.90)', offset:.76, easing:'ease-out'},
+      {transform:'translateY(-3px) scale(.99,1.02)', offset:.89, easing:'ease-in'},
       {transform:'translateY(0) scale(1)', offset:1}
-    ], {duration:480, easing:'ease-in-out'});
+    ], {duration:650});
     const characters = Array.from(text);
     let startedAt;
     let displayed = 0;
