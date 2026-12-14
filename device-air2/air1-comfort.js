@@ -75,15 +75,15 @@
     const state = states.get(session);
     if (!state || session.paused) return false;
 
-    if (state.stage === 'ask' && action === 'comfort-yes') {
-      relief(session);
+    if ((state.stage === 'ask' && action === 'comfort-yes') ||
+        (state.stage === 'better' && action === 'comfort-sore')) {
+      settle(session,state);
+      window.CozieAir1Pain?.begin(session);
     } else if (state.stage === 'ask' && action === 'comfort-no') {
       state.stage = 'ack';
       state.dismissAt = performance.now()+(state.demo ? 3000 : acknowledgmentTime);
     } else if (state.stage === 'better' && action === 'comfort-better') {
       settle(session,state);
-    } else if (state.stage === 'better' && action === 'comfort-sore') {
-      state.stage = 'await-pause';
     } else {
       return false;
     }
@@ -92,7 +92,7 @@
 
   function paused(session) {
     const state = states.get(session);
-    if (state && (state.stage === 'await-pause' || state.stage === 'ack')) settle(session,state);
+    if (state?.stage === 'ack') settle(session,state);
   }
 
   function tick(session) {
@@ -152,8 +152,7 @@
 
     const previousStage = screen.dataset.fpComfort;
     screen.dataset.fpComfort = stage;
-    const variant = stage === 'await-pause' ? 'relief' : stage;
-    if (frames[variant]) screen.dataset.nodeId = `1980:${frames[variant]}`;
+    if (frames[stage]) screen.dataset.nodeId = `1980:${frames[stage]}`;
     const target = levels.querySelector('.fp-target');
     const lower = Math.max(0, Math.min(session.levels.l,session.levels.r)-1);
     target.hidden = stage !== 'relief' || !Math.max(session.levels.l,session.levels.r);
@@ -172,18 +171,18 @@
       better:`${levelLabel(session.levels)} now. Better?`,
       ask:'Any discomfort?',
       ack:'Got it. Go at your own pace.'
-    }[variant];
+    }[stage];
     const signature = `comfort|${stage}|${copy}`;
     if (coach.dataset.signature === signature) return true;
     coach.dataset.signature = signature;
     const responses = {
       better:choice('comfort-better','Yes')+choice('comfort-sore','Still sore'),
       ask:choice('comfort-yes','Yes')+choice('comfort-no','No')
-    }[variant];
+    }[stage];
     coach.innerHTML = `<div class="fp-bubble">
       <span>${copy}</span>
       ${responses ? `<div class="fp-response">${responses}</div>` : ''}
-    </div><img class="fp-rabbit fp-comfort-rabbit" src="${rabbitSrc[variant]}" alt="" draggable="false">`;
+    </div><img class="fp-rabbit fp-comfort-rabbit" src="${rabbitSrc[stage]}" alt="" draggable="false">`;
     return true;
   }
 

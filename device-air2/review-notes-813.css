@@ -14,22 +14,22 @@
 #demo .v4-control .c32-vessel{filter:none!important}
 #demo .c32-base{z-index:1!important;pointer-events:none}
 #demo .c32-liquid-clip{z-index:2!important}
-#demo .c32-liquid{overflow:visible!important;background:#fff!important;transition:height .7s cubic-bezier(.25,.8,.25,1)!important}
-#demo .c32-liquid svg{top:-9px!important;left:-100%!important;width:300%!important;height:22px!important;fill:#fff!important;animation:r53-milk-wave 2.4s linear infinite!important}
-#demo .c32-liquid i{top:5px!important;background:#fff!important}
+:is(#demo,.air1-first-pump) .c32-liquid{overflow:visible!important;background:#fff!important;transition:height .7s cubic-bezier(.25,.8,.25,1)!important}
+:is(#demo,.air1-first-pump) .c32-liquid svg{top:-9px!important;left:-100%!important;width:300%!important;height:22px!important;fill:#fff!important;animation:r53-milk-wave 2.4s linear infinite!important}
+:is(#demo,.air1-first-pump) .c32-liquid i{top:5px!important;background:#fff!important}
 #demo .c32-pump .c32-liquid{height:min(var(--liquid-height),94px)!important}
-#demo .c32-liquid[style*="--liquid-height:0px"]{display:none!important}
-#demo .c32-drops{top:8px!important;left:23px!important;width:45px!important;height:60px!important;overflow:hidden!important}
-#demo .c32-drops img{width:8.4px!important;height:11.2px!important;object-fit:contain!important;filter:drop-shadow(0 1px 1px rgba(255,255,255,.18));will-change:transform,opacity}
-#demo .c32-drops-low img{animation:r53-drop-low 2.15s cubic-bezier(.35,.05,.7,.42) infinite!important}
-#demo .c32-drops-medium img{animation:r53-drop-medium 1.3s cubic-bezier(.35,.05,.7,.42) infinite!important;animation-delay:calc(var(--drop)*-.31s)!important}
-#demo .c32-drops-high img{animation:r53-drop-high .82s cubic-bezier(.35,.05,.7,.42) infinite!important;animation-delay:calc(var(--drop)*-.13s)!important}
+:is(#demo,.air1-first-pump) .c32-liquid:is([style*="--liquid-height:0px"],[style*="--liquid-height: 0px"]){display:none!important}
+:is(#demo,.air1-first-pump) .c32-drops{top:8px!important;left:23px!important;width:45px!important;height:60px!important;overflow:hidden!important}
+:is(#demo,.air1-first-pump) .c32-drops img{width:8.4px!important;height:11.2px!important;object-fit:contain!important;filter:drop-shadow(0 1px 1px rgba(255,255,255,.18));will-change:transform,opacity}
+:is(#demo,.air1-first-pump) .c32-drops-low img{animation:r53-drop-low 2.15s cubic-bezier(.35,.05,.7,.42) infinite!important}
+:is(#demo,.air1-first-pump) .c32-drops-medium img{animation:r53-drop-medium 1.3s cubic-bezier(.35,.05,.7,.42) infinite!important;animation-delay:calc(var(--drop)*-.31s)!important}
+:is(#demo,.air1-first-pump) .c32-drops-high img{animation:r53-drop-high .82s cubic-bezier(.35,.05,.7,.42) infinite!important;animation-delay:calc(var(--drop)*-.13s)!important}
 @keyframes r53-milk-wave{0%{transform:translateX(0) translateY(0)}50%{transform:translateX(16.666%) translateY(-1px)}100%{transform:translateX(33.333%) translateY(0)}}
 @keyframes r53-drop-low{0%,26%{opacity:0;transform:translate(0,-7px) scale(.76)}38%{opacity:.95}82%{opacity:.95}100%{opacity:0;transform:translate(1px,45px) scale(1)}}
 @keyframes r53-drop-medium{0%{opacity:0;transform:translateY(-9px) scale(.78)}14%{opacity:.95}78%{opacity:.95}100%{opacity:0;transform:translateY(43px) scale(1)}}
 @keyframes r53-drop-high{0%{opacity:0;transform:translateY(-8px) scale(.8)}12%{opacity:1}76%{opacity:1}100%{opacity:0;transform:translateY(39px) scale(1)}}
 
-@media (prefers-reduced-motion:reduce){#demo .c32-liquid svg,#demo .c32-drops img{animation:none!important}}
+@media (prefers-reduced-motion:reduce){:is(#demo,.air1-first-pump) .c32-liquid svg,:is(#demo,.air1-first-pump) .c32-drops img{animation:none!important}}
 
 /* The knob centre is the milk surface. At full capacity both may reach the
    absolute top; no artificial 9% inset is applied. */

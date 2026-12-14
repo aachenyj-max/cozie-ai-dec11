@@ -12,32 +12,33 @@
   const expressionNoticeMs = 3000;
   const gramsPerOunce = 28.3495;
   const baselineFlow = {l:.055,r:.046};
-  const letdownFlow = {l:.12,r:.10};
   let screen, session, origin, originalInert, clock, drag, hold, settingsOpen, backgrounded;
   let controls;
 
-  function newSession({comfort = false,pain = false,notices = false} = {}) {
+  function newSession({comfort = false,pain = false,ending = false} = {}) {
     const session = {
       mode:'stimulation', levels:{l:1,r:1}, saved:{}, running:false,
-      paused:false, elapsed:0, phase:'start', speed:2, stableFrom:null, savedAt:null,
-      feedback:null, waitForNewLevel:false, pumpingAt:null, fluidAt:null, measurementsExpanded:false
+      paused:false, elapsed:0, phase:'start', speed:window.CozieAir1End.nextSpeed() ?? 2, stableFrom:null, savedAt:null,
+      feedback:null, waitForNewLevel:false, pumpingAt:null, fluidAt:null, measurementsExpanded:false,
+      modeSeconds:{stimulation:0,expression:0,mixed:0}
     };
     if (comfort) window.CozieAir1Comfort?.seed(session);
     if (pain) window.CozieAir1Pain?.seed(session);
-    if (notices) window.CozieAir1Notices?.seed(session);
+    if (ending) window.CozieAir1End.seed(session);
     return session;
   }
   const level = n => Math.min(levelLimit,Math.max(0,Math.round(n)));
   const caption = ({l,r}) => l === r ? `Level ${l}` : `L${l} / R${r}`;
   const yAt = n => 151 - n * 13;
 
-  function open({comfort = false,pain = false,notices = false} = {}) {
+  function open({comfort = false,pain = false,ending = false} = {}) {
     if (!shell || !page.documentElement.classList.contains('prototype-tab-host')) return false;
     if (screen) {
       if (settingsOpen) return false;
-      clearTimeout(hold);
-      hold = drag = null;
-      session = newSession({comfort,pain,notices});
+      cancelHold(false);
+      drag = null;
+      window.CozieAir1End.clear(screen);
+      session = newSession({comfort,pain,ending});
       backgrounded = false;
       location.hash = 'device';
       resetScroll();
@@ -47,7 +48,7 @@
     }
     origin = location.hash;
     originalInert = demo.inert;
-    session = newSession({comfort,pain,notices});
+    session = newSession({comfort,pain,ending});
     settingsOpen = false;
     backgrounded = false;
     screen = page.createElement('section');
@@ -86,9 +87,10 @@
         update();
       }
       if (!session.running || session.paused || settingsOpen || shell.classList.contains('cozie-sheet-open')) return;
-      const delta = elapsedMs/1000;
-      session.elapsed = window.CozieAir1Notices?.advance(session,delta,demoRate) ?? session.elapsed+delta*demoRate;
-      tick(elapsedMs);
+      const seconds = elapsedMs/1000*demoRate;
+      session.elapsed += seconds;
+      session.modeSeconds[session.mode] += seconds;
+      tick();
     },200);
     return true;
   }
@@ -96,7 +98,8 @@
   function close({restoreRoute = true} = {}) {
     if (!screen) return false;
     clearInterval(clock);
-    cancelAllPointers();
+    cancelHold(false);
+    drag = null;
     window.removeEventListener('blur',cancelAllPointers);
     screen.remove();
     screen = session = controls = null;
@@ -133,6 +136,7 @@
     <div class="fp-live">
       <div class="fp-devices">${['l','r'].map(side=>`<div class="fp-device-hardware" data-side="${side}"></div>`).join('')}</div>
       <div class="fp-readings"></div>
+      <div class="fp-end-live-readings" hidden></div>
     </div>
     <main class="fp-scroll">
       <div class="fp-modes">${window.air1GuidedManualCard(session.mode)}</div>
@@ -157,6 +161,7 @@
     else delete screen.dataset.nodeId;
     screen.dataset.fpPhase = phase;
     screen.dataset.fpMode = mode;
+    screen.classList.toggle('fp-ending-demo',Boolean(session.endingDemo));
     screen.classList.toggle('fp-running',running);
     screen.classList.toggle('fp-paused',paused);
     screen.querySelector('.fp-pause').setAttribute('aria-label',paused ? 'Resume' : 'Pause');
@@ -191,27 +196,47 @@
     }
     updateClock();
     drawCoach();
+    if (hold != null) screen.dataset.nodeId = '1980:12925';
     controls.coach.querySelectorAll('.fp-choice').forEach(choice=>{ choice.disabled = paused; });
   }
+
+  function measurements() {
+    const hasLetdown = session.running && session.fluidAt !== null;
+    const letdownSeconds = hasLetdown ? Math.max(0,session.elapsed-session.fluidAt) : 0;
+    const baselineSeconds = session.pumpingAt === null ? 0 : (session.fluidAt ?? session.elapsed)-session.pumpingAt;
+    const volume = {};
+    const flow = {};
+    for (const side of ['l','r']) {
+      const letdown = hasLetdown ? window.Air2DemoTriggers.milkSinceLetdown(side,letdownSeconds) : null;
+      const baseline = baselineFlow[side]/gramsPerOunce;
+      const amount = Math.min(AIR2_BOWL_CAPACITY_OZ,baselineSeconds*baseline+(letdown?.amount ?? 0));
+      volume[side] = amount;
+      flow[side] = session.running && !session.paused && amount < AIR2_BOWL_CAPACITY_OZ
+        ? (letdown?.rate ?? baseline*60) : 0;
+    }
+    return {volume,flow,hasLetdown};
+  }
+
+  const batteryLevels = () => session.battery ?? {l:pumpModel.battery.left,r:pumpModel.battery.right};
+  const milkMl = volume => ({l:Math.round(volume.l*gramsPerOunce),r:Math.round(volume.r*gramsPerOunce)});
 
   function updateClock() {
     const clock = controls.modes.querySelector('.auto-mode-clock');
     clock.hidden = !session.running;
     clock.textContent = time(Math.floor(session.elapsed));
-    const stopFlowAt = window.CozieAir1Notices?.stopsAt(session) ?? Infinity;
-    const flowTime = Math.min(session.elapsed,stopFlowAt);
-    const hasLetdown = session.running && session.fluidAt !== null;
-    const letdownSeconds = hasLetdown ? Math.max(0,flowTime-session.fluidAt) : 0;
-    const baselineSeconds = session.pumpingAt === null ? 0 : Math.max(0,Math.min(session.fluidAt ?? flowTime,flowTime)-session.pumpingAt);
-    const volume = {};
-    const flow = {};
+    const painClock = screen.querySelector('.fp-pain-time');
+    if (painClock) painClock.textContent = clock.textContent;
+    const {volume,flow,hasLetdown} = measurements();
     const display = {paused:session.paused,demoBowlFlow:flow};
+    const endingReadings = screen.querySelector('.fp-end-live-readings');
+    endingReadings.hidden = !session.endingDemo;
+    if (session.endingDemo) {
+      window.CozieAir1End.updatePumps(endingReadings,{
+        battery:batteryLevels(),milkMl:milkMl(volume),elapsed:session.elapsed
+      },session.paused ? 'Paused' : '');
+    }
     for (const side of ['l','r']) {
-      const grams = baselineSeconds*baselineFlow[side]+letdownSeconds*letdownFlow[side];
-      const amount = Math.min(AIR2_BOWL_CAPACITY_OZ,grams/gramsPerOunce);
-      volume[side] = amount.toFixed(2);
-      flow[side] = session.running && !session.paused && session.elapsed < stopFlowAt && amount < AIR2_BOWL_CAPACITY_OZ
-        ? (hasLetdown ? letdownFlow : baselineFlow)[side] : 0;
+      const amount = volume[side];
       const container = screen.querySelector(`.fp-device-hardware[data-side="${side}"]`);
       const phase = session.running ? 'running' : 'ready';
       if (container.dataset.phase !== phase) {
@@ -223,8 +248,8 @@
     }
     const readout = screen.querySelector('.fp-readings');
     const values = {
-      left:session.running ? volume.l : 'L', right:session.running ? volume.r : 'R',
-      leftFlow:(flow.l*60/gramsPerOunce).toFixed(2), rightFlow:(flow.r*60/gramsPerOunce).toFixed(2),
+      left:session.running ? volume.l.toFixed(2) : 'L', right:session.running ? volume.r.toFixed(2) : 'R',
+      leftFlow:flow.l.toFixed(2), rightFlow:flow.r.toFixed(2),
       letdowns:hasLetdown?'1':'0'
     };
     const layout = `${session.running}|${session.measurementsExpanded}`;
@@ -243,8 +268,7 @@
   function drawCoach() {
     if (!session) return;
     const {coach} = controls;
-    const painActive = window.CozieAir1Pain?.render(session,{screen,...controls});
-    if (window.CozieAir1Notices?.render(session,{screen,...controls}) || painActive) return;
+    if (window.CozieAir1Pain?.render(session,{screen,...controls})) return;
     if (session.mode === 'mixed' || (!session.running && session.mode !== 'stimulation')) {
       delete screen.dataset.fpComfort;
       coach.hidden = true;
@@ -298,13 +322,11 @@
     }
   }
 
-  function tick(elapsedMs) {
+  function tick() {
     const comfort = window.CozieAir1Comfort;
-    const notices = window.CozieAir1Notices;
-    let changed = notices?.tick(session,elapsedMs,delta=>adjust('both',delta,true)) ?? false;
-    if (comfort?.tick(session)) changed = true;
+    let changed = comfort?.tick(session) ?? false;
     const {phase, mode, elapsed, stableFrom, feedback, savedAt, levels} = session;
-    const checkingComfort = comfort?.blocksCheck(session) || window.CozieAir1Pain?.blocksCheck(session) || notices?.blocksCheck(session);
+    const checkingComfort = comfort?.blocksCheck(session) || window.CozieAir1Pain?.blocksCheck(session);
     if (feedback && performance.now() >= feedback.until) {
       session.feedback = null;
       changed = true;
@@ -336,7 +358,7 @@
   }
 
   function finishAdjustment(before) {
-    if (window.CozieAir1Pain?.blocksCheck(session) || window.CozieAir1Notices?.blocksCheck(session)) return;
+    if (window.CozieAir1Pain?.blocksCheck(session)) return;
     if (window.CozieAir1Comfort?.adjusted(session,before)) update();
   }
 
@@ -386,16 +408,11 @@
       return close();
     }
     const cozie = event.target.closest('[data-cozie-sheet]');
-    if (cozie) {
-      if (cozie.dataset.air1Reminder) window.CozieAir1Notices?.openReminder(session);
-      return window.dispatchEvent(new CustomEvent('cozie-air1-first-pump-chat',{detail:cozie}));
-    }
+    if (cozie) return window.dispatchEvent(new CustomEvent('cozie-air1-first-pump-chat',{detail:cozie}));
     if (action?.startsWith('pain-') && window.CozieAir1Pain?.answer(session,action)) return update();
     if (action?.startsWith('comfort-') && window.CozieAir1Comfort?.answer(session,action)) {
-      if (action === 'comfort-sore') window.CozieAir1Pain?.begin(session);
       update();
-      if (action === 'comfort-sore') screen.querySelector('.fp-pause').focus({preventScroll:true});
-      else focusLevels();
+      if (!window.CozieAir1Pain?.blocksCheck(session)) focusLevels();
       return;
     }
     switch (action) {
@@ -415,8 +432,8 @@
         session.paused = !session.paused;
         if (session.paused) {
           window.CozieAir1Comfort?.paused(session);
-          window.CozieAir1Pain?.paused(session);
-        } else window.CozieAir1Pain?.resumed(session);
+          window.CozieAir1Pain?.recordPause(session);
+        }
         return update();
       case 'stay':
         if (session.paused || !session.phase.startsWith('check')) return;
@@ -458,9 +475,10 @@
     if (!event.isPrimary || event.button !== 0) return;
     const finish = event.target.closest('[data-fp-action="finish"]');
     if (finish && session.running) {
-      finish.setPointerCapture(event.pointerId);
-      finish.classList.add('is-holding');
-      hold = setTimeout(endSession,2000);
+      if (hold == null) {
+        finish.setPointerCapture(event.pointerId);
+        beginHold(finish);
+      }
       return;
     }
     const railNode = event.target.closest('[data-fp-rail]');
@@ -508,19 +526,33 @@
     cancelHold();
   }
   function cancelAllPointers() { drag = null; cancelHold(); }
-  function cancelHold() {
+  function beginHold(button) {
+    button.classList.add('is-holding');
+    screen.dataset.nodeId = '1980:12925';
+    hold = setTimeout(endSession,2000);
+  }
+  function cancelHold(repaint = true) {
+    if (hold == null) return;
     clearTimeout(hold);
     hold = null;
-    screen?.querySelector('.fp-finish')?.classList.remove('is-holding');
+    screen.querySelector('.fp-finish').classList.remove('is-holding');
+    if (repaint) update();
   }
   function endSession() {
-    cancelHold();
-    const saved = session.saved;
-    session = newSession();
-    session.saved = saved;
-    if (saved.stimulation) session.levels = {...saved.stimulation};
-    resetScroll();
-    update();
+    cancelHold(false);
+    const {elapsed,mode,levels,speed} = session;
+    const modeSeconds = {...session.modeSeconds};
+    const tracked = Object.values(modeSeconds).reduce((total,seconds)=>total+seconds,0);
+    modeSeconds[mode] += Math.max(0,elapsed-tracked);
+    const snapshot = {
+      elapsed,modeSeconds,levels:{...levels},speed,battery:batteryLevels(),
+      milkMl:milkMl(measurements().volume),check:window.CozieAir1Pain?.forCompletion(session)
+    };
+    Object.assign(session,{running:false,paused:false,phase:'ended'});
+    screen.dataset.fpPhase = session.phase;
+    screen.classList.remove('fp-running','fp-paused');
+    window.CozieAir1End.show(screen,snapshot);
+    window.dispatchEvent(new Event('cozie-air1-first-pump-view-change'));
   }
   function keys(event) {
     const side = event.target.closest('[data-fp-rail]')?.dataset.fpRail;
@@ -530,14 +562,12 @@
       const delta = ['ArrowUp','ArrowRight'].includes(event.key) ? 1 : -1;
       adjust(side,end ? (event.key === 'Home' ? -levelLimit : levelLimit) : delta,true);
     }
-    if (event.target.matches('[data-fp-action="finish"]') && event.key === 'Enter' && !event.repeat && !hold) {
+    if (event.target.matches('[data-fp-action="finish"]') && event.key === 'Enter' && !event.repeat && hold == null && session.running) {
       event.preventDefault();
-      event.target.classList.add('is-holding');
-      hold = setTimeout(endSession,2000);
+      beginHold(event.target);
     }
     if (event.key === 'Escape' && !shell.classList.contains('cozie-sheet-open')) {
       event.stopPropagation();
-      if (window.CozieAir1Notices?.dismiss(session)) return update();
       close();
     }
   }

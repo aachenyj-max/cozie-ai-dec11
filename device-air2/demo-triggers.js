@@ -32,6 +32,25 @@
     return Math.min(30,value*(1+.025*Math.sin(x*.47)*Math.sin(x*.19))*(side==='r'?.98+.008*Math.sin(x/53):1));
   }
 
+  function milkBetween(side, from, to) {
+    let amount = 0;
+    for (let step = Math.floor(from); step < to; step++) {
+      const fraction = Math.min(to, step + 1) - Math.max(from, step);
+      amount += (demoFlow[side][step] ?? .001) * fraction;
+    }
+    return amount;
+  }
+
+  function milkSinceLetdown(side, elapsed) {
+    const start = NATURAL_LETDOWNS[0][0];
+    const position = start + elapsed;
+    // Use the same ounces and ounces-per-minute values as Air 2's vessels.
+    return {
+      amount: milkBetween(side, start, position),
+      rate: milkBetween(side, position, position + 1) * 60
+    };
+  }
+
   function advanceAutoFlow(s, scale = 1) {
     var from=s.demoLetdownSampleAt||0;
     var progress=s.demoFlowElapsed||0;
@@ -40,11 +59,7 @@
       const next = progress + 1 / scale;
       for (var side of ['l','r']) {
         var key=side==='l'?'milkL':'milkR';
-        let sample = 0;
-        for (let step = Math.floor(progress); step < next; step++) {
-          const fraction = Math.min(next, step + 1) - Math.max(progress, step);
-          sample += (demoFlow[side][step] ?? .001) * fraction;
-        }
+        const sample = milkBetween(side, progress, next);
         var added=s.stoppedSides?.[side] ? 0 : Math.min(CAP-s[key],sample);
         added=Math.max(0,added);
         s[key]+=added;
@@ -216,11 +231,13 @@
   }
   function fitOk(){ var s=st(); if(!s) return false; if(s.modal==='fit'){ clearFit(); s.fitAdjust=false; s.fitStage=3; paint(); fitTimers.push(setTimeout(function(){s.fitStage=4;paint();},650)); fitTimers.push(setTimeout(function(){s.fitStage=5;paint();},1300)); fitTimers.push(setTimeout(function(){s.fitStage=6;paint();},1900)); fitTimers.push(setTimeout(function(){beginSession(s);paint();},2500)); return true; } if(s.paused&&(s.severeLeak||s.leakAdjusting)){ s.severeLeak=false; s.leakAdjusting=false; s.leakSide=null; s.paused=false; s.air2LastPhysicsAt=Date.now(); s.controlNotice=null; paint(); setTimeout(function(){ var c=st(); if(!c) return; c.controlNotice={kind:'leak',phase:'recovered',text:'Suction pressure normal',id:Date.now()}; paint(); },160); setTimeout(function(){ var c=st(); if(c&&c.controlNotice&&c.controlNotice.kind==='leak'&&c.controlNotice.phase==='recovered'){ c.controlNotice={kind:'leak',phase:'closing-recovered',text:'Suction pressure normal',id:c.controlNotice.id}; paint(); } },2960); setTimeout(function(){ var c=st(); if(c&&c.controlNotice&&c.controlNotice.kind==='leak'){ c.controlNotice=null; paint(); } },3320); return true; } return false; }
   function trigger(id) {
+    if (id === 'air1-after-pump') return window.CozieAir1AfterPump?.openDemo() === true;
+    window.CozieAir1AfterPump?.close();
     if (id === 'air1-first-pump') return window.CozieAir1FirstPump?.open() === true;
     if (id === 'air1-comfort') return window.CozieAir1FirstPump?.open({comfort:true}) === true;
     if (id === 'air1-pain') return window.CozieAir1FirstPump?.open({pain:true}) === true;
-    if (id === 'air1-notices') return window.CozieAir1FirstPump?.open({notices:true}) === true;
     if (id === 'air1-pumping-home') return window.CozieAir1FirstPump?.openHomeDemo() === true;
+    if (id === 'air1-end') return window.CozieAir1FirstPump?.open({ending:true}) === true;
     if (id === 'air1-exit' && window.CozieAir1FirstPump?.close()) return true;
     if (id.startsWith('air1-')) window.CozieAir1FirstPump?.close({restoreRoute:false});
     if (id === 'air1-welcome') return window.CozieAir1Welcome?.open() === true;
@@ -317,9 +334,10 @@
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-before-pump"><b>03 吸奶前教学</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-first-pump"><b>04 首次吸奶</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-comfort"><b>05 力度太强与反复调档</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pain"><b>06 仍然疼痛，暂停排查</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-notices"><b>07 吸奶中的提示</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pumping-home"><b>08 吸奶中途回到主页</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pain"><b>06 吸奶中疼痛排查</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pumping-home"><b>07 吸奶中途回到主页</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-end"><b>08 结束</b></button>'
+      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-after-pump"><b>09 吸完教学和第一次回执</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-partial"><b>只连上一侧</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-bluetooth"><b>蓝牙不可用</b></button>'
       + '<button class="demo-trigger-action" type="button" data-air1-connection-branch data-demo-trigger="air1-missing"><b>未找到设备</b></button>'
@@ -351,6 +369,6 @@
     });
     host.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-demo-trigger]'); if(!b) return; e.preventDefault(); if(trigger(b.getAttribute('data-demo-trigger'))) open(false);});
   }
-  function boot(){ install(); wrapLogged(); wrapView(); mount(); window.Air2DemoTriggers={version:60,trigger:trigger,isDeepExpression:isDeepExpression,list:function(){return triggers;}}; }
+  function boot(){ install(); wrapLogged(); wrapView(); mount(); window.Air2DemoTriggers={version:60,trigger:trigger,isDeepExpression:isDeepExpression,milkSinceLetdown,list:function(){return triggers;}}; }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot(); setTimeout(boot,700); setTimeout(boot,1800);
 }());

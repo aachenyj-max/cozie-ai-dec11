@@ -1,6 +1,5 @@
 (() => {
   const sessions = new WeakMap();
-  const pauseRabbit = 'assets/air1-pain-pause.webp';
   const questionRabbit = 'assets/air1-pain-question.webp';
   const followupRabbit = 'assets/air1-pain-followup.webp';
   const questions = [
@@ -12,8 +11,19 @@
   ];
 
   function begin(session) {
-    sessions.set(session,{stage:'pause', answers:[]});
+    sessions.set(session,{stage:'question', index:0, answers:[], paused:session.paused});
     session.feedback = null;
+  }
+
+  function recordPause(session) {
+    const check = sessions.get(session);
+    if (check) check.paused = true;
+  }
+
+  function forCompletion(session) {
+    const check = sessions.get(session);
+    if (check?.stage !== 'question' || check.paused || session.paused) return null;
+    return {index:check.index,questions};
   }
 
   function seed(session) {
@@ -22,48 +32,23 @@
     begin(session);
   }
 
-  function paused(session) {
-    const check = sessions.get(session);
-    if (check?.stage !== 'pause') return;
-    check.stage = 'question';
-    check.index = 0;
-  }
-
-  function resumed(session) {
-    const check = sessions.get(session);
-    if (!check) return;
-    if (check.stage === 'adjusted' || (check.stage === 'question' && check.index === questions.length)) {
-      check.stage = 'followup';
-    } else if (check.stage === 'question') check.stage = null;
-  }
-
   function answer(session, action) {
     const check = sessions.get(session);
     if (check?.stage === 'followup') {
       if (action === 'pain-sore') begin(session);
-      else if (action === 'pain-better') {
-        check.stage = null;
-        window.CozieAir1Notices?.begin(session);
-      }
+      else if (action === 'pain-better') check.stage = null;
       else return false;
       return true;
     }
-    if (check?.stage !== 'question' || !session.paused) return false;
+    if (check?.stage !== 'question') return false;
     const option = action === 'pain-skip' ? null : Number(action.slice('pain-choice-'.length));
     if (option !== null && (!action.startsWith('pain-choice-') || !Number.isInteger(option))) return false;
     if (check.index < questions.length) {
       check.answers.push(option === null ? null : questions[check.index].options[option]);
       check.index++;
-      if (check.index === questions.length) {
-        check.suggestedSpeed = Math.max(1,session.speed-1);
-      }
     } else {
-      check.stage = 'adjusted';
-      if (option === 0 && check.suggestedSpeed < session.speed) {
-        session.speed = check.suggestedSpeed;
-        session.paused = false;
-        resumed(session);
-      }
+      if (option === 0 && session.speed > 1) session.speed--;
+      check.stage = 'followup';
     }
     return true;
   }
@@ -74,7 +59,7 @@
   const speedLabel = (speed, value) =>
     speed.querySelector(`[data-fp-speed="${value}"] .air2-speed-label`)?.textContent.trim() || 'current speed';
 
-  function drawQuestion(session, check, {screen, scroll, modes, speed}) {
+  function drawQuestion(session, check, {scroll, modes, speed}) {
     let card = scroll.querySelector('.fp-pain-question');
     if (!card) {
       card = document.createElement('section');
@@ -83,16 +68,21 @@
       scroll.append(card);
     }
     card.style.top = `${Math.max(0,modes.offsetTop-14)}px`;
-    if (card.dataset.step === String(check.index)) return;
+    const last = check.index === questions.length;
+    const stepChanged = card.dataset.step !== String(check.index);
+    const signature = last ? `${check.index}|${session.speed}` : String(check.index);
+    if (card.dataset.signature === signature) return;
+    const suggestedSpeed = Math.max(1,session.speed-1);
     const question = questions[check.index] ?? {
-      prompt:check.suggestedSpeed < session.speed
+      prompt:suggestedSpeed < session.speed
         ? 'The pain may come from the speed setting. Try a lower speed until it feels comfortable.'
         : 'The pain may come from the speed setting.',
-      options:check.suggestedSpeed < session.speed
-        ? [`Try ${speedLabel(speed,check.suggestedSpeed)}`,`Keep ${speedLabel(speed,session.speed)}`]
+      options:suggestedSpeed < session.speed
+        ? [`Try ${speedLabel(speed,suggestedSpeed)}`,`Keep ${speedLabel(speed,session.speed)}`]
         : [`Keep ${speedLabel(speed,session.speed)}`]
     };
     card.dataset.step = check.index;
+    card.dataset.signature = signature;
     card.innerHTML = `<header><img src="${questionRabbit}" alt="" draggable="false"><span>${check.index+1} of 4</span></header>
       ${question.lead ? `<p class="fp-pain-lead">${question.lead}</p>` : ''}
       <p id="fp-pain-prompt" tabindex="-1">${question.prompt}</p>
@@ -100,12 +90,14 @@
         <div class="fp-pain-options${question.stack ? ' is-stacked' : ''}">${question.options.map((label,i)=>choice(`pain-choice-${i}`,label)).join('')}</div>
         ${choice('pain-skip','Skip','fp-pain-skip')}
       </div>`;
-    if (check.index === 0) scroll.scrollTop = 0;
-    if (check.index === questions.length) {
-      scroll.scrollTop = 0;
-      speed.querySelector(`[data-fp-speed="${check.suggestedSpeed}"]`)?.classList.toggle('fp-pain-speed-hint',check.suggestedSpeed < session.speed);
+    if (last) {
+      speed.querySelector('.fp-pain-speed-hint')?.classList.remove('fp-pain-speed-hint');
+      if (suggestedSpeed < session.speed) speed.querySelector(`[data-fp-speed="${suggestedSpeed}"]`)?.classList.add('fp-pain-speed-hint');
     }
-    card.querySelector('#fp-pain-prompt').focus({preventScroll:true});
+    if (stepChanged) {
+      if (check.index === 0 || last) scroll.scrollTop = 0;
+      card.querySelector('#fp-pain-prompt').focus({preventScroll:true});
+    }
   }
 
   function positionCoach(coach, host, screen, signature, markup) {
@@ -129,17 +121,13 @@
   function render(session, controls) {
     const {screen,scroll,coach,feet,speed} = controls;
     const check = sessions.get(session);
-    let pausedTime = screen.querySelector('.fp-pain-time');
-    if (check?.stage && session.paused) {
-      if (!pausedTime) {
-        pausedTime = document.createElement('p');
-        pausedTime.className = 'fp-pain-time';
-        screen.append(pausedTime);
-      }
-      const total = Math.floor(session.elapsed);
-      const clock = [Math.floor(total/60),total%60].map(part=>String(part).padStart(2,'0')).join(':');
-      pausedTime.innerHTML = `Paused <time>${clock}</time>`;
-    } else pausedTime?.remove();
+    const timer = screen.querySelector('.fp-pain-time');
+    if (check?.stage === 'question' && !timer) {
+      const time = document.createElement('time');
+      time.className = 'fp-pain-time';
+      time.textContent = controls.modes.querySelector('.auto-mode-clock').textContent;
+      screen.append(time);
+    } else if (check?.stage !== 'question') timer?.remove();
     if (check?.stage !== 'question') {
       scroll.querySelector('.fp-pain-question')?.remove();
       speed.querySelector('.fp-pain-speed-hint')?.classList.remove('fp-pain-speed-hint');
@@ -156,15 +144,12 @@
     const stage = check.stage === 'question' ? `question-${check.index+1}` : check.stage;
     screen.dataset.fpPain = stage;
     delete screen.dataset.fpComfort;
-    const frame = check.stage === 'question' ? 12914+check.index : {pause:12913,adjusted:12917,followup:12918}[check.stage];
+    const frame = check.stage === 'question' ? 12914+check.index : 12918;
     screen.dataset.nodeId = `1980:${frame}`;
-    coach.hidden = check.stage === 'question' || check.stage === 'adjusted';
+    coach.hidden = check.stage === 'question';
 
     if (check.stage === 'question') drawQuestion(session, check, controls);
-    else if (check.stage === 'pause') positionCoach(coach,feet,screen,'pain|pause',
-      `<div class="fp-bubble"><span>Let's pause and check.</span></div><img class="fp-rabbit fp-pain-rabbit" src="${pauseRabbit}" alt="" draggable="false">`);
-    else if (check.stage === 'adjusted' && old !== stage) feet.querySelector('.fp-pause').focus({preventScroll:true});
-    else if (check.stage === 'followup') {
+    else {
       positionCoach(coach,speed,screen,`pain|followup|${session.speed}`,`<div class="fp-bubble">
         <span>${speedLabel(speed,session.speed)} now. Better?</span>
         <div class="fp-response">${choice('pain-better','Yes','fp-choice')}${choice('pain-sore','Still sore','fp-choice')}</div>
@@ -178,5 +163,5 @@
     return true;
   }
 
-  window.CozieAir1Pain = {seed,begin,paused,resumed,answer,blocksCheck,render};
+  window.CozieAir1Pain = {seed,begin,answer,blocksCheck,render,recordPause,forCompletion};
 })();
