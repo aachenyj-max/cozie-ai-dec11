@@ -24,9 +24,7 @@
       current = target && target.top >= 0 && target.top < innerHeight ? selectedAnchor : stages.length - 1;
     }
     stages.forEach((stage, index) => stage.classList.toggle('is-current', index === current));
-    const activeStage = stages[current];
-    const activeHash = '#' + (activeStage.dataset.timelineAnchor ?? activeStage.id);
-    const activeLink = links.find(link => link.hash === activeHash);
+    const activeLink = links.find(link => link.hash === '#' + stages[current].id);
     links.forEach(link => {
       if (link === activeLink) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

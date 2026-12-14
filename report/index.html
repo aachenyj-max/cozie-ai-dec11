@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=c766feac121a">
-  <script src="report.js?v=6c580d32d92f" defer></script>
+  <link rel="stylesheet" href="report.css?v=1949ca162a81">
+  <script src="report.js?v=3a1f8df207e5" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,7 +24,13 @@
           <ol>
             <li><a href="#connect" aria-current="location">开箱激活</a></li>
             <li><a href="#open-app">首次登录</a></li>
-            <li><a href="#prepare">智能吸乳Workflow</a></li>
+            <li class="timeline-group">
+              <span class="timeline-group-label" id="timeline-workflow-title">智能吸乳Workflow</span>
+              <ol aria-labelledby="timeline-workflow-title">
+                <li><a href="#prepare">吸乳前后</a></li>
+                <li><a href="#pumping">吸乳中</a></li>
+              </ol>
+            </li>
             <li><a href="#finish">个性化调节</a></li>
           </ol>
         </div>
@@ -122,7 +128,7 @@
             </div>
           </div>
         </section>
-        <section class="stage stage-feature" id="pumping" aria-labelledby="pumping-title" data-timeline-anchor="prepare">
+        <section class="stage stage-feature" id="pumping" aria-labelledby="pumping-title">
           <h2 id="pumping-title">开始吸乳</h2>
           <p>点击 Start Pumping 后，Cozie AI 先在控制页打招呼。演示随后模拟低电量和吸乳超过 30 分钟两种情况。</p>
           <div class="demo" data-replay-delay="6000">
