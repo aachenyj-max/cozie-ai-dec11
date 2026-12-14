@@ -86,6 +86,9 @@ h2,h3,p { margin:0; }
 .teaching-camera[data-frame="tip"] { --teaching-width:348px; --teaching-fill:98%; --teaching-position:90%; }
 .teaching-camera[data-frame="detail"] { --teaching-width:372px; --teaching-fill:100%; --teaching-position:100%; }
 .teaching-camera img { position:absolute; inset:0; object-fit:cover; object-position:50% var(--teaching-position,50%); border-radius:0; box-shadow:none; }
+#open-app .teaching-camera[data-frame="context"] { --teaching-position:17%; }
+#open-app .teaching-camera[data-frame="tip"] { --teaching-position:25%; }
+#open-app .teaching-camera[data-frame="detail"] { --teaching-position:25%; }
 .phone iframe { position:absolute; inset:0 auto auto 0; display:block; width:402px; height:874px; border:0; border-radius:35px; box-shadow:0 17px 49px #240f1b29; transform:scale(var(--phone-scale,.68)) translate(var(--camera-x,0px),var(--camera-y,0px)) scale(var(--camera-zoom,1)); transform-origin:top left; pointer-events:none; }
 .phone:not(.is-demo-ready) iframe { visibility:hidden; }
 .demo-loading { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; padding:12px; }

@@ -62,23 +62,28 @@ function setupGifDemo(demo) {
   let visible = false;
   let activeStep = 0;
   let nextSlide;
+  let resetFocus;
 
   function showSlide(index) {
     clearTimeout(nextSlide);
+    clearTimeout(resetFocus);
     activeStep = index;
-    showDemoStep(steps, index);
     const extension = visible && !reducedMotion.matches ? 'gif' : 'jpg';
     image.src = `${buttons[index].dataset.gif}.${extension}`;
   }
 
   image.addEventListener('load', () => {
+    if (image.currentSrc !== image.src) return;
     const slide = buttons[activeStep];
-    if (camera && image.currentSrc === image.src) {
+    showDemoStep(steps, activeStep);
+    if (camera) {
       camera.dataset.frame = visible ? (slide.dataset.focus ?? 'overview') : 'overview';
     }
-    const activeGif = new URL(`${slide.dataset.gif}.gif`, document.baseURI).href;
-    if (!visible || reducedMotion.matches || image.currentSrc !== activeGif) return;
+    if (!visible || reducedMotion.matches) return;
     clearTimeout(nextSlide);
+    if (camera && slide.dataset.focusReset) {
+      resetFocus = setTimeout(() => { camera.dataset.frame = 'overview'; }, Number(slide.dataset.focusReset));
+    }
     nextSlide = setTimeout(() => showSlide((activeStep + 1) % steps.length), Number(slide.dataset.duration));
   });
   buttons.forEach((button, index) => button.addEventListener('click', () => {
