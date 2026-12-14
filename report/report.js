@@ -57,25 +57,35 @@ function showDemoStep(steps, index) {
 
 function setupGifDemo(demo) {
   const image = demo.querySelector('img');
+  const imageAlt = image.alt;
   const camera = demo.querySelector('.teaching-camera');
   const viewport = camera?.parentElement ?? image;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
   const hasStill = buttons.some(button => button.dataset.still);
+  const galleries = new Map([...demo.querySelectorAll('[data-still-gallery]')].map(element => {
+    const step = buttons.findIndex(button => button.getAttribute('aria-controls') === element.dataset.stillGallery);
+    return [step, {element, frames:[...element.querySelectorAll('button')]}];
+  }));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false;
   let activeStep = 0;
+  let activeFrame = 0;
+  let activeSlide = buttons[0];
   let nextSlide;
   let startFocus;
   let resetFocus;
 
-  function showSlide(index) {
+  function showSlide(index, frame = 0) {
     clearTimeout(nextSlide);
     clearTimeout(startFocus);
     clearTimeout(resetFocus);
     activeStep = index;
+    activeFrame = frame;
+    activeSlide = galleries.get(index)?.frames[frame] ?? buttons[index];
     const extension = visible && !reducedMotion.matches ? 'gif' : 'jpg';
-    const {still, gif} = buttons[index].dataset;
+    const {still, gif, alt} = activeSlide.dataset;
+    image.alt = alt ?? imageAlt;
     if (still && image.src === new URL(still, document.baseURI).href && image.complete && image.naturalWidth) {
       slideLoaded();
     } else {
@@ -85,7 +95,10 @@ function setupGifDemo(demo) {
 
   function slideLoaded() {
     if (image.currentSrc !== image.src) return;
-    const slide = buttons[activeStep];
+    const slide = activeSlide;
+    const gallery = galleries.get(activeStep);
+    galleries.forEach(({element}, index) => { element.hidden = index !== activeStep; });
+    gallery?.frames.forEach((button, index) => button.setAttribute('aria-pressed', String(index === activeFrame)));
     showDemoStep(steps, activeStep);
     if (camera) {
       const frame = visible || slide.dataset.still ? (slide.dataset.focus ?? 'overview') : 'overview';
@@ -100,20 +113,26 @@ function setupGifDemo(demo) {
     if (camera && slide.dataset.focusReset) {
       resetFocus = setTimeout(() => { camera.dataset.frame = 'overview'; }, Number(slide.dataset.focusReset));
     }
-    nextSlide = setTimeout(() => showSlide((activeStep + 1) % steps.length), Number(slide.dataset.duration));
+    nextSlide = setTimeout(() => {
+      if (gallery && activeFrame + 1 < gallery.frames.length) showSlide(activeStep, activeFrame + 1);
+      else showSlide((activeStep + 1) % steps.length);
+    }, Number(slide.dataset.duration));
   }
   image.addEventListener('load', slideLoaded);
   buttons.forEach((button, index) => button.addEventListener('click', () => {
     viewport.scrollIntoView({block:hasStill ? 'center' : 'nearest', behavior:'instant'});
     showSlide(index);
   }));
-  reducedMotion.addEventListener('change', () => showSlide(activeStep));
+  galleries.forEach(({frames}, step) => {
+    frames.forEach((button, index) => button.addEventListener('click', () => showSlide(step, index)));
+  });
+  reducedMotion.addEventListener('change', () => showSlide(activeStep, activeFrame));
 
   new IntersectionObserver(([entry]) => {
     const nowVisible = entry.intersectionRatio >= .4;
     if (nowVisible === visible) return;
     visible = nowVisible;
-    showSlide(visible || hasStill ? activeStep : 0);
+    showSlide(visible || hasStill ? activeStep : 0, activeFrame);
   }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(viewport);
 }
 
