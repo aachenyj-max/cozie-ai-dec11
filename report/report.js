@@ -229,8 +229,6 @@ function setupDemo(demo) {
   const visual = viewport.parentElement;
   const chart = demo.querySelector('.finish-chart');
   const chartButton = demo.querySelector('[data-finish-chart]');
-  const chartSlides = [...chart.querySelectorAll('img')];
-  const chartDuration = 6500;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const chapterButtons = steps.map(step => step.querySelector('button')).filter(button => button !== chartButton);
   const status = demo.querySelector('.demo-status');
@@ -246,8 +244,6 @@ function setupDemo(demo) {
   let loadTimeout;
   let revealing = false;
   let cameraTarget;
-  let chartTimer;
-  chart.style.setProperty('--finish-slide-duration', chartDuration + 'ms');
   const loading = document.createElement('div');
   loading.className = 'demo-loading';
   const progress = document.createElement('div');
@@ -326,20 +322,9 @@ function setupDemo(demo) {
     demo.classList.toggle('is-chart-visible', visible);
     chart.hidden = !visible;
     if (visible) showDemoStep(steps, steps.indexOf(chartButton.closest('li')));
-    else clearTimeout(chartTimer);
-  }
-
-  function playCharts(index = 0) {
-    if (chart.hidden) return;
-    clearTimeout(chartTimer);
-    chartSlides.forEach((slide, i) => { slide.hidden = i !== index; });
-    if (visible) {
-      chartTimer = setTimeout(() => playCharts((index + 1) % chartSlides.length), chartDuration);
-    }
   }
 
   function stop() {
-    clearTimeout(chartTimer);
     setCamera();
     if (ready) send('report-demo-stop');
     playing = false;
@@ -367,7 +352,6 @@ function setupDemo(demo) {
     stop();
     showChart(true);
     chart.scrollIntoView({block:'nearest', behavior:'instant'});
-    playCharts();
   });
 
   new IntersectionObserver(([entry]) => {
@@ -381,7 +365,6 @@ function setupDemo(demo) {
         }, 300);
       }
       if (chart.hidden) start();
-      else playCharts();
     }
   }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(phone);
 
