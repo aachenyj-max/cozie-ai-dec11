@@ -116,6 +116,7 @@ h2,h3,p { margin:0; }
   transform:translate(-50%,-50%);
   border-radius:20px;
   box-shadow:0 12px 34px #240f1b21;
+  transition:none;
 }
 #prepare .teaching-camera[data-frame="insight-detail"] img { width:min(90%,354px); }
 .insight-slides {
@@ -307,7 +308,6 @@ h2,h3,p { margin:0; }
   .finish-demo .phone iframe { transition-property:transform,left; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  #prepare .teaching-camera[data-frame="insight-detail"] img { animation:insight-detail-zoom 7s ease-in-out both; }
 }
 @keyframes insight-detail-zoom {
   0%,100% { scale:1; }

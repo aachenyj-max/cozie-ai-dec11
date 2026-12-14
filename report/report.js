@@ -96,6 +96,7 @@ function setupGifDemo(demo) {
   const buttons = steps.map(step => step.querySelector('button'));
   const narrate = setupOnboardingNarration(demo);
   const hasStill = buttons.some(button => button.dataset.still);
+  const autoplaySteps = buttons.flatMap((button, index) => button.hasAttribute('data-manual-step') ? [] : [index]);
   const galleries = new Map([...demo.querySelectorAll('[data-still-gallery]')].map(element => {
     const step = buttons.findIndex(button => button.getAttribute('aria-controls') === element.dataset.stillGallery);
     return [step, {element, frames:[...element.querySelectorAll('button')]}];
@@ -142,14 +143,15 @@ function setupGifDemo(demo) {
         startFocus = setTimeout(() => { camera.dataset.frame = frame; }, focusDelay);
       }
     }
-    if (!visible || reducedMotion.matches) return;
+    const autoplayIndex = autoplaySteps.indexOf(activeStep);
+    if (!visible || reducedMotion.matches || autoplayIndex === -1) return;
     clearTimeout(nextSlide);
     if (camera && slide.dataset.focusReset) {
       resetFocus = setTimeout(() => { camera.dataset.frame = 'overview'; }, Number(slide.dataset.focusReset));
     }
     nextSlide = setTimeout(() => {
       if (gallery && activeFrame + 1 < gallery.frames.length) showSlide(activeStep, activeFrame + 1);
-      else showSlide((activeStep + 1) % steps.length);
+      else showSlide(autoplaySteps[(autoplayIndex + 1) % autoplaySteps.length]);
     }, Number(slide.dataset.duration));
   }
   image.addEventListener('load', slideLoaded);
