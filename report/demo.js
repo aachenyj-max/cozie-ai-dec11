@@ -334,15 +334,14 @@
     tap('#demo [data-v4="list"]', false);
   }
 
-  function reviewRhythm(showMarker = true) {
-    tap('#demo [data-rr="review-habit"][data-insight="milk-flow"]', showMarker);
+  function reviewRhythm() {
+    tap('#demo [data-rr="review-habit"][data-insight="milk-flow"]');
   }
 
   function playPersonalRhythm(schedule, from) {
     if (from >= 4) {
       window.Air2Report.setDemoLearningSessions(10);
       openRhythmList();
-      if (from === 5) reviewRhythm(false);
     }
 
     const chapters = [
@@ -375,20 +374,21 @@
           reviewRhythm();
         });
         schedule(3400, () => focusOn('.rr-phase-list', 1.15, 23));
-      }],
-      [25700, () => {
-        tap('#demo [data-rr="open-save"]');
-        find('#rr-rhythm-name').value = 'My Personal Rhythm';
-        schedule(1450, () => tap('#demo [data-rr="confirm-save"]'));
-        schedule(3500, () => {
+        schedule(6250, () => {
+          camera();
+          tap('#demo [data-rr="open-save"]');
+          find('#rr-rhythm-name').value = 'My Personal Rhythm';
+        });
+        schedule(7700, () => tap('#demo [data-rr="confirm-save"]'));
+        schedule(9750, () => {
           const playButton = find('#demo .rr-created-card.expanded [data-rr="start-program"]');
           if (!playButton) throw new Error('Saved personal rhythm not found');
           playButton.scrollIntoView({block:'nearest'});
           showTap(playButton);
           playButton.click();
         });
-        schedule(5000, () => tap('#demo [data-rr="confirm-program"]'));
-        schedule(6100, () => focusOn('#demo .v4-pump-row', 1.24, 48));
+        schedule(11250, () => tap('#demo [data-rr="confirm-program"]'));
+        schedule(12350, () => focusOn('#demo .v4-pump-row', 1.24, 48));
       }]
     ];
     const offset = chapters[from][0];
