@@ -76,11 +76,13 @@
   window.air2LogAmounts = function (left, right, reportEditor, singleSide, metric = false) {
     var voiceIcon = reportEditor ? '' :
       '<button type="button" class="r47-voice-icon" aria-label="Voice input" title="Start voice input" aria-pressed="false">' +
+      (metric ? '<span class="report-voice-art" aria-hidden="true"><span></span><img src="./assets/report-upgrade/voice-silk.svg" alt=""></span>' +
+        '<span class="r47-voice-symbol report-voice-label" aria-hidden="true"><img src="./assets/report-upgrade/microphone.svg" alt="">Voice Input</span>' :
       '<span class="r47-voice-art" aria-hidden="true"><span class="r47-voice-art-base"></span><span class="r47-voice-art-top"></span><span class="r47-voice-art-center"></span><span class="r47-voice-art-left"></span><span class="r47-voice-art-bottom"></span></span>' +
       '<span class="r47-voice-symbol" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">' +
       '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>' +
-      '</span>' +
+      '</span>' ) +
       '<span class="r47-voice-details" aria-hidden="true"><span class="r47-voice-bars">' +
       Array.from({length:12}, (_, index) =>
         '<i style="--bar-index:' + index + ';--bar-peak:' + (3 + Math.random() * 10).toFixed(1) +

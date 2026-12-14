@@ -32,19 +32,25 @@
     return Math.min(30,value*(1+.025*Math.sin(x*.47)*Math.sin(x*.19))*(side==='r'?.98+.008*Math.sin(x/53):1));
   }
 
-  function advanceAutoFlow(s) {
+  function advanceAutoFlow(s, scale = 1) {
     var from=s.demoLetdownSampleAt||0;
     var progress=s.demoFlowElapsed||0;
     var flow=s.demoBowlFlow||(s.demoBowlFlow={l:0,r:0});
     for (var t=from+1;t<=s.timer;t++) {
+      const next = progress + 1 / scale;
       for (var side of ['l','r']) {
         var key=side==='l'?'milkL':'milkR';
-        var added=s.stoppedSides?.[side] ? 0 : Math.min(CAP-s[key],demoFlow[side][progress]??.001);
+        let sample = 0;
+        for (let step = Math.floor(progress); step < next; step++) {
+          const fraction = Math.min(next, step + 1) - Math.max(progress, step);
+          sample += (demoFlow[side][step] ?? .001) * fraction;
+        }
+        var added=s.stoppedSides?.[side] ? 0 : Math.min(CAP-s[key],sample);
         added=Math.max(0,added);
         s[key]+=added;
         flow[side]=added*60;
       }
-      progress++;
+      progress = next;
       window.Air2Report?.sample(s,true,t);
       if(s.milkL>=CAP && s.milkR>=CAP)break;
     }
@@ -92,6 +98,7 @@
     s.milkR = 0;
     if (s.auto || s.selectedProgram) s.mode = 'stimulation';
     s.letdownPhase = 'baseline';
+    if (s.selectedProgram) s.programStartedAt = s.timer;
     s.deepExpressionStartedAt = null;
     s.endingPending = false;
     s.stoppedSides = {l:false,r:false};
@@ -102,13 +109,6 @@
     window.Air2Report?.start(s);
     showTimedControlNotice(s, 'pumping-start', 'I’m right here with you.');
     if (window.air2DemoRun) window.air2DemoRun = {prompted:false,autoMoved:false,finishing:false,lastMilkTick:0};
-  }
-  function nextPhase(s) {
-    var plan=air2RhythmPlan(s);
-    if (plan.index >= plan.sequence.length - 1) return;
-    s.rhythmIndex=plan.index+1;
-    s.rhythmStageStartedAt=s.timer;
-    s.mode=plan.sequence[s.rhythmIndex];
   }
   function resetBasePlan(s){ s.mode='stimulation'; s.selectedProgram=null; s.reportRhythmStages=null; s.rhythmIndex=0; s.rhythmSequence=['stimulation','expression','stimulation','expression']; s.letdownPhase='baseline'; s.letdownEventAt=null; s.letdownStableSince=null; s.noMilkSince=null; s.letdownSuggestionShown=false; s.manualEndSuggestionShown=false; s.flowRate=BASE_FLOW; s.flowKind='low'; }
   function captureSession(s){ var total,id,existing,record; if(s.microLeakDuringSession) s.air2SessionSummaryKind='minor-leak'; else if(!s.air2SessionSummaryKind) s.air2SessionSummaryKind='stable'; s.hasLogged=true; s.lastSessionL=Number(s.milkL)||0; s.lastSessionR=Number(s.milkR)||0; total=Math.round((s.lastSessionL+s.lastSessionR)*100)/100; s.lastSessionTotal=total; if(!Array.isArray(s.air2SessionHistory)) s.air2SessionHistory=[]; id=s.air2ActiveSessionId||('session-'+Date.now()); record={id:id,left:s.lastSessionL,right:s.lastSessionR,total:total,model:window.Air2PumpModels.current().name}; existing=s.air2SessionHistory.find?s.air2SessionHistory.find(function(item){return item.id===id;}):null; if(existing){ existing.left=record.left; existing.right=record.right; existing.total=record.total; } else { record.recordedAt=Date.now(); s.air2SessionHistory.push(record); } s.air2ActiveSessionId=id; }
@@ -133,7 +133,7 @@
     if (stopped.l && stopped.r) finishWhenFull(s);
   }
   function flowNow(s) {
-    if(!s || !detectsLetdown(s))return BASE_FLOW;
+    if(!s || (!detectsLetdown(s) && !isAir2PresetProgram(s)))return BASE_FLOW;
     return Math.max(s.demoBowlFlow?.l||0,s.demoBowlFlow?.r||0)*28.3495/60;
   }
   function isDeepExpression(s) {
@@ -167,8 +167,21 @@
   }
   function physics(){ var s=st(), now=Date.now(); if(!s||!s.running||s.paused||s.endingPending) return;
     var autoLetdown = detectsLetdown(s);
+    const presetProgram = isAir2PresetProgram(s);
     s.stoppedSides=s.stoppedSides||{l:false,r:false};
-    if(autoLetdown){
+    if (s.selectedProgram) {
+      const position = air2ProgramPosition(s);
+      const {index, start, mode} = air2ProgramStageAt(s, position);
+      if (index !== s.rhythmIndex) {
+        s.rhythmIndex = index;
+        s.mode = mode;
+        s.rhythmStageStartedAt = s.timer - (position - start);
+        window.Air2Report?.applyRhythmStage(s);
+      }
+    }
+    if (presetProgram) {
+      advanceAutoFlow(s, air2ProgramDuration(s) / 1200);
+    } else if (autoLetdown) {
       advanceAutoFlow(s);
       var round=s.demoLetdownRound||0;
       var elapsedInDemo=s.demoFlowElapsed;
@@ -187,16 +200,9 @@
     var flow=flowNow(s);
     s.flowRate=Math.round(flow*1000)/1000;
     s.flowKind=flow<=0?'none':(flow<.003*28.3495?'low':(flow<.005*28.3495?'medium':'high'));
-    var plan = s.selectedProgram && !window.Air2PumpModels.supportsAutoSwitch() ? air2RhythmPlan(s) : null;
-    var savedStages = s.selectedProgram && s.reportRhythmStages;
-    var stageSeconds = savedStages?.[s.rhythmIndex]?.seconds || plan?.durations[plan.index];
-    if (stageSeconds && s.timer - s.rhythmStageStartedAt >= stageSeconds) {
-      if (s.rhythmIndex === (savedStages?.length || plan.sequence.length) - 1) {
-        settle(s);
-        return;
-      }
-      nextPhase(s);
-      window.Air2Report?.applyRhythmStage(s);
+    if (s.selectedProgram && air2ProgramPosition(s) >= air2ProgramDuration(s)) {
+      s.paused = true;
+      return;
     }
     ['l','r'].forEach(function(side){
       var key=side==='l'?'milkL':'milkR';

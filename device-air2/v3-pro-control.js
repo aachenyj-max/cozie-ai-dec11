@@ -1,7 +1,6 @@
 function v3ProControl(model, notice) {
   const title = (state.selectedProgram || 'Manual').replace(/[&<>]/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'})[char]);
-  const clock = state.selectedProgram ? air2ProgramClock(state) : time(state.timer);
-  const timer = state.running ? `<time class="auto-mode-clock v3-pro-clock">${clock}</time>` : '';
+  const timer = state.running ? `<time class="auto-mode-clock${state.selectedProgram ? '' : ' v3-pro-clock'}"${state.selectedProgram ? ' data-program-session-clock aria-label="Elapsed pumping time"' : ''}>${time(state.timer)}</time>` : '';
   const labels = {stimulation:'Stimulation', expression:'Expression'};
   const modes = state.selectedProgram ? air2ProgramTimeline(state) : `<div class="v3-pro-mode-options" role="group" aria-label="Pumping mode">${model.modes.map(mode => {
     return `<button type="button" data-v4="mode" data-mode="${mode}" aria-pressed="${state.mode === mode}">
@@ -16,7 +15,7 @@ function v3ProControl(model, notice) {
     <img class="v3-pro-console" src="${model.controlImage}" alt="V3 Pro pump">
     ${notice}
     <main class="v3-pro-controls v4-controls">
-      <section class="v3-pro-mode-card">
+      <section class="v3-pro-mode-card${state.selectedProgram ? ' ri-program-card' : ''}">
         <button type="button" data-v4="list" class="v3-pro-mode-heading">
           <img src="./assets/pdcp-manual-header.svg" alt=""><span>${title}</span>${timer}
           <img class="v3-pro-mode-chevron" src="${h7Asset('dock-chevron.svg')}" alt="">

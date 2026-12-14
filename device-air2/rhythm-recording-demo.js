@@ -5,47 +5,19 @@
   var host = document.getElementById('demo');
   var originalLogged = window.v4Logged;
 
-  state.rrListTab = state.rrListTab || 'momcozy';
+  state.rrListTab = state.rrListTab || 'created';
   state.rrPanel = state.rrPanel || null;
   state.rrExpandedCreated = state.rrExpandedCreated || null;
   state.rrHabitInviteOpen = false;
   state.rrCreatedRecords = state.rrCreatedRecords || [
     {
-      id: 'evening-rhythm', name: 'Evening Rhythm', duration: '18:20', description: 'Recorded from a manual session', source: '',
-      parts: [['stim', 2], ['expr', 5], ['mix', 2], ['expr', 3]],
-      phases: [
-        { name: 'Stimulation', duration: '03:00', suction: '3', speed: '2', kind: 'stim' },
-        { name: 'Expression', duration: '07:40', suction: '5', speed: '3', kind: 'expr' },
-        { name: 'Mixed', duration: '03:10', suction: '4', speed: '2', kind: 'mix' },
-        { name: 'Expression', duration: '04:30', suction: '5', speed: '3', kind: 'expr' }
-      ]
-    },
-    {
-      id: 'my-milk-boost', name: 'My Milk Boost', duration: '19:30', description: 'Adjusted for a steadier let-down', source: 'Milk Boost',
-      parts: [['stim', 2], ['expr', 6], ['stim', 1], ['expr', 4]],
-      phases: [
-        { name: 'Stimulation', duration: '03:00', suction: '3', speed: '2', kind: 'stim' },
-        { name: 'Expression', duration: '09:00', suction: '5', speed: '3', kind: 'expr' },
-        { name: 'Stimulation', duration: '01:30', suction: '3', speed: '2', kind: 'stim' },
-        { name: 'Expression', duration: '06:00', suction: '5', speed: '3', kind: 'expr' }
-      ]
-    },
-    {
-      id: 'night-quick-rhythm', name: 'Night Quick Rhythm', duration: '16:40', description: 'A shorter evening sequence', source: 'Cozy Flow',
-      parts: [['stim', 2], ['expr', 6], ['mix', 3]],
-      phases: [
-        { name: 'Stimulation', duration: '03:20', suction: '3', speed: '2', kind: 'stim' },
-        { name: 'Expression', duration: '09:00', suction: '5', speed: '3', kind: 'expr' },
-        { name: 'Mixed', duration: '04:20', suction: '4', speed: '2', kind: 'mix' }
-      ]
-    },
-    {
-      id: 'my-own-rhythm', name: 'My Own Rhythm', duration: '17:10', description: 'Created from scratch', source: '',
-      parts: [['stim', 3], ['expr', 7], ['mix', 2]],
-      phases: [
-        { name: 'Stimulation', duration: '04:00', suction: '3', speed: '2', kind: 'stim' },
-        { name: 'Expression', duration: '09:30', suction: '5', speed: '3', kind: 'expr' },
-        { name: 'Mixed', duration: '03:40', suction: '4', speed: '2', kind: 'mix' }
+      id:'my-own-program', name:'My own program', duration:'20:00', description:'Edited by myself', source:'',
+      parts:[['stim',2],['expr',8],['stim',2],['expr',8]],
+      phases:[
+        {name:'Stimulation', duration:'02:00', suction:'3', speed:'2', kind:'stim'},
+        {name:'Expression', duration:'08:00', suction:'5', speed:'3', kind:'expr'},
+        {name:'Stimulation', duration:'02:00', suction:'3', speed:'2', kind:'stim'},
+        {name:'Expression', duration:'08:00', suction:'5', speed:'3', kind:'expr'}
       ]
     }
   ];
@@ -129,18 +101,15 @@
     return '<header class="v4-top rr-page-header"><button class="v4-circle" type="button" data-rr="' + action + '" aria-label="Back">' + icon('control-back.svg') + '</button><h1>' + title + '</h1><span></span></header>';
   }
 
+  function listArt(name) {
+    return '<img src="./assets/program-list-' + name + '.svg" alt="">';
+  }
+
   function tabs() {
-    var newInsight = insights.some(function (insight) {
-      return !reviewedInsights.has(insight.id) && insight.id === 'milk-flow';
-    });
-    var options = [['momcozy','Recommended'],['created','Customize'],['log','Insight']];
-    return '<div class="rr-program-nav" role="tablist" aria-label="Programs">' +
-      options.map(function (option) {
-        var record = option[0] === 'log';
-        return '<button type="button" role="tab" aria-selected="' + (state.rrListTab === option[0]) +
-          '" data-rr="tab" data-tab="' + option[0] + '">' +
-          (record ? '<img class="rr-program-sparkle" src="./assets/report-sparkle-figma.svg" alt="">' : '') + option[1] +
-          (record && newInsight ? '<img class="rr-tab-activity" src="./assets/rhythm-insight-activity.svg" alt="" aria-hidden="true">' : '') + '</button>';
+    return '<div class="rr-program-nav" role="tablist" aria-label="Program">' +
+      [['created','Customize'],['momcozy','Recommended']].map(function (option) {
+        return '<button type="button" role="tab" data-rr="tab" data-tab="' + option[0] +
+          '" aria-selected="' + (state.rrListTab === option[0]) + '">' + option[1] + '</button>';
       }).join('') + '</div>';
   }
 
@@ -156,11 +125,11 @@
       var featured = name === 'Milk Boost';
       var expanded = featured && state.listExpanded === name;
       var play = '<button class="rr-program-play" type="button" data-rr="start-program" data-program="' +
-        name + '" data-duration="' + duration + '" aria-label="Start ' + name + '">' + icon('list-play.svg') + '</button>';
+        name + '" data-duration="' + duration + '" aria-label="Start ' + name + '">' + listArt('play') + '</button>';
       return '<article class="rr-official-program' + (expanded ? ' expanded' : '') + '"><div class="rr-preset-heading">' +
         '<button class="rr-preset-title" type="button" ' + (featured ? 'data-v4="toggle-program" aria-expanded="' + expanded + '"' :
           'data-rr="start-program" data-program="' + name + '" data-duration="' + duration + '"') + '>' + name + ' <em>' + duration + '</em></button>' +
-        (expanded ? '<button class="rr-preset-edit" type="button" data-rr="edit-preset" aria-label="Edit Milk Boost">' + icon('personal-rhythm-edit.svg') + '</button>' : '') + play + '</div>' +
+        (expanded ? '<button class="rr-preset-edit" type="button" data-rr="edit-preset" aria-label="Edit Milk Boost">' + listArt('edit') + '</button>' : '') + play + '</div>' +
         (expanded ? '<p>Most suitable for daily use after successful lactation</p>' + timeline(featuredParts) : '') + '</article>';
     }).join('');
   }
@@ -179,12 +148,28 @@
   function createdCard(record) {
     var expanded = state.rrExpandedCreated === record.id;
     var safeName = escapeHTML(record.name);
-    var details = expanded ? '<div class="rr-created-details">' + sourceLine(record.source) + timeline(record.parts) + '<div class="rr-timeline-key"><span class="stim">Stimulation</span><span class="expr">Expression</span><span class="mix">Mixed</span></div></div>' : '';
-    return '<article class="rr-created-card ' + (expanded ? 'expanded' : '') + '" data-created-id="' + record.id + '"><div class="rr-created-title"><button class="rr-created-toggle" type="button" data-rr="toggle-created" data-created-id="' + record.id + '" aria-expanded="' + expanded + '"><b>' + safeName + ' <em>' + escapeHTML(record.duration) + '</em></b>' + (expanded ? '<small>' + escapeHTML(record.description) + '</small>' : '') + '</button><span class="rr-created-actions">' + (expanded ? '<button class="rr-created-edit" type="button" data-rr="edit-created" data-created-id="' + record.id + '" aria-label="Edit ' + safeName + '">' + icon('personal-rhythm-edit.svg') + '</button>' : '') + '<button class="rr-created-play" type="button" data-rr="start-program" data-program="' + safeName + '" data-created-id="' + record.id + '" aria-label="Start ' + safeName + '">' + icon('list-play.svg', 'Start') + '</button></span></div>' + details + '</article>';
+    var details = expanded ? '<div class="rr-created-details">' + sourceLine(record.source) + (record.id === 'my-own-program' && record.parts.flat().join(',') === featuredParts.flat().join(',')
+        ? '<span class="rr-timeline rr-figma-track">' + listArt('program-track') + '</span>' : timeline(record.parts)) + '</div>'  : '';
+    return '<article class="rr-created-card ' + (expanded ? 'expanded' : '') + '" data-created-id="' + record.id + '"><div class="rr-created-title"><button class="rr-created-toggle" type="button" data-rr="toggle-created" data-created-id="' + record.id + '" aria-expanded="' + expanded + '"><b>' + safeName + ' <em>' + escapeHTML(record.duration) + '</em></b>' + (expanded ? '<small>' + escapeHTML(record.description) + '</small>' : '') + '</button><span class="rr-created-actions">' + (expanded ? '<button class="rr-created-edit" type="button" data-rr="edit-created" data-created-id="' + record.id + '" aria-label="Edit ' + safeName + '">' + listArt('edit') + '</button>' : '') + '<button class="rr-created-play" type="button" data-rr="start-program" data-program="' + safeName + '" data-created-id="' + record.id + '" aria-label="Start ' + safeName + '">' + listArt('play') + '</button></span></div>' + details + '</article>';
+  }
+
+  function silk(name) {
+    return '<span class="rr-silk" aria-hidden="true"><i></i><span>' + listArt(name + '-silk') + '</span></span>';
   }
 
   function createdPrograms() {
-    return state.rrCreatedRecords.map(createdCard).join('');
+    var savedId = savedInsights.get('milk-flow');
+    return '<article class="rr-list-insight rr-silk-card">' + silk('insight') +
+      '<div class="rr-insight-heading"><h3>Cozie AI 02 <em>25:00</em></h3><button type="button" data-rr="' +
+      (savedId ? 'view-saved-insight' : 'review-habit') + '" data-insight="milk-flow">' + (savedId ? 'Saved' : 'Review') + '</button></div>' +
+      '<h4><img src="./assets/rhythm-insight-sparkle.svg" alt=""> <span>Insights</span></h4>' +
+      '<p>As you adjust, Cozie saves your go-to settings. Reuse a favorite hands-free next time, so you can focus on what matters.</p>' +
+      timeline([['stim', 1], ['expr', 4]]) + '</article>' +
+      '<article class="rr-official-program rr-silk-card">' + silk('cozy') + '<div class="rr-preset-heading">' +
+      '<button class="rr-preset-title" type="button" data-rr="start-program" data-program="Cozy Flow" data-duration="20:00">Cozy Flow <em>20:00</em></button>' +
+      '<button class="rr-program-play" type="button" data-rr="start-program" data-program="Cozy Flow" data-duration="20:00" aria-label="Start Cozy Flow">' +
+      listArt('play') + '</button></div></article>' +
+      state.rrCreatedRecords.map(createdCard).join('');
   }
 
   function insightCard(insight) {
@@ -208,9 +193,22 @@
     return '<button class="rr-log-row" type="button" data-rr="open-log" data-log-id="' + escapeHTML(record.id) + '"><span class="rr-log-date"><b>' + escapeHTML(record.date) + '</b><small>' + escapeHTML(record.time) + '</small></span><span class="rr-log-main"><b>' + escapeHTML(title) + '</b><small>' + kind + '</small>' + timeline(record.parts) + '</span><i aria-hidden="true">›</i></button>';
   }
 
+  function personalProgramProgress() {
+    return `<section class="rr-personal-program">
+      <h3><span class="rr-personal-program-icon" aria-hidden="true"></span>Personal Program</h3>
+      <div class="rr-personal-program-track" role="progressbar" aria-label="Personal Program" aria-valuenow="60">
+        <span class="rr-personal-program-liquid" aria-hidden="true"></span>
+        <span class="rr-personal-program-value" aria-hidden="true">60%</span>
+      </div>
+      <details class="rr-personal-program-details">
+        <summary aria-label="About Personal Program"><span aria-hidden="true"></span></summary>
+        <p>As you adjust, Cozie saves your go-to settings. Reuse a favorite hands-free next time, so you can focus on what matters.</p>
+      </details>
+    </section>`;
+  }
+
   function logPrograms() {
-    return '<section class="rr-insight-intro"><h2><img class="rr-program-sparkle" src="./assets/rhythm-insight-sparkle.svg" alt="">Cozie</h2>' +
-      '<p class="cozie-text-sweep">As you adjust, Cozie saves your go-to settings. Reuse a favorite hands-free next time, so you can focus on what matters.</p></section>' +
+    return personalProgramProgress() +
       insights.map(insightCard).join('') +
       '<details class="rr-log-history"><summary>Sessions</summary><div class="rr-log-list" aria-label="Pumping session logs">' +
       state.rrSessionLogs.map(logRow).join('') + '</div></details>';
@@ -219,11 +217,18 @@
   function programList() {
     var record = state.rrListTab === 'log';
     var programs = record ? logPrograms() : (state.rrListTab === 'created' ? createdPrograms() : officialPrograms());
-    var nav = '<button class="rr-sheet-nav v4-circle" type="button" data-rr="close-list" aria-label="Close List"><img src="./assets/cozie-sheet-close.svg" alt=""></button>';
+    var nav = '<button class="rr-sheet-nav v4-circle" type="button" data-rr="close-list" aria-label="Close List">' + listArt('close') + '</button>';
+    var auto = !state.selectedProgram && air2AutoSwitchEnabled();
+    var autoCard = window.Air2PumpModels.supportsAutoSwitch() ?
+      '<section class="rr-auto-card"><button type="button" role="switch" aria-checked="' + auto + '" data-rr="toggle-auto"><b>Auto</b><i aria-hidden="true">' +
+      listArt('auto-track') + '</i></button><p>Automatically switch modes based on your milk flow</p></section>' : '';
     return '<section class="v4 v4-list r2-list rr-list"><header class="rr-sheet-heading">' + nav + '<h1 id="rr-list-title">List</h1></header>' +
-      '<main class="rr-list-content">' + v4ListModeCards(true) +
-      '<header class="rr-program-head"><span>Programs</span>' + (record ? '' : '<button type="button" data-rr="create">' + icon('list-create.svg') + ' Create</button>') +
-      '</header>' + tabs() + '<section class="rr-program-list rr-program-list-' + state.rrListTab + '">' + programs + '</section></main></section>';
+      '<main class="rr-list-content">' + autoCard +
+      '<header class="rr-program-head"><span>Program</span>' + (record ? '' : '<button type="button" data-rr="create">' + listArt('create') + ' Create</button>') +
+      '</header>' + (record ? '<button class="rr-session-back" type="button" data-rr="back-created">Customize</button>' : tabs()) +
+      '<section class="rr-program-list rr-program-list-' + state.rrListTab + '">' + programs + '</section>' +
+      '<section class="rr-manual-list">' + v4ListModeCards(true) + '</section></main></section>';
+
   }
 
   function confirmProgram() {
@@ -448,15 +453,6 @@
     if (typeof window.v4View === 'function') window.v4View();
   }
 
-  let insightCopy, stopInsightSweep;
-  new MutationObserver(function () {
-    const nextCopy = host.querySelector('.rr-list-layer:not(.rr-list-leaving) .rr-insight-intro p');
-    if (nextCopy === insightCopy) return;
-    stopInsightSweep?.();
-    insightCopy = nextCopy;
-    stopInsightSweep = nextCopy ? observeCozieTextSweep(nextCopy, nextCopy.closest('.rr-list-content')) : null;
-  }).observe(host, {childList:true});
-
   function finishLogged() {
     state.modal = null;
     state.page = 'home';
@@ -493,7 +489,10 @@
     if (openList) {
       returnFromList = state.page;
       state.rrPanel = null;
-      state.rrListTab = 'momcozy';
+      state.rrListTab = isAir2PresetProgram(state) ? 'momcozy' : 'created';
+      state.rrExpandedCreated = state.rrCreatedRecords.find(function (record) {
+        return record.name === state.selectedProgram || record.id === 'my-own-program' && !state.selectedProgram;
+      })?.id || null;
       state.listExpanded = 'Milk Boost';
       state.rrPendingProgram = null;
     }
@@ -523,7 +522,7 @@
     if (name === 'tab') {
       state.rrListTab = action.dataset.tab;
       state.rrPanel = null;
-      state.rrExpandedCreated = null;
+      state.rrExpandedCreated = action.dataset.tab === 'created' && !state.selectedProgram ? 'my-own-program' : null;
     }
     if (name === 'toggle-created') {
       state.rrExpandedCreated = state.rrExpandedCreated === action.dataset.createdId ? null : action.dataset.createdId;
@@ -573,6 +572,7 @@
         updatedRecord.phases = updatedPhases;
         updatedRecord.duration = formatDuration(updatedPhases.reduce(function (total, phase) { return total + phase.seconds; }, 0));
         updatedRecord.parts = updatedPhases.map(function (phase) { return [phase.kind, phase.seconds]; });
+        state.rrExpandedCreated = updatedRecord.id;
       }
       state.rrPanel = null;
       state.rrEditDraft = null;
@@ -597,8 +597,7 @@
     if (name === 'review-habit') {
       if (loadInsightConclusion(action.dataset.insight)) {
         state.rrPanel = 'habit-detail';
-        state.rrListTab = 'log';
-        state.rrReturn = 'log';
+        state.rrReturn = state.rrListTab;
       }
     }
     if (name === 'open-log') {
@@ -658,9 +657,9 @@
       state.rrPendingDuration = recorded ? recorded.duration : action.dataset.duration || null;
     }
     if (name === 'start-recorded') {
-      state.rrPendingReportRhythm = false;
       state.rrPendingProgram = 'Recorded Rhythm';
       state.rrPendingPhases = clonePhases(state.rrConclusionPhases);
+      state.rrPendingReportRhythm = state.rrPendingPhases.length > 0;
       state.rrPendingDuration = state.rrConclusionDuration || '18:20';
     }
     if (name === 'cancel-program') {
@@ -711,15 +710,21 @@
       state.mode = 'stimulation';
       state.rhythmIndex = 0;
       state.rhythmStageStartedAt = state.timer;
+      state.programStartedAt = state.timer;
       state.rhythmSequence = pendingPhases.length ? pendingPhases.map(function (phase) { return phase.kind === 'expr' ? 'expression' : (phase.kind === 'mix' ? 'mixed' : 'stimulation'); }) : ['stimulation','expression','stimulation','expression'];
+      state.mode = state.rhythmSequence[0];
       if (state.reportRhythmStages) {
         state.auto = false;
-        state.mode = state.rhythmSequence[0];
         window.Air2Report?.applyRhythmStage(state);
       }
       if (continuing) window.Air2Report?.sample(state);
       else window.Air2Report?.start(state);
       state.rhythmDurations = pendingPhases.length ? pendingPhases.map(function (phase) { return phase.seconds || durationSeconds(phase.duration); }) : null;
+      if (isAir2PresetProgram(state)) {
+        state.demoLetdownRound = 0;
+        state.demoFlowElapsed = 0;
+        state.demoBowlFlow = null;
+      }
       state.programTotal = pendingDuration || '20:00';
       state.riInterventionCount = 0;
       state.riConclusionLevel = null;
@@ -759,7 +764,7 @@
       state.rrSaveKind = null;
       state.rrPanel = null;
       state.rrListTab = 'created';
-      state.rrExpandedCreated = null;
+      state.rrExpandedCreated = savedId;
       state.rrReturn = null;
       state.page = 'list';
       state.modal = null;

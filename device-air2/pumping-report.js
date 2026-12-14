@@ -15,7 +15,8 @@
   const info = (label, description) => `<details class="report-heading-info"><summary aria-label="About ${label}"><img src="./assets/report-info-figma.svg" alt=""></summary><div role="note">${description}</div></details>`;
   const rhythmHoldMs = 2000;
   let trace, pending, report, overlay, exporting = false;
-  let rhythmHold, stopSettingsNoteSweep;
+  let rhythmHold;
+  let stopReportMotion;
 
   function readings(s) {
     return {l:Math.max(0, Number(s.milkL)||0), r:Math.max(0, Number(s.milkR)||0)};
@@ -35,7 +36,7 @@
     trace = {
       startedAt:Date.now(), model:model.name, supportsPrograms:model.programs===true,
       measuresMilkFlow:model.measuresMilkFlow===true, elapsed:0, milk,
-      samples:[{t:0,l:0,r:0}], segments:[], events:[], activeEvent:null,
+      samples:[{t:0,l:0,r:0}], segments:[], levelChanges:[], events:[], activeEvent:null,
       pumpedSides:new Set(),
       current:stageAt(s, 0, milk)
     };
@@ -66,6 +67,11 @@
     current.duration=t-current.start;
     for (const k of sides) current[k]=Math.max(0,milk[k]-current.baseline[k]);
     const next=stageAt(s,t,milk);
+    for (const side of sides) {
+      if (current.levels[side] !== next.levels[side]) {
+        trace.levelChanges.push({side, t, from:current.levels[side], to:next.levels[side]});
+      }
+    }
     if (next.mode !== current.mode || next.method !== current.method || next.program !== current.program || next.index !== current.index) {
       if (current.duration) trace.segments.push(current);
       trace.current=next;
@@ -122,7 +128,7 @@
       volume:milk[k], peak:trace.samples.reduce((max,p)=>Math.max(max,p[k]),0)
     }]));
     return {startedAt:trace.startedAt, model:trace.model, supportsPrograms:trace.supportsPrograms, measuresMilkFlow:trace.measuresMilkFlow, elapsed, duration:elapsed, segments, samples:trace.samples,
-      sides:metrics, pumpedSides, letdowns, original:milk};
+      sides:metrics, pumpedSides, letdowns, levelChanges:trace.levelChanges, original:milk};
   }
   function total(r) { return r.sides.l.volume+r.sides.r.volume; }
   const chartPadding={l:34,r:12,t:18,b:26};
@@ -169,9 +175,6 @@
     const visibleSides=reportSides(r);
     const columns=r.measuresMilkFlow?'':' report-stage-no-milk';
     return `<section class="report-section report-stages">
-      <div class="report-section-title report-stages-title"><div class="report-heading-label">${sparkle}<h2>Session stages</h2></div>${info("session stages", "The stages show the modes, levels and duration used during this session.")}</div>
-      <p class="report-settings-note cozie-text-sweep">We’ve saved the suction and speed settings you settled on for next time. Cozie AI keeps learning what you like.</p>
-      <div class="report-stages-track">${r.segments.map(s=>`<i class="${s.mode}" style="flex:${s.duration}"></i>`).join('')}</div>
       <div class="report-stage report-stage-head${columns}"><span>Mode / method</span><span>Level</span><span>Duration</span>${r.measuresMilkFlow?'<span>Milk · oz</span>':''}</div>
       ${r.segments.map(s=>`<div class="report-stage${columns}"><div><b><i class="${s.mode}"></i>${names[s.mode]}</b><small>${methods[s.method]} · ${clock(s.start)}</small></div>
         <div class="report-stage-levels">${visibleSides.map(k=>`<span>${k.toUpperCase()} ${s.levels[k]}</span>`).join('')}</div><b>${clock(s.duration)}</b>${r.measuresMilkFlow?'<b>'+amount(visibleSides.reduce((sum,k)=>sum+s[k],0))+'</b>':''}</div>`).join('')||'<p class="report-muted">No pumping time recorded.</p>'}
@@ -186,56 +189,160 @@
     const remainder = Math.floor(seconds % 60);
     return minutes ? minutes + ' min' + (remainder ? ' ' + remainder + ' sec' : '') : remainder + ' sec';
   }
-  function render() {
-    const previous=overlay.querySelector('.report-scroll')?.scrollTop||0;
-    const r=report;
-    const date=reportDate(r);
-    const chart=r.measuresMilkFlow ? svgChart(r) : null;
-    overlay.innerHTML=`<section class="air2-report" role="dialog" aria-modal="true" aria-label="Pumping report">
-      <header class="report-header">
-        <button type="button" data-report="done" aria-label="Close report"><img src="./assets/pdcp-report-close-glyph.svg" alt=""></button>
-        <button type="button" data-report="export" aria-label="Export report image">↗</button>
-      </header>
-      <div class="report-scroll">
-        <div class="report-date">${date}</div>
-        <section class="report-entry r47-log" aria-labelledby="report-milk-title"><h2 id="report-milk-title">Milk Output</h2>
-          ${window.air2LogAmounts(state.milkL || 0, state.milkR || 0, false, singleSide(r), true)}
-          <div class="report-entry-duration"><span>Duration</span><b>${reportDuration(r.duration)}</b></div>
-        </section>
-        ${chart ? `<section class="report-section"><div class="report-section-title report-pattern-title"><div class="report-heading-label"><img class="report-heading-icon" src="./assets/report-pattern-figma.svg" alt=""><h2>Pumping pattern</h2></div>${info("pumping pattern", "The chart shows milk flow during this session.")}</div>
-          <div class="report-pattern-card">
-            <div class="report-chart">${chart.markup}<span class="report-legend">${reportSides(r).map(k=>`<i class="report-dot ${k}"></i>${k.toUpperCase()}`).join(' ')}</span><div class="report-chart-line" hidden style="top:${chartPadding.t/chart.height*100}%;height:${(chart.plotHeight-chartPadding.b-chartPadding.t)/chart.height*100}%"></div><div class="report-chart-tip" role="status" hidden></div></div>
-            <details class="report-letdowns"><summary><span>Let-downs</span><span class="report-letdowns-action">Details <i class="report-letdown-chevron" aria-hidden="true"></i></span></summary><div class="report-letdowns-content">${letdownDetails(r)}</div></details>
-          </div>
-        </section>` : ''}${stages(r)}
-        <div class="report-actions"><button type="button" data-report="done" class="report-primary">Done</button></div>
-      </div><div class="report-message" role="status"></div></section>`;
-    overlay.querySelector('.report-scroll').scrollTop=previous;
-    if (chart) bindChart();
+  const reportArt = name => `<img src="./assets/report-upgrade/${name}.svg" alt="">`;
+  const ml = ounces => Math.round(ounces * 29.5735);
+  const feedingSamples = [
+    ['02:30', 136, 65.58, 90.08], ['06:00', 92, 109.78, 79.40], ['09:15', 19, 150.83, 77.20],
+    ['12:30', 96, 191.88, 66.06], ['15:45', 193, 232.93, 43.55], ['18:00', 20, 261.35, 41.19]
+  ];
+  const feedingTicks = [[600,7.86],[450,8.35],[300,8.09],[150,11.1],[0,19.89]];
+  const feedingHours = [20.5,71.02,121.54,174.07,224.09,273.61,324.13];
+
+  function feedingChart() {
+    return `<div class="report-feeding" aria-label="Daily feeding">
+      ${reportArt('feeding-chart')}
+      <div class="report-feeding-axis" aria-hidden="true">
+        <span style="left:15.49px;top:6.5px">ml</span>
+        ${feedingTicks.map(([label,x],i)=>`<span style="left:${x}px;top:${29.5 + i * 17.5}px">${label}</span>`).join('')}
+        ${feedingHours.map((x,i)=>`<span style="top:113.5px;left:${x}px">${String(i * 4).padStart(2, '0')}:00</span>`).join('')}
+      </div>
+      <div class="report-feeding-selection" aria-hidden="true" hidden>
+        <div class="report-feeding-tip"><b></b><span></span></div>
+        <i>${reportArt('feeding-pin')}</i><span>${reportArt('feeding-dot')}</span>
+      </div>
+      ${feedingSamples.map(([label, intake, pointX, pointY], index) => `<button type="button" data-feed="${index}" aria-label="${label}, Milk Intake: ${intake} ml"
+        style="left:${pointX / 356.132 * 100}%;top:${pointY / 134 * 100}%"></button>`).join('')}
+    </div>`;
   }
 
-  function bindChart() {
-    const chart=overlay.querySelector('.report-chart'), svg=chart.querySelector('svg');
-    const line=chart.querySelector('.report-chart-line'), tip=chart.querySelector('.report-chart-tip');
-    let pointer;
-    function show(e) {
-      const box=svg.getBoundingClientRect();
-      const f=Math.min(1,Math.max(0,((e.clientX-box.left)/box.width*336-34)/290));
-      const elapsed=f*report.elapsed;
-      const samples=report.samples;
-      const index=samples.findIndex(point=>point.t>=elapsed);
-      const next=samples[index<0?samples.length-1:index];
-      const previous=samples[Math.max(0,index<0?samples.length-1:index-1)];
-      const ratio=next.t===previous.t?0:(elapsed-previous.t)/(next.t-previous.t);
-      const flow=k=>previous[k]+(next[k]-previous[k])*ratio;
-      const left=(34+290*f)/336*100;
-      line.style.left=left+'%'; tip.style.left=Math.max(22,Math.min(78,left))+'%';
-      tip.innerHTML=`<b>${clock(elapsed)}</b><span>${reportSides(report).map(k=>k.toUpperCase()+' '+amount(flow(k))).join(' · ')} oz/min</span>`;
-      line.hidden=tip.hidden=false;
+  function showFeedingPoint(chart, index) {
+    const selection = chart.querySelector('.report-feeding-selection');
+    const point = feedingSamples[index];
+    selection.hidden = !point;
+    if (!point || selection.dataset.index === String(index)) return;
+    selection.dataset.index = index;
+    selection.classList.toggle('is-callout-left', point[2] > 222);
+    selection.style.setProperty('--feed-x', `${point[2] / 356.132 * 100}%`);
+    selection.style.setProperty('--feed-y', `${point[3] / 134 * 100}%`);
+    selection.querySelector('b').textContent = point[0];
+    selection.querySelector('.report-feeding-tip span').textContent = `Milk Intake: ${point[1]} ml`;
+  }
+
+  function preferenceBars(r) {
+    const seconds = 60 * Math.max(1, Math.ceil(r.elapsed / 1800));
+    const count = Math.max(1, Math.ceil(r.elapsed / seconds));
+    const bins = Array(count).fill(0);
+    for (let i = 1; i < r.samples.length; i++) {
+      const current = r.samples[i];
+      const previous = r.samples[i - 1];
+      const rate = current.l + current.r;
+      for (let j = 0; j < count; j++) {
+        const overlap = Math.min(current.t, (j + 1) * seconds) - Math.max(previous.t, j * seconds);
+        if (overlap > 0) bins[j] += overlap * rate * 29.5735 / 60;
+      }
     }
-    svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer=e.pointerId;svg.setPointerCapture(pointer);show(e);});
-    svg.addEventListener('pointermove',e=>{if(e.pointerId===pointer)show(e);});
-    for (const event of ['pointerup','pointercancel','lostpointercapture']) svg.addEventListener(event,()=>{pointer=null;tip.hidden=line.hidden=true;});
+    const peak = Math.max(...bins);
+    const max = Math.max(4.5, Math.ceil(peak / 1.5) * 1.5);
+    const minutes = Math.ceil(r.elapsed / 60);
+    const tickStep = minutes >= 10 ? Math.ceil(minutes / 30) * 5 : Math.max(1, Math.ceil(minutes / 3));
+    const ticks = Array.from({length:Math.ceil(minutes / tickStep)}, (_, i) => i * tickStep);
+    return `<div class="report-preference-chart" aria-label="Milk per time interval">
+      <small>Milk (ml)</small>
+      <div class="report-preference-plot">
+        <div class="report-bar-axis">${[max,max * 2 / 3,max / 3,0].map(value=>`<span>${Number(value.toFixed(1))}</span>`).join('')}</div>
+        <div class="report-bars">${bins.map((value, index) => {
+          const end = Math.min(r.elapsed, (index + 1) * seconds);
+          return `<button type="button" aria-label="${clock(index * seconds)} to ${clock(end)}: ${value.toFixed(1)} ml" data-bar="${index}"
+          style="--bar-height:${value / max * 100}%"><i></i>${reportArt('minute-marker')}<span>${Math.ceil(end / 60)} min · ${value.toFixed(1)} ml</span></button>`;
+        }).join('')}</div>
+      </div>
+      <div class="report-bar-times">${ticks.map(tick=>`<span style="left:${tick / minutes * 100}%">${tick}</span>`).join('')}<span>${minutes} min</span></div>
+    </div>`;
+  }
+
+  function preferenceTimeline(r) {
+    const visibleSides = reportSides(r);
+    const changesByTime = new Map();
+    for (const change of r.levelChanges.filter(change => visibleSides.includes(change.side))) {
+      const labels = changesByTime.get(change.t) || [];
+      labels.push(`${change.side.toUpperCase()} ${change.from} → ${change.to}`);
+      changesByTime.set(change.t, labels);
+    }
+    return `<div class="report-preference-timeline">
+      <div class="report-mode-rail"><span>Mode</span><div class="report-stages-track">${r.segments.map(s=>`<i class="${s.mode}" style="flex:${s.duration}"></i>`).join('')}</div></div>
+      <div class="report-level-rail"><span>Level<br>change</span><div>${Array.from(changesByTime, ([t, labels]) =>
+        `<small style="--level-position:${Math.max(0,Math.min(100,t / (r.elapsed || 1) * 100))}%">${labels.join('<br>')}</small>`).join('')}</div></div>
+    </div>`;
+  }
+
+  function preferences(r) {
+    const sessions = Math.min(10, (state.air2SessionHistory || []).filter(item => item.id !== state.air2ActiveSessionId).length + 3);
+    const average = r.duration ? (total(r) * 29.5735 * 60 / r.duration).toFixed(2) : '0.00';
+    return `<section class="report-section report-preferences" aria-labelledby="report-preferences-title">
+      <h2 id="report-preferences-title">Pumping Preference</h2>
+      <div class="report-insight"><h3>${reportArt('insight-sparkle')} <span>Insights</span></h3><p>Your last three sessions show strong milk flow by 1.5 minutes. Try shortening stimulation from 3 to 1.5 minutes, then switch to expression mode once milk starts flowing.</p></div>
+      <div class="report-learning" style="--learning-progress:${sessions * 10}%">
+        <span class="report-learning-art" aria-hidden="true"><span><i></i><b>${reportArt('learning-highlights')}</b></span></span>
+        <span>Initialize learning...</span><b>${sessions}/10</b><details class="report-heading-info"><summary aria-label="About learning progress">${reportArt('learning-info')}</summary><div role="note">This progress is based on the sessions recorded in this demo.</div></details>
+      </div>
+      <div class="report-preference-card">
+        <div class="report-metrics">
+          <div><small>Total Milk</small><b data-report-total>${ml(total(r))} <span>ml</span></b></div>
+          <div><small>Duration</small><b>${clock(r.duration)}</b></div>
+          <div><small>Avg. per min</small><b data-report-average>${average} <span>ml</span></b></div>
+        </div>
+        ${r.measuresMilkFlow ? preferenceBars(r) : ''}
+        ${preferenceTimeline(r)}
+        <details class="report-preference-detail"><summary>Detail ${reportArt('detail')}</summary>
+          ${stages(r)}${r.letdowns.length ? letdownDetails(r) : ''}
+        </details>
+      </div>
+      <section class="report-comfort" aria-label="Session comfort">
+        <p>Record how each session feels so Cozie AI can learn what you prefer.</p>
+        <div role="group" aria-label="Comfort from 0 to 10">${Array.from({length:11}, (_, score) =>
+          `<button type="button" data-comfort="${score}" aria-pressed="${r.comfort === score}">${score}</button>`).join('')}</div>
+        <div class="report-comfort-anchors"><span><i>${reportArt('low')}</i>No sensation</span>
+          <span><i>${reportArt('optimal')}</i>Optimal</span><span><i>${reportArt('pain-eyes')}${reportArt('pain-mouth')}</i>Painful</span></div>
+      </section>
+    </section>`;
+  }
+
+  function aiService() {
+    const rows = [
+      ['insights', 'Insights', '✓', '✓'],
+      ['records', 'Records', 'Manual log', 'Smart log'],
+      ['calendar', 'Lactation Plan', '–', '✓'],
+      ['personalized', 'Personalized', '✓', '✓'],
+      ['expert', 'Expert guidance', '–', 'IBCLCs']
+    ];
+    return `<details class="report-section report-service" open>
+      <summary>AI Service ${reportArt('chevron')}</summary>
+      <table><thead><tr><td></td><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+        <tbody>${rows.map(([icon, name, free, pro])=>`<tr><th scope="row"><span>${reportArt(icon)}${name}</span></th><td>${free}</td><td>${pro}</td></tr>`).join('')}</tbody>
+      </table>
+    </details>`;
+  }
+
+  function render() {
+    const previous = overlay.querySelector('.report-scroll')?.scrollTop || 0;
+    const r = report;
+    overlay.innerHTML = `<section class="air2-report" role="dialog" aria-modal="true" aria-label="Pumping report">
+      <header class="report-header">
+        <button type="button" data-report="done" aria-label="Close report">${reportArt('close')}</button>
+        <span class="report-date">${reportDate(r)}</span>
+        <button type="button" data-report="export" aria-label="Export report image">${reportArt('share')}</button>
+      </header>
+      <div class="report-scroll">
+        <section class="report-record" aria-labelledby="report-milk-title"><h2 id="report-milk-title">Pumping Record</h2>
+          <div class="report-entry r47-log">
+            ${window.air2LogAmounts(state.milkL || 0, state.milkR || 0, false, singleSide(r), true)}
+            ${feedingChart()}
+          </div>
+        </section>
+        ${preferences(r)}${aiService()}
+      </div><footer class="report-actions"><button type="button" data-report="done" class="report-primary">Done</button></footer>
+      <div class="report-message" role="status"></div></section>`;
+    overlay.querySelector('.report-scroll').scrollTop = previous;
   }
 
   function rhythmPhases() {
@@ -276,8 +383,8 @@
 
   function done() {
     cancelRhythmHold();
-    stopSettingsNoteSweep?.();
-    stopSettingsNoteSweep=null;
+    stopReportMotion?.();
+    stopReportMotion = null;
     const milk=readings(state);
     for (const k of reportSides(report)) report.sides[k].volume=milk[k];
     if (total(report)>0 || report.duration>300) {
@@ -290,7 +397,7 @@
       const id=state.air2ActiveSessionId || ('session-'+Date.now());
       let record=state.air2SessionHistory.find(item=>item.id===id);
       if (!record) { record={id,recordedAt:Date.now()}; state.air2SessionHistory.push(record); }
-      Object.assign(record,{left:milk.l,right:milk.r,total:state.lastSessionTotal,duration:report.duration,pumpedSides:report.pumpedSides,model:report.model});
+      Object.assign(record,{comfort:report.comfort ?? null,left:milk.l,right:milk.r,total:state.lastSessionTotal,duration:report.duration,pumpedSides:report.pumpedSides,model:report.model});
       state.air2ActiveSessionId=id;
     }
     const destination=state.logOriginPage || 'home';
@@ -321,12 +428,12 @@
       }
       text((r.model || 'Air 2')+' · Pumping report',56,65,36);
       text(new Date(r.startedAt).toLocaleString(),56,106,20,'#68525d');
-      text(amount(total(r))+' oz',56,180,56,'#97002d');
+      text(ml(total(r))+' ml',56,180,56,'#97002d');
       text('Session duration '+clock(r.duration),56,225);
       const visibleSides=reportSides(r);
       for (const [i,k] of visibleSides.entries()) {
         const x=56+i*370;
-        text(sideLabel(k)+' · '+amount(r.sides[k].volume)+' oz',x,280,26,colors[k]);
+        text(sideLabel(k)+' · '+ml(r.sides[k].volume)+' ml',x,280,26,colors[k]);
       }
       if (chart) {
       text('Pumping pattern',56,333,28);
@@ -371,6 +478,7 @@
   }
   function show(session) {
     report=session;
+    report.comfort ??= 5;
     if (!report.measuresMilkFlow) {
       state.milkL=report.sides.l.volume;
       state.milkR=report.sides.r.volume;
@@ -384,6 +492,14 @@
       if (beginRhythmHold(button,event.pointerId)) button.setPointerCapture(event.pointerId);
     });
     overlay.addEventListener('pointermove',event=>{
+      const chart = event.target.closest('.report-feeding');
+      if (chart && event.pointerType === 'mouse') {
+        const bounds = chart.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width * 356.132;
+        const nearest = feedingSamples.reduce((best, point, index) =>
+          Math.abs(point[2] - x) < Math.abs(feedingSamples[best][2] - x) ? index : best, 0);
+        showFeedingPoint(chart, nearest);
+      }
       if (rhythmHold?.input!==event.pointerId) return;
       const bounds=rhythmHold.button.getBoundingClientRect();
       if (event.clientX<bounds.left || event.clientX>bounds.right || event.clientY<bounds.top || event.clientY>bounds.bottom) cancelRhythmHold();
@@ -392,12 +508,45 @@
       if (rhythmHold?.input===event.pointerId) cancelRhythmHold();
     });
     overlay.addEventListener('contextmenu',event=>{if(holdButton(event))event.preventDefault();});
-    overlay.addEventListener('focusout',event=>{if(event.target===rhythmHold?.button)cancelRhythmHold();});
+    overlay.addEventListener('pointerout', event => {
+      const chart = event.target.closest('.report-feeding');
+      if (chart && event.pointerType === 'mouse' && !chart.contains(event.relatedTarget)) showFeedingPoint(chart, null);
+    });
+    overlay.addEventListener('focusin', event => {
+      if (event.target.matches('[data-feed]:focus-visible')) showFeedingPoint(event.target.closest('.report-feeding'), Number(event.target.dataset.feed));
+    });
+    overlay.addEventListener('focusout',event=>{
+      if (event.target === rhythmHold?.button) cancelRhythmHold();
+      const chart = event.target.closest('.report-feeding');
+      if (chart && !chart.contains(event.relatedTarget)) showFeedingPoint(chart, null);
+    });
     overlay.addEventListener('keyup',event=>{if(event.key===rhythmHold?.input)cancelRhythmHold();});
     overlay.addEventListener('click',e=>{
       const action=e.target.closest('[data-report]')?.dataset.report;
       if(action==='done') done();
       if(action==='export') exportImage();
+      const feed = e.target.closest('[data-feed]');
+      if (feed && e.pointerType !== 'mouse') {
+        const index = Number(feed.dataset.feed);
+        const chart = feed.closest('.report-feeding');
+        const selection = chart.querySelector('.report-feeding-selection');
+        showFeedingPoint(chart, e.detail && !selection.hidden && selection.dataset.index === String(index) ? null : index);
+      }
+      const bar = e.target.closest('[data-bar]');
+      if (bar && (e.pointerType === 'touch' || e.pointerType === 'pen')) {
+        const selected = bar.classList.contains('is-selected');
+        const previous = bar.closest('.report-bars').querySelector('.is-selected');
+        previous?.classList.remove('is-selected');
+        previous?.setAttribute('aria-pressed','false');
+        bar.classList.toggle('is-selected', !selected);
+        bar.setAttribute('aria-pressed',String(!selected));
+      }
+      const comfort = e.target.closest('[data-comfort]');
+      if (comfort) {
+        report.comfort = Number(comfort.dataset.comfort);
+        comfort.parentElement.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+        comfort.setAttribute('aria-pressed','true');
+      }
     });
     overlay.addEventListener('keydown',e=>{
       const button=holdButton(e);
@@ -411,8 +560,11 @@
       done();
     });
     render();attach();
-    const note=overlay.querySelector('.report-settings-note');
-    stopSettingsNoteSweep=observeCozieTextSweep(note,overlay.querySelector('.report-scroll'));
+    const scroll = overlay.querySelector('.report-scroll');
+    const stopTitle = observeCozieTextSweep(scroll.querySelector('.report-insight h3 span'), scroll);
+    const stopInsight = observeCozieTextSweep(scroll.querySelector('.report-insight p'), scroll);
+    const stopLearning = observeCozieTextSweep(scroll.querySelector('.report-learning'), scroll);
+    stopReportMotion = () => { stopTitle(); stopInsight(); stopLearning(); };
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       overlay.querySelector('.air2-report').animate(
         [{transform:'translateY(100%)'},{transform:'translateY(0)'}],
@@ -425,6 +577,10 @@
     if (!report || !overlay) return;
     const milk=readings(state);
     for (const k of reportSides(report)) report.sides[k].volume=milk[k];
+    const shownTotal = overlay.querySelector('[data-report-total]');
+    const average = overlay.querySelector('[data-report-average]');
+    if (shownTotal) shownTotal.firstChild.textContent = ml(total(report)) + ' ';
+    if (average) average.firstChild.textContent = (report.duration ? (total(report) * 29.5735 * 60 / report.duration).toFixed(2) : '0.00') + ' ';
   });
   function pendingLog() {
     if (pending) return {date:reportDate(pending),duration:pending.duration,
@@ -472,9 +628,12 @@
   function applyRhythmStage(s) {
     const phase=s.reportRhythmStages?.[s.rhythmIndex];
     if(!phase || !s.selectedProgram)return;
-    s.levelL=phase.levels.l;
-    s.levelR=phase.levels.r;
-    s.speed=Number(phase.speed);
+    for (const side of sides) {
+      const level = Number(phase.levels?.[side] ?? phase.suction);
+      if (Number.isFinite(level)) s[side === 'l' ? 'levelL' : 'levelR'] = level;
+    }
+    const speed = Number(phase.speed);
+    if (Number.isFinite(speed)) s.speed = speed;
   }
   function live(s) {
     const latest = trace?.samples[trace.samples.length - 1];

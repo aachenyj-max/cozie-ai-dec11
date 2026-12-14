@@ -476,14 +476,18 @@
     paintTrendReadout(scroller);
   }, true);
 
-  window.r2LactationResult = function () {
+  window.r2LactationResult = function (metric = false) {
     const now = Date.now();
     const history = homeSessions();
     const isSample = !history.length;
-    const records = isSample ? sampleVolumes.map((total, i) => ({total, recordedAt:now - sampleMinutesAgo[i]*60000})) : history;
+    const sampleAt = hour => new Date(now).setHours(hour, 0, 0, 0);
+    const records = isSample ? (metric ?
+      [12, 15, 17].map(hour => ({total:20, recordedAt:sampleAt(hour)})) :
+      sampleVolumes.map((total, i) => ({total, recordedAt:now - sampleMinutesAgo[i]*60000}))) : history;
     const today = records.filter(record => isSample || localDay(record.recordedAt) === localDay(now));
-    const upcoming = Array.from({length:Math.max(2,5-today.length)}, (_,i) => now + (75+i*60)*60000);
-    const minutesAgo = Math.max(0, Math.floor((now - records.at(-1).recordedAt) / 60000));
+    const upcoming = isSample && metric ? [sampleAt(21), sampleAt(22)] :
+      Array.from({length:Math.max(2,5-today.length)}, (_,i) => now + (75+i*60)*60000);
+    const minutesAgo = isSample && metric ? 165 : Math.max(0, Math.floor((now - records.at(-1).recordedAt) / 60000));
     const age = minutesAgo < 1 ? 'Just now' : (minutesAgo >= 60 ? Math.floor(minutesAgo/60) + '<em>h</em> ' : '') + minutesAgo%60 + '<em>m ago</em>';
     const nextSession = nextSessionLabel.formatToParts(upcoming[0]).map(({type, value}) =>
       type === 'dayPeriod' ? `<em>${value}</em>` : value).join('');
@@ -495,9 +499,10 @@
           <button type="button" data-r55-add-milk data-session-time="${recordedAt}" aria-label="Log pumping amount for ${time}"${disabled}><img src="./assets/lactation-session-edit.svg" alt=""></button>
           <span>${time}</span></div>`;
       }
-      const amount = Number(total.toFixed(1));
-      return `<div class="r2-session done r53-real-session" aria-label="${time}, ${amount} ounces">
-        <small>${amount}</small><i style="height:${total ? Math.max(4,Math.min(110,total/30*110)) : 0}px"></i><span>${time}</span></div>`;
+      const amount = metric ? Math.round(total * 29.5735) : Number(total.toFixed(1));
+      return `<button type="button" class="r2-session done r53-real-session" data-pump-record-date="${new Date(recordedAt).setHours(0,0,0,0)}"
+        aria-label="${time}, ${amount} ${metric ? 'ml' : 'ounces'}">
+        <small>${amount}</small><i style="height:${total ? Math.max(4,Math.min(134,total/30*134)) : 0}px"></i><span>${time}</span></button>`;
     }).join('');
     const plans = upcoming.map(date => `<div class="r2-session r53-planned-session" aria-label="Sample planned session at ${clockLabel.format(date)}">
       <span>${clockLabel.format(date)}</span></div>`).join('');
@@ -506,7 +511,7 @@
       <span><small>Last Pump</small><b>${age}</b></span><span><small>Next session</small><b>${nextSession}</b></span><span><small>Sessions</small><b>${today.length}</b></span>
     </div><div class="r2-session-chart"><div class="r2-session-scroll r53-real-sessions"${initialScroll} tabindex="0" role="region" aria-label="Pumping sessions">
       ${bars}${plans}<button type="button" class="r55-add-session" data-r55-add-milk aria-label="Log pumping amount"${disabled}><img src="./assets/lactation-session-add.svg" alt=""></button>
-    </div><img class="r53-session-fade" src="./assets/lactation-session-fade.png" alt=""><div class="r2-session-y"><span>OZ</span><span>30</span><span>20</span><span>10</span><span>0</span></div></div>`;
+    </div><img class="r53-session-fade" src="./assets/lactation-session-fade.png" alt=""><div class="r2-session-y"><span>${metric ? 'ml' : 'OZ'}</span><span>${metric ? 887 : 30}</span><span>${metric ? 591 : 20}</span><span>${metric ? 296 : 10}</span><span>0</span></div></div>`;
   };
 
   var r53AutoCard = window.v4AutoCard;
@@ -560,13 +565,14 @@
     return [state.page, state.modal || '', state.mode, !!state.auto, state.selectedProgram || '', Number(state.rhythmIndex) || 0, !!state.running, !!state.paused, state.levelL, state.levelR, state.speed, state.m5Side, state.m5Synced, pumpControlNotice()?.id].join('|');
   }
   function updateRunningControl() {
-    var host = document.querySelector('#demo .v4-control');
+    var host = document.querySelector('#demo > .v4-control');
     if (!host) return false;
     if (host.classList.contains('m5-control')) { window.M5Control.update(host); return true; }
     window.air2UpdateMeasurements?.(host);
     var timerText = time(state.timer || 0);
     var timer = host.querySelector('.auto-mode-clock,.v4-time,.r49-boost__timer,.r43-boost-time');
-    if (timer) timer.textContent = state.selectedProgram ? air2ProgramClock(state) : timerText;
+    if (timer) timer.textContent = state.selectedProgram && !timer.hasAttribute('data-program-session-clock') ? air2ProgramClock(state) : timerText;
+    window.paintAir2PresetScrub?.();
     var pumps = host.querySelectorAll('.c32-pump');
     [Number(state.milkL) || 0, Number(state.milkR) || 0].forEach(function (amount, index) {
       var pump = pumps[index];

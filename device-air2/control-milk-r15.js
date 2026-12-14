@@ -15,8 +15,9 @@ function c15Flow(kind) {
 function c15Hardware(side, amount) {
   const right = side === 'r';
   const model = window.Air2PumpModels.current();
-  const photo = model.image || r2Asset('control-pumps.png');
-  return `<div class="v4-pump ${right ? 'right' : ''}${model.image ? ' v4-model-pump' : ''}"><span class="hardware r2-hardware"><img src="${photo}" alt="${model.name} ${right ? 'right' : 'left'} pump"></span><span class="r2-reflection"><img src="${photo}" alt=""></span><span class="amount">${amount.toFixed(1)} oz</span></div>`;
+  const front = model.singleBattery ? null : model.controlImage;
+  const photo = front || model.image || r2Asset('control-pumps.png');
+  return `<div class="v4-pump ${right ? 'right' : ''}${model.image ? ' v4-model-pump' : ''}${front ? ' v4-front-view-pump' : ''}"><span class="hardware r2-hardware"><img src="${photo}" alt="${model.name} ${right ? 'right' : 'left'} pump"></span><span class="r2-reflection"><img src="${photo}" alt=""></span><span class="amount">${amount.toFixed(1)} oz</span></div>`;
 }
 
 v4Hardware = function (side, amount) {

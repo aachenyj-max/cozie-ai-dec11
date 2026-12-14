@@ -8,7 +8,7 @@
   const sequence = () => state.rhythmSequence || ['stimulation', 'expression', 'stimulation', 'expression'];
   const index = () => Math.max(0, Math.min(sequence().length - 1, Number(state.rhythmIndex) || 0));
   const blocked = () => !!(state.modal || state.severeLeak || state.leakAdjusting || state.air2CriticalBatteryActive || state.air2Offline);
-  const active = () => state.page === 'control' && state.running && !!state.selectedProgram;
+  const active = () => state.page === 'control' && state.running && !!state.selectedProgram && !isAir2PresetProgram(state);
   const hand = '<img src="./assets/rhythm-hand.svg" alt="">';
   window.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('#demo [data-v4="confirm"],#demo [data-v4="start"]')) {

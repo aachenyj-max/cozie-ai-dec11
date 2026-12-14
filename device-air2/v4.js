@@ -65,19 +65,14 @@ function v4ListModeCards(sheet = false) {
     const selected = !state.selectedProgram && (sheet || !auto) && state.mode === mode;
     const active = selected && running;
     return `<button type="button" class="air2-list-mode-card" data-v4="manual" data-mode="${mode}" aria-pressed="${selected}">
-      <img class="air2-list-mode-icon" src="./assets/pdcp-manual-${mode}.svg" alt="">
+      <img class="air2-list-mode-icon" src="./assets/${sheet && mode !== 'mixed' ? 'program-list' : 'pdcp-manual'}-${mode}.svg" alt="">
       <span class="air2-list-mode-copy"><b>${title}</b><small>${description}</small></span>
       <span class="air2-list-mode-indicator${active ? ' is-running' : ''}">
-        <img src="./assets/pdcp-manual-${active ? 'wave' : 'play'}.svg" alt="">
+        <img src="./assets/${sheet ? 'program-list' : 'pdcp-manual'}-${active ? 'wave' : 'play'}.svg" alt="">
       </span>
     </button>`;
   }).join('');
-  if (sheet) {
-    const autoCard = window.Air2PumpModels?.supportsAutoSwitch() === false ? '' :
-      `<section class="rr-auto-card"><button type="button" role="switch" aria-checked="${auto}" data-rr="toggle-auto">
-        <b>Auto</b><i aria-hidden="true"></i></button><p>Automatically switch modes based on your milk flow</p></section>`;
-    return autoCard + '<p class="air2-list-manual-label">Manual</p>' + manual;
-  }
+  if (sheet) return '<p class="air2-list-manual-label">Manual</p>' + manual;
   if (window.Air2PumpModels?.supportsAutoSwitch() === false) return manual;
   return `<button type="button" class="air2-list-mode-card air2-list-auto-card" data-v4="select-auto" aria-pressed="${auto}">
     <span class="air2-list-mode-copy"><b>Auto Switch</b><small>Modes adapt to your milk flow</small></span>
@@ -245,6 +240,13 @@ function v4StartHold(button, event) {
     button.classList.remove('holding');
     if (state.page !== 'control' || !state.running || state.modal) return;
     window.Air2Report?.sample(state);
+    if (state.selectedProgram) {
+      state.riConclusionLevel = state.riInterventionCount > 0 ? 'L1' : 'L0';
+      state.riConclusionSource = 'rhythm-record';
+      state.rrConclusionProgram = state.selectedProgram;
+      state.rrConclusionPhases = null;
+      state.rrConclusionDuration = time(state.timer);
+    }
     state.air2SessionEnded = true;
     state.running = false;
     state.paused = false;
@@ -269,5 +271,5 @@ root.addEventListener('pointerup',event=>{if(v4Drag){v4Drag=null;v4View()}v4Canc
 root.addEventListener('pointercancel',event=>{v4Drag=null;v4CancelHold(event)},true);
 root.addEventListener('lostpointercapture',v4CancelHold);
 window.addEventListener('blur',v4CancelHold);
-root.addEventListener('click',event=>{const el=event.target.closest('[data-v4]');if(!el)return;event.preventDefault();event.stopImmediatePropagation();const action=el.dataset.v4;if(action==='device'){state.page='device';state.modal=null}if(action==='home'){state.page='home';state.modal=null}if(action==='control'){state.page='control';state.modal=null}if(action==='start'){v4RunFit();return}if(action==='mode'){state.mode=el.dataset.mode;state.selectedProgram=null}if(action==='auto'&&window.Air2PumpModels?.supportsAutoSwitch()!==false){state.auto=!state.auto}if(action==='speed'){state.speed=Number(el.dataset.speed)}if(action==='pause'){state.paused=!state.paused}if(action==='list'){state.page='list'}if(action==='manual'){state.mode=el.dataset.mode;state.selectedProgram=null;state.page='control'}if(action==='toggle-program'){state.listExpanded=state.listExpanded==='Milk Boost'?null:'Milk Boost'}if(action==='choose-program'){state.modal='confirm'}if(action==='confirm'){state.modal=null;state.page='control';state.selectedProgram='Milk Boost';state.rhythmSequence=null;state.rhythmDurations=null;state.reportRhythmStages=null;state.rhythmIndex=0;state.rhythmStageStartedAt=0;state.mode='stimulation';state.auto=window.Air2PumpModels?.supportsAutoSwitch()!==false;state.timer=0;state.running=true;state.paused=false}if(action==='cancel'){state.modal=null}if(action==='milk'){const key=el.dataset.side==='l'?'milkL':'milkR';state[key]=+(Math.max(7.1,state[key])+.1).toFixed(1)}if(action==='save'){state.modal='logged';state.hasLogged=true;setTimeout(()=>{if(state.modal==='logged'){state.modal=null;state.page='home';v4View()}},3300)}v4View()},true);
+root.addEventListener('click',event=>{const el=event.target.closest('[data-v4]');if(!el)return;event.preventDefault();event.stopImmediatePropagation();const action=el.dataset.v4;if(action==='device'){state.page='device';state.modal=null}if(action==='home'){state.page='home';state.modal=null}if(action==='control'){state.page='control';state.modal=null}if(action==='start'){v4RunFit();return}if(action==='mode'){state.mode=el.dataset.mode;state.selectedProgram=null}if(action==='auto'&&window.Air2PumpModels?.supportsAutoSwitch()!==false){state.auto=!state.auto}if(action==='speed'){state.speed=Number(el.dataset.speed);if(isAir2PresetProgram(state))state.air2PresetSpeed=state.speed}if(action==='pause'){if(state.paused&&state.selectedProgram&&air2ProgramPosition(state)>=air2ProgramDuration(state))return;state.paused=!state.paused}if(action==='list'){state.page='list'}if(action==='manual'){state.mode=el.dataset.mode;state.selectedProgram=null;state.page='control'}if(action==='toggle-program'){state.listExpanded=state.listExpanded==='Milk Boost'?null:'Milk Boost'}if(action==='choose-program'){state.modal='confirm'}if(action==='confirm'){state.modal=null;state.page='control';state.selectedProgram='Milk Boost';state.rhythmSequence=null;state.rhythmDurations=null;state.reportRhythmStages=null;state.rhythmIndex=0;state.rhythmStageStartedAt=0;state.programStartedAt=0;state.mode='stimulation';state.auto=window.Air2PumpModels?.supportsAutoSwitch()!==false;state.timer=0;state.running=true;state.paused=false}if(action==='cancel'){state.modal=null}if(action==='milk'){const key=el.dataset.side==='l'?'milkL':'milkR';state[key]=+(Math.max(7.1,state[key])+.1).toFixed(1)}if(action==='save'){state.modal='logged';state.hasLogged=true;setTimeout(()=>{if(state.modal==='logged'){state.modal=null;state.page='home';v4View()}},3300)}v4View()},true);
 v4View();

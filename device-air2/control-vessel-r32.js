@@ -17,7 +17,12 @@ function c32Vessel(side,amount){
   var level=Math.max(0,Math.min(94,Math.round(raw/AIR2_BOWL_CAPACITY_OZ*94)));
   var flow=c32FlowKind(side);
   var label=raw<=.02?'0 oz':raw.toFixed(1)+' oz';
-  return `<div class="v4-pump c32-pump ${right?'right':''}"><span class="c32-vessel ${right?'c32-right':'c32-left'} c32-flow-${flow}"${flow==='full' ? ` style="--full-settle-delay:${c32FullSettleDelay(side)}"` : ''}><img class="c32-base" src="./assets/figma-control-r32/vessel-${right?'r':'l'}.svg" alt="Milk container"><span class="c32-liquid-clip"><span class="c32-liquid" style="--liquid-height:${level}px;height:${level}px"><svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q12 3 25 9 T50 9 T75 9 T100 9 V18 H0Z"/></svg><i></i></span>${c32Drops(flow)}</span></span><span class="amount">${label}</span></div>`;
+  const model = window.Air2PumpModels.current();
+  const front = model.singleBattery ? null : model.controlImage;
+  const base = front || `./assets/figma-control-r32/vessel-${right?'r':'l'}.svg`;
+  const mask = front ? `--pump-front:url('${front}');` : '';
+  const settle = flow === 'full' ? `--full-settle-delay:${c32FullSettleDelay(side)};` : '';
+  return `<div class="v4-pump c32-pump ${right?'right':''}"><span class="c32-vessel ${right?'c32-right':'c32-left'} c32-flow-${flow}${front ? ' c32-front-view' : ''}" style="${mask}${settle}"><img class="c32-base" src="${base}" alt="Milk container"><span class="c32-liquid-clip"><span class="c32-liquid" style="--liquid-height:${level}px;height:${level}px"><svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q12 3 25 9 T50 9 T75 9 T100 9 V18 H0Z"/></svg><i></i></span>${c32Drops(flow)}</span></span><span class="amount">${label}</span></div>`;
 }
 function c32Drops(flow){
   var count=flow==='low'?1:flow==='medium'?3:flow==='high'?6:0;

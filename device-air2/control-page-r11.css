@@ -15,5 +15,18 @@
 .v4-control .v4-pump:not(.right) .r2-reflection img{left:-.05px!important}
 .v4-control .v4-pump.right .r2-reflection img{left:-106.74px!important}
 
+#demo .v4-control .v4-front-view-pump :is(.r2-hardware,.r2-reflection) img {
+  left:0!important;
+  width:100%!important;
+  height:100px!important;
+  object-fit:contain;
+}
+#demo { --air2-front-color:brightness(1.17) contrast(.94) saturate(1.06); }
+#demo .v4-control .v4-front-view-pump .r2-hardware img { top:0!important; }
+#demo .h7-air2-front img,
+#demo .v4-control .v4-front-view-pump .r2-hardware img,
+#demo .v4-control .c32-vessel.c32-front-view .c32-base { filter:var(--air2-front-color)!important; }
+#demo .v4-control .v4-front-view-pump .r2-reflection { opacity:.13; }
+
 /* Figma 15:10995 is a right-facing disclosure control. */
 .v4-control .r2-card-arrow img{transform:rotate(180deg)}
