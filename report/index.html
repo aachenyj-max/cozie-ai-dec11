@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=ef1d96ad835f">
-  <script src="report.js?v=88b1e355af8a" defer></script>
+  <link rel="stylesheet" href="report.css?v=6b1543f27b08">
+  <script src="report.js?v=48682c025704" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -186,10 +186,11 @@
         <section class="stage stage-feature" id="finish" aria-labelledby="finish-title">
           <h2 id="finish-title">个性化调节</h2>
           <p>每次吸乳结束都有数据洞察。完成 10 次有效学习后，Cozie 将常用设置生成个人韵律，下次一键运行，减少手动调节。</p>
-          <div class="demo finish-demo is-chart-visible">
+          <div class="demo finish-demo">
             <div class="demo-visual">
-              <figure class="finish-chart" id="finish-level-chart">
+              <figure class="finish-chart" id="finish-level-chart" hidden>
                 <img src="final-level-stages.png" width="1260" height="1800" alt="最终档位的阶段变化。第一次 4.00，样本 1,109；第三次 4.00，样本 859；第一周 4.00，样本 1,109；第二周 4.00，样本 603；第一个月 4.00，样本 1,109；第二个月 4.33，样本 464；第三个月 4.70，样本 264；第六个月 4.60，样本 43。">
+                <img class="finish-chart-columns" src="final-level-stages-columns.png" width="1260" height="1092" alt="最终档位阶段变化的纵向柱状图，展示同一组八个阶段的中位数和样本量。" hidden>
               </figure>
               <div class="finish-viewport">
                 <div class="phone">
@@ -198,13 +199,6 @@
               </div>
             </div>
             <div class="demo-details">
-              <div class="finish-observations">
-                <h3><button type="button" data-finish-chart aria-controls="finish-level-chart" aria-pressed="true">数据洞察 <span aria-hidden="true">←</span></button></h3>
-                <ul>
-                  <li>长期吸乳带来乳头形变和耐受度变化。</li>
-                  <li>用户偏好档位逐月呈上升趋势。</li>
-                </ul>
-              </div>
               <ol class="demo-steps" aria-label="从吸乳结算到个人韵律">
                 <li>
                   <button type="button" aria-expanded="false" aria-controls="finish-record-volume" disabled>回顾本次奶量</button>
@@ -229,6 +223,10 @@
                 <li>
                   <button type="button" aria-expanded="false" aria-controls="finish-rhythm-start" disabled>保存韵律，下次一键运行</button>
                   <div class="demo-step-description" id="finish-rhythm-start" aria-hidden="true"><span>保存后，设备会按个人韵律切换模式和档位，吸乳时可以腾出双手。</span></div>
+                </li>
+                <li>
+                  <button type="button" data-finish-chart aria-expanded="false" aria-controls="finish-data-description finish-level-chart">数据洞察</button>
+                  <div class="demo-step-description" id="finish-data-description" aria-hidden="true"><span>长期吸乳带来乳头形变和耐受度变化。用户偏好档位逐月呈上升趋势。</span></div>
                 </li>
               </ol>
               <p class="demo-status" role="status" hidden></p>

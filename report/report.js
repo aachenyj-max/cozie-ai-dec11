@@ -219,8 +219,10 @@ function setupDemo(demo) {
   const visual = viewport.parentElement;
   const chart = demo.querySelector('.finish-chart');
   const chartButton = demo.querySelector('[data-finish-chart]');
+  const chartSlides = [...chart.querySelectorAll('img')];
+  const chartDuration = 6500;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
-  const buttons = steps.map(step => step.querySelector('button'));
+  const chapterButtons = steps.map(step => step.querySelector('button')).filter(button => button !== chartButton);
   const status = demo.querySelector('.demo-status');
   const origin = location.protocol === 'file:' ? '*' : location.origin;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -234,8 +236,8 @@ function setupDemo(demo) {
   let loadTimeout;
   let revealing = false;
   let cameraTarget;
-  let chartIntroPending = true;
-  let chartIntroTimer;
+  let chartTimer;
+  chart.style.setProperty('--finish-slide-duration', chartDuration + 'ms');
   const loading = document.createElement('div');
   loading.className = 'demo-loading';
   const progress = document.createElement('div');
@@ -307,43 +309,35 @@ function setupDemo(demo) {
   }
   reducedMotion.addEventListener('change', () => {
     setCamera();
-    clearChartIntro();
     start();
   });
 
   function showChart(visible) {
     demo.classList.toggle('is-chart-visible', visible);
     chart.hidden = !visible;
-    chartButton.setAttribute('aria-pressed', String(visible));
-    if (visible) showDemoStep(steps, -1);
+    if (visible) showDemoStep(steps, steps.indexOf(chartButton.closest('li')));
+    else clearTimeout(chartTimer);
   }
 
-  function clearChartIntro() {
-    clearTimeout(chartIntroTimer);
-    chartIntroTimer = undefined;
+  function playCharts(index = 0) {
+    if (chart.hidden) return;
+    clearTimeout(chartTimer);
+    chartSlides.forEach((slide, i) => { slide.hidden = i !== index; });
+    if (visible) {
+      chartTimer = setTimeout(() => playCharts((index + 1) % chartSlides.length), chartDuration);
+    }
   }
 
   function stop() {
-    clearChartIntro();
+    clearTimeout(chartTimer);
     setCamera();
     if (ready) send('report-demo-stop');
     playing = false;
   }
 
   function start() {
-    if (!ready || !visible || (requestedStep === undefined && (playing || reducedMotion.matches))) return;
-    if (!chart.hidden && requestedStep === undefined) {
-      if (chartIntroPending && chartIntroTimer === undefined) {
-        chartIntroTimer = setTimeout(() => {
-          chartIntroPending = false;
-          showChart(false);
-          start();
-        }, 7000);
-      }
-      return;
-    }
-    clearChartIntro();
-    showChart(false);
+    if (!ready || !visible || !chart.hidden ||
+        (requestedStep === undefined && (playing || reducedMotion.matches))) return;
     playing = true;
     status.hidden = true;
     send('report-demo-play', requestedStep);
@@ -351,19 +345,19 @@ function setupDemo(demo) {
   }
 
   function requestStep(index) {
-    chartIntroPending = false;
     requestedStep = index;
     showChart(false);
+    showDemoStep(steps, index);
     phone.scrollIntoView({block:'nearest', behavior:'instant'});
     if (visible) start();
   }
-  buttons.forEach((button, index) => button.addEventListener('click', () => requestStep(index)));
+  chapterButtons.forEach((button, index) => button.addEventListener('click', () => requestStep(index)));
   chartButton.addEventListener('click', () => {
-    chartIntroPending = false;
     requestedStep = undefined;
     stop();
     showChart(true);
     chart.scrollIntoView({block:'nearest', behavior:'instant'});
+    playCharts();
   });
 
   new IntersectionObserver(([entry]) => {
@@ -376,7 +370,8 @@ function setupDemo(demo) {
           if (visible && !frame.hasAttribute('src')) loadDemo();
         }, 300);
       }
-      start();
+      if (chart.hidden) start();
+      else playCharts();
     }
   }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(phone);
 
@@ -394,7 +389,8 @@ function setupDemo(demo) {
         ready = true;
         phone.classList.add('is-demo-ready');
         loading.hidden = true;
-        buttons.forEach(button => { button.disabled = false; });
+        chapterButtons.forEach(button => { button.disabled = false; });
+        if (chart.hidden) showDemoStep(steps, 0);
         start();
       }, 220);
     }
