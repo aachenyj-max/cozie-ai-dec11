@@ -72,8 +72,14 @@ function setupNarration(demo, buttons) {
 }
 
 function setupInlineNarration(buttons, template) {
+  const list = buttons[0].closest('.demo-steps');
+  const track = document.createElement('div');
+  track.className = 'inline-step-track';
   const avatar = template.querySelector('.onboarding-avatar').cloneNode(true);
-  const rabbit = avatar.querySelector('img');
+  avatar.classList.add('inline-step-rabbit');
+  list.before(track);
+  track.append(list, avatar);
+
   const entries = buttons.map(button => {
     const description = button.parentElement.querySelector('.demo-step-description');
     const fullText = description.querySelector('span');
@@ -85,21 +91,69 @@ function setupInlineNarration(buttons, template) {
     const speech = document.createElement('div');
     speech.className = 'inline-step-copy';
     speech.append(fullText, stream);
+    const perch = document.createElement('div');
+    perch.className = 'inline-step-perch';
+    perch.setAttribute('aria-hidden', 'true');
     const row = document.createElement('div');
     row.className = 'inline-step-narration';
-    row.append(speech);
+    row.append(perch, speech);
     description.append(row);
-    return {row, text, narrate:createNarrator(speech, rabbit, 9)};
+    return {perch, text, narrate:createNarrator(speech)};
   });
-  const initial = entries[0];
-  initial.row.prepend(avatar);
-  let active = initial;
+  let active = entries[0];
+  let position;
+  let travel;
+
+  function destination() {
+    const {left, top} = track.getBoundingClientRect();
+    const perch = active.perch.getBoundingClientRect();
+    return {x:perch.left - left, y:perch.top - top};
+  }
+
+  function place(x, y) {
+    position = {x, y};
+    avatar.style.transform = `translate(${x}px,${y}px)`;
+  }
+
+  function settle() {
+    const {x, y} = destination();
+    place(x, y);
+  }
+
+  settle();
+  new ResizeObserver(() => { if (travel === undefined) settle(); }).observe(track);
+
   return (_text, animate, index) => {
     const entry = entries[index];
-    if (entry !== active) active.narrate(active.text, false);
-    entry.row.prepend(avatar);
+    if (entry !== active) {
+      active.narrate(active.text, false);
+      active = entry;
+      cancelAnimationFrame(travel);
+      travel = undefined;
+      if (animate) {
+        const origin = position;
+        const startedAt = performance.now();
+        function hop(now) {
+          const progress = Math.min(1, Math.max(0, (now - startedAt) / 470));
+          const easing = progress * progress * (3 - 2 * progress);
+          const arc = Math.sin(Math.PI * progress);
+          const target = destination();
+          place(
+            origin.x + (target.x - origin.x) * easing + 9 * arc,
+            origin.y + (target.y - origin.y) * easing - 16 * arc
+          );
+          travel = progress < 1 ? requestAnimationFrame(hop) : undefined;
+        }
+        travel = requestAnimationFrame(hop);
+      } else {
+        settle();
+      }
+    } else if (!animate && travel !== undefined) {
+      cancelAnimationFrame(travel);
+      travel = undefined;
+      settle();
+    }
     entry.narrate(entry.text, animate);
-    active = entry;
   };
 }
 
@@ -117,7 +171,7 @@ function createNarrator(speech, rabbit, jumpHeight = 22) {
     stream.textContent = animate ? '' : text;
     if (!animate) return;
 
-    hop = rabbit.animate([
+    hop = rabbit?.animate([
       {transform:'translateY(0) scale(1)', offset:0, easing:'ease-in'},
       {transform:'translateY(3px) scale(1.1,.87)', offset:.14, easing:'ease-out'},
       {transform:`translateY(${-jumpHeight}px) scale(.97,1.06)`, offset:.44, easing:'ease-in'},

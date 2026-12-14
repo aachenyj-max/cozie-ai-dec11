@@ -212,7 +212,9 @@ h2,h3,p { margin:0; }
 }
 .onboarding-intro p span { grid-area:1/1; min-width:0; }
 .inline-step-narration { display:grid; grid-template-columns:42px minmax(0,1fr); align-items:center; column-gap:9px; min-height:0; overflow:hidden; }
-.inline-step-narration .onboarding-avatar { grid-column:1; grid-row:1; margin:10px 0 10px 9px; }
+.inline-step-track { position:relative; display:flow-root; }
+.inline-step-perch { grid-column:1; grid-row:1; width:33px; aspect-ratio:768/786; margin:10px 0 10px 9px; }
+.inline-step-rabbit { position:absolute; top:0; left:0; width:33px; z-index:1; pointer-events:none; }
 .inline-step-copy { display:grid; grid-column:2; grid-row:1; min-width:0; margin:4px 10px 10px 0; }
 .inline-step-copy span { grid-area:1/1; min-width:0; padding:0; }
 .demo-steps li[aria-current] .inline-step-copy span { margin:0; }
