@@ -621,6 +621,7 @@
 
   function openAir1(session) {
     if (report) clearReport();
+    window.CozieAir1Pairing?.completePumping();
     state.running = false;
     window.Air2PumpModels.select('air-1');
     const last = session.segments.at(-1);
@@ -680,6 +681,16 @@
         if (state.logOriginPage) { trace.current=null; trace.supportsPrograms=false; }
       }
       const session=snapshot(trace,state);
+      const completedPumping = state.air2SessionEnded && !state.logOriginPage;
+      if (completedPumping && session.model === 'Air 1') window.CozieAir1Pairing?.completePumping();
+      if (state.air1AfterPumpGuide && completedPumping) {
+        state.air1AfterPumpGuide = false;
+        if (session.model === 'Air 1' && window.CozieAir1AfterPump?.open(session)) {
+          state.modal = null;
+          v4View();
+          return;
+        }
+      }
       show(session);
     }
     else if(overlay && !overlay.isConnected) attach();

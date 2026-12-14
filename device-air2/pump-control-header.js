@@ -96,7 +96,7 @@ function pumpControlHeader() {
     ? ` data-pump-rabbit-notice="${notice.id}" style="--pump-alert-age:${age}ms;--pump-rabbit-enter-duration:${pumpRabbitEnterMs}ms"`
     : returning ? ` data-pump-rabbit-return-at="${returnStartedAt}" style="--pump-rabbit-return-age:${returnAge}ms;--pump-rabbit-return-duration:${pumpRabbitReturnMs}ms"` : '';
   return `<header class="v4-top pump-control-header${layout}${animate ? ' pump-alert-entering' : ''}${returning ? ' pump-alert-returning' : ''}"${motion}>
-    ${v4Back('home')}${title}${actions}
+    ${v4Back(state.pumpControlReturnPage ?? 'home')}${title}${actions}
     ${animate ? `<span class="pump-settings-exit" aria-hidden="true">${settingsIcon}</span>` : ''}
   </header>`;
 }

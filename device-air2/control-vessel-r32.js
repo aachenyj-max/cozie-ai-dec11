@@ -25,12 +25,25 @@ function c32Vessel(side,amount,source = state,model = window.Air2PumpModels.curr
   const vesselStyle = photoOutline ? ' c32-front-view c32-photo-outline' : front ? ' c32-front-view' : '';
   const mask = front ? `--pump-front:url('${front}');` : '';
   const settle = flow === 'full' ? `--full-settle-delay:${c32FullSettleDelay(side,source)};` : '';
-  return `<div class="v4-pump c32-pump ${right?'right':''}"><span class="c32-vessel ${right?'c32-right':'c32-left'} c32-flow-${flow}${vesselStyle}" style="${mask}${settle}">${shell}<span class="c32-liquid-clip">${c32StreamMarkup(flow,source)}<span class="c32-liquid" style="--liquid-height:${level}px;height:${level}px"><svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q12 3 25 9 T50 9 T75 9 T100 9 V18 H0Z"/></svg><i></i></span></span></span><span class="amount">${label}</span></div>`;
+  const flowArtwork = (source.flowStyle ?? model.flowStyle) === 'drops' ? c32DropMarkup(flow,source) : c32StreamMarkup(flow,source);
+  return `<div class="v4-pump c32-pump ${right?'right':''}"><span class="c32-vessel ${right?'c32-right':'c32-left'} c32-flow-${flow}${vesselStyle}" style="${mask}${settle}">${shell}<span class="c32-liquid-clip">${flowArtwork}<span class="c32-liquid" style="--liquid-height:${level}px;height:${level}px"><svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q12 3 25 9 T50 9 T75 9 T100 9 V18 H0Z"/></svg><i></i></span></span></span><span class="amount">${label}</span></div>`;
 }
 function c32StreamMode(flow, source) {
   if (flow === 'paused' || flow === 'full') return 'off';
   if (source.letdownPhase === 'active' && source.mode === 'expression') return 'spray';
   return flow === 'none' ? 'off' : 'trickle';
+}
+
+function c32DropDensity(flow, source) {
+  const stream = c32StreamMode(flow,source);
+  return stream === 'spray' ? 'high' : stream === 'off' ? 'off' : flow;
+}
+
+function c32DropMarkup(flow, source) {
+  const density = c32DropDensity(flow,source);
+  const drops = [0,-4,5,-10,12,2].map((offset,index) =>
+    `<img src="./assets/figma-control-r15/milk-drop.svg" style="--drop:${index};--drop-offset:${offset}px" alt="">`).join('');
+  return `<span class="c32-drops c32-drops-${density}" aria-hidden="true">${drops}</span>`;
 }
 
 function c32StreamMarkup(flow, source) {
@@ -59,6 +72,11 @@ function c32UpdateVessel(pump, side, amount, source = state) {
   const vessel = pump.querySelector('.c32-vessel');
   if (!vessel) return;
   const flow = c32FlowKind(side, source);
+  const drops = vessel.querySelector('.c32-drops');
+  if (drops) {
+    const classes = `c32-drops c32-drops-${c32DropDensity(flow,source)}`;
+    if (drops.className !== classes) drops.className = classes;
+  }
   const stream = vessel.querySelector('.c32-milk-stream');
   const streamMode = c32StreamMode(flow, source);
   if (stream && stream.dataset.stream !== streamMode) stream.dataset.stream = streamMode;

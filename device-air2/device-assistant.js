@@ -43,6 +43,8 @@
   let deviceList = 'v3';
   let addedTimer;
   let selectionTimer;
+  let pumpRecordsPreviousPage;
+  const pumpRecordsBack = ':scope > .v4-home .v4-top [data-v4="device"]';
   const selectionNoticeKey = 'cozie-device-selection-notice-seen';
   let selectionNoticeSeen = false;
 
@@ -381,7 +383,34 @@
     if (Object.hasOwn(commands, action)) commands[action]();
     else if (Object.hasOwn(views, action)) show(action);
   });
+  shell.addEventListener('click', event => {
+    if (!history.state?.cozieHomePumpRecords || !demo.querySelector(pumpRecordsBack)?.contains(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    history.back();
+  }, true);
   window.addEventListener('hashchange', () => {
+    if (location.hash === '#device' && history.state?.cozieHomePumpRecords) {
+      pumpRecordsPreviousPage ??= state.page;
+      if (!state.running) window.Air2PumpModels.select('air-1');
+      state.page = 'home';
+      state.modal = null;
+      if (screen) show('', {navigate:false});
+      v4View();
+      requestAnimationFrame(() => demo.querySelector(pumpRecordsBack)?.focus({preventScroll:true}));
+      return;
+    }
+    if (pumpRecordsPreviousPage !== undefined) {
+      if (state.page === 'home') {
+        state.page = pumpRecordsPreviousPage;
+        v4View();
+      }
+      pumpRecordsPreviousPage = undefined;
+      if (!location.hash || location.hash === '#v1/nudge') {
+        requestAnimationFrame(() => page.querySelector('#cozie-v1')?.shadowRoot
+          ?.querySelector('[data-home-action="milk-output-records"]')?.focus({preventScroll:true}));
+      }
+    }
     if (screen !== 'discovery') return;
     if (!location.hash || location.hash === '#v1/nudge') focusView();
     else stop();
@@ -409,8 +438,22 @@
   window.addEventListener('device-assistant-show-discovery', showDiscovery);
   window.addEventListener('device-assistant-select-device', () => show('selection'));
   window.addEventListener('device-assistant-open-quick-guide', () => show('welcome'));
-  window.addEventListener('cozie-home-open-pump-control', () => {
-    if (!state.running) window.Air2PumpModels.select('air-1');
+  window.addEventListener('cozie-home-open-pump-records', () => {
+    location.hash = 'device';
+    history.replaceState({...history.state,cozieHomePumpRecords:true}, '');
+  });
+  function openAir1PumpControl(fromGuide = false) {
+    if (!state.running) {
+      window.Air2PumpModels.select('air-1');
+      state.air1AfterPumpGuide = fromGuide;
+      if (fromGuide) {
+        state.mode = 'stimulation';
+        state.auto = true;
+        state.autoSwitchPreference = true;
+        state.selectedProgram = null;
+      }
+    }
+    state.pumpControlReturnPage = 'home';
     state.page = 'control';
     state.modal = null;
     location.hash = 'device';
@@ -419,5 +462,7 @@
     requestAnimationFrame(() => {
       demo.querySelector(':scope > .v4-control .pump-control-header [data-v4="home"]')?.focus({ preventScroll: true });
     });
-  });
+  }
+  window.addEventListener('cozie-home-open-pump-control', () => openAir1PumpControl());
+  window.addEventListener('cozie-air1-open-pump-control', () => openAir1PumpControl(true));
 })();

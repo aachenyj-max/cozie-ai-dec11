@@ -323,10 +323,6 @@
   function trigger(id) {
     if (id === 'air1-after-pump') return window.CozieAir1AfterPump?.openDemo() === true;
     window.CozieAir1AfterPump?.close();
-    if (id === 'air1-first-pump') return window.CozieAir1FirstPump?.open() === true;
-    if (id === 'air1-comfort') return window.CozieAir1FirstPump?.open({comfort:true}) === true;
-    if (id === 'air1-pain') return window.CozieAir1FirstPump?.open({pain:true}) === true;
-    if (id === 'air1-pumping-home') return window.CozieAir1FirstPump?.openHomeDemo() === true;
     if (id === 'air1-exit' && window.CozieAir1FirstPump?.close()) return true;
     if (id.startsWith('air1-')) window.CozieAir1FirstPump?.close({restoreRoute:false});
     if (id === 'air1-welcome') return window.CozieAir1Welcome?.open() === true;
@@ -418,10 +414,6 @@
     if (window.CozieAir1Welcome) html+='<section class="demo-trigger-group" data-trigger-group="air1"><h3>Air 1</h3><div class="demo-trigger-grid"><button class="demo-trigger-action" type="button" data-demo-trigger="air1-welcome"><b>01 欢迎问答</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pairing"><b>02 主页和连接设备</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-before-pump"><b>03 吸奶前教学</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-first-pump"><b>04 首次吸奶</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-comfort"><b>05 力度太强与反复调档</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pain"><b>06 吸奶中疼痛排查</b></button>'
-      + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-pumping-home"><b>07 吸奶中途回到主页</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-after-pump"><b>09 吸完教学和结算</b></button>'
       + '<button class="demo-trigger-action" type="button" data-demo-trigger="air1-exit"><b>退出 Air 1 演示</b></button></div></section>';
     html+=group('设备连接','connection');
