@@ -107,6 +107,7 @@ function setupNarration(demo, buttons) {
 
 function setupGifDemo(demo) {
   const image = demo.querySelector('img');
+  const video = demo.querySelector('[data-chapter-video]');
   const imageAlt = image.alt;
   const camera = demo.querySelector('.teaching-camera');
   const viewport = camera?.parentElement ?? image;
@@ -127,14 +128,41 @@ function setupGifDemo(demo) {
   let nextSlide;
   let startFocus;
   let resetFocus;
+  let requestedVideoPlayback = false;
 
-  function showSlide(index, frame = 0) {
+  function videoInView() {
+    const {top, bottom, height} = video.getBoundingClientRect();
+    const topbar = document.querySelector('.topbar').offsetHeight;
+    return height > 0 && Math.min(bottom, innerHeight) - Math.max(top, topbar) >= height * .4;
+  }
+
+  function showSlide(index, frame = 0, userSelected = false) {
     clearTimeout(nextSlide);
     clearTimeout(startFocus);
     clearTimeout(resetFocus);
     activeStep = index;
     activeFrame = frame;
     activeSlide = galleries.get(index)?.frames[frame] ?? buttons[index];
+    if (video) {
+      const clip = activeSlide.dataset.video;
+      image.hidden = Boolean(clip);
+      video.hidden = !clip;
+      if (clip) {
+        if (userSelected) requestedVideoPlayback = true;
+        if (video.getAttribute('src') !== clip) video.src = clip;
+        else if (userSelected) video.currentTime = 0;
+        slideLoaded();
+        requestAnimationFrame(() => {
+          if (activeSlide.dataset.video !== clip) return;
+          if (videoInView() && (!reducedMotion.matches || requestedVideoPlayback)) {
+            video.play().catch(() => {});
+          } else video.pause();
+        });
+        return;
+      }
+      requestedVideoPlayback = false;
+      video.pause();
+    }
     const extension = visible && !reducedMotion.matches ? 'gif' : 'jpg';
     const {still, gif, alt} = activeSlide.dataset;
     image.alt = alt ?? imageAlt;
@@ -146,8 +174,8 @@ function setupGifDemo(demo) {
   }
 
   function slideLoaded() {
-    if (image.currentSrc !== image.src) return;
     const slide = activeSlide;
+    if (!slide.dataset.video && image.currentSrc !== image.src) return;
     const gallery = galleries.get(activeStep);
     galleries.forEach(({element}, index) => { element.hidden = index !== activeStep; });
     gallery?.frames.forEach((button, index) => button.setAttribute('aria-pressed', String(index === activeFrame)));
@@ -162,7 +190,7 @@ function setupGifDemo(demo) {
       }
     }
     const autoplayIndex = autoplaySteps.indexOf(activeStep);
-    if (!visible || reducedMotion.matches || autoplayIndex === -1) return;
+    if (slide.dataset.video || !visible || reducedMotion.matches || autoplayIndex === -1) return;
     clearTimeout(nextSlide);
     if (camera && slide.dataset.focusReset) {
       resetFocus = setTimeout(() => { camera.dataset.frame = 'overview'; }, Number(slide.dataset.focusReset));
@@ -172,10 +200,16 @@ function setupGifDemo(demo) {
       else showSlide(autoplaySteps[(autoplayIndex + 1) % autoplaySteps.length]);
     }, Number(slide.dataset.duration));
   }
-  image.addEventListener('load', slideLoaded);
+  image.addEventListener('load', () => { if (!activeSlide.dataset.video) slideLoaded(); });
+  video?.addEventListener('ended', () => {
+    const index = autoplaySteps.indexOf(activeStep);
+    if (activeSlide.dataset.video && videoInView() && !reducedMotion.matches && index !== -1) {
+      showSlide(autoplaySteps[(index + 1) % autoplaySteps.length]);
+    }
+  });
   buttons.forEach((button, index) => button.addEventListener('click', () => {
     viewport.scrollIntoView({block:keepStep ? 'center' : 'nearest', behavior:'instant'});
-    showSlide(index);
+    showSlide(index, 0, true);
   }));
   galleries.forEach(({frames}, step) => {
     frames.forEach((button, index) => button.addEventListener('click', () => showSlide(step, index)));
