@@ -23,15 +23,7 @@ button { font:inherit; }
 .wordmark span { border-left:1px solid var(--line); padding-left:12px; color:var(--muted); font:400 13px/1.4 var(--sans); }
 .prototype-link { color:var(--muted); font-size:14px; white-space:nowrap; }
 .prototype-link:hover { color:var(--ink); text-decoration:underline; }
-.hero {
-  background:radial-gradient(ellipse 45% 120% at 85% 0%,#c8bdff40,transparent 82%),radial-gradient(ellipse 45% 100% at 10% 22%,#ee9ca738,transparent 90%);
-  border-bottom:1px solid var(--line);
-}
-.hero .wrap { padding-block:clamp(40px,5vw,72px) clamp(38px,5vw,64px); }
-.hero-label { margin:0 0 12px; color:var(--muted); font-size:14px; font-weight:600; }
-h1,h2,h3,p { margin:0; }
-.hero h1 { font:500 clamp(45px,6vw,72px)/1.12 var(--serif); }
-.hero h1 + p { margin-top:14px; color:var(--body); font-size:clamp(16px,1.6vw,19px); }
+h2,h3,p { margin:0; }
 .journey { --timeline-width:clamp(148px,19vw,195px); display:grid; grid-template-columns:var(--timeline-width) minmax(0,1fr); gap:clamp(28px,5vw,80px); padding-block:36px 70px; }
 .journey > .stages { grid-column:2; }
 .timeline {
