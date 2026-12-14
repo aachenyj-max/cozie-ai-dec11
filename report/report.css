@@ -107,6 +107,16 @@ h2,h3,p { margin:0; }
 }
 .teaching-visual [data-frame="tip"] { --teaching-panel-zoom:104%; }
 .teaching-visual [data-frame="detail"] { --teaching-panel-zoom:108%; }
+#prepare .teaching-camera[data-frame="tip"] { --teaching-panel-zoom:min(91%,312px); }
+#prepare .teaching-camera[data-frame="detail"] { --teaching-panel-zoom:min(94%,328px); }
+#prepare .teaching-camera:not([data-frame="overview"]) img { inset-block-start:calc(100% - 12px); border-radius:18px; }
+#prepare .teaching-camera[data-frame="insight"] img {
+  inset-block-start:50%;
+  width:min(88%,344px);
+  transform:translate(-50%,-50%);
+  border-radius:20px;
+  box-shadow:0 12px 34px #240f1b21;
+}
 #pumping .teaching-camera { --teaching-panel-zoom:102%; }
 #pumping .teaching-camera[data-frame="modes"] img {
   inset-block-start:0;

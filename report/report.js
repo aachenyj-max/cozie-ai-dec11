@@ -61,6 +61,7 @@ function setupGifDemo(demo) {
   const viewport = camera?.parentElement ?? image;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
+  const hasStill = buttons.some(button => button.dataset.still);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false;
   let activeStep = 0;
@@ -74,15 +75,20 @@ function setupGifDemo(demo) {
     clearTimeout(resetFocus);
     activeStep = index;
     const extension = visible && !reducedMotion.matches ? 'gif' : 'jpg';
-    image.src = `${buttons[index].dataset.gif}.${extension}`;
+    const {still, gif} = buttons[index].dataset;
+    if (still && image.src === new URL(still, document.baseURI).href && image.complete && image.naturalWidth) {
+      slideLoaded();
+    } else {
+      image.src = still ?? `${gif}.${extension}`;
+    }
   }
 
-  image.addEventListener('load', () => {
+  function slideLoaded() {
     if (image.currentSrc !== image.src) return;
     const slide = buttons[activeStep];
     showDemoStep(steps, activeStep);
     if (camera) {
-      const frame = visible ? (slide.dataset.focus ?? 'overview') : 'overview';
+      const frame = visible || slide.dataset.still ? (slide.dataset.focus ?? 'overview') : 'overview';
       const focusDelay = visible && !reducedMotion.matches ? Number(slide.dataset.focusDelay ?? 0) : 0;
       camera.dataset.frame = focusDelay ? 'overview' : frame;
       if (focusDelay) {
@@ -95,9 +101,10 @@ function setupGifDemo(demo) {
       resetFocus = setTimeout(() => { camera.dataset.frame = 'overview'; }, Number(slide.dataset.focusReset));
     }
     nextSlide = setTimeout(() => showSlide((activeStep + 1) % steps.length), Number(slide.dataset.duration));
-  });
+  }
+  image.addEventListener('load', slideLoaded);
   buttons.forEach((button, index) => button.addEventListener('click', () => {
-    viewport.scrollIntoView({block:'nearest', behavior:'instant'});
+    viewport.scrollIntoView({block:hasStill ? 'center' : 'nearest', behavior:'instant'});
     showSlide(index);
   }));
   reducedMotion.addEventListener('change', () => showSlide(activeStep));
@@ -106,7 +113,7 @@ function setupGifDemo(demo) {
     const nowVisible = entry.intersectionRatio >= .4;
     if (nowVisible === visible) return;
     visible = nowVisible;
-    showSlide(visible ? activeStep : 0);
+    showSlide(visible || hasStill ? activeStep : 0);
   }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(viewport);
 }
 

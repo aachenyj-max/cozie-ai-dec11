@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=24fdd51fb0aa">
-  <script src="report.js?v=cbc743b40910" defer></script>
+  <link rel="stylesheet" href="report.css?v=aced548cf8c0">
+  <script src="report.js?v=b48424e7ea9c" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -83,8 +83,8 @@
           <div class="demo" data-gif-demo>
             <div class="demo-visual teaching-visual">
               <div class="teaching-camera-stage">
-                <div class="phone teaching-camera" data-frame="overview">
-                  <img src="air1-before-vents-hd.jpg" width="600" height="1304" alt="Air 1 吸乳前后教学演示">
+                <div class="phone teaching-camera" data-frame="insight">
+                  <img src="air1-return-voc-insight.png" width="720" height="840" alt="Air1 退机 VOC 数据图与吸乳前后教学演示">
                 </div>
               </div>
             </div>
@@ -92,8 +92,12 @@
               <h3>吸乳前后教学</h3>
               <ol class="demo-steps" aria-label="吸乳前后教学步骤">
                 <li aria-current="step">
-                  <button type="button" data-gif="air1-before-vents-hd" data-focus="tip" data-focus-delay="650" data-focus-reset="2900" data-duration="4000" aria-expanded="true" aria-controls="prepare-before-1">保持气孔干燥</button>
-                  <div class="demo-step-description" id="prepare-before-1" aria-hidden="false"><span>标出电机的进气孔和出气孔，提醒用户避免进水。</span></div>
+                  <button type="button" data-still="air1-return-voc-insight.png" data-focus="insight" data-duration="8500" aria-expanded="true" aria-controls="prepare-insight">数据洞察</button>
+                  <div class="demo-step-description" id="prepare-insight" aria-hidden="false"><span>Air1 退机 VOC 中，「无法开机／充电异常」共 119 条，其中 108 条对应机内进液、污损或腐蚀，占该现象的 90.8%；其余问题也与清洗、装配不当有关。</span></div>
+                </li>
+                <li>
+                  <button type="button" data-gif="air1-before-vents-hd" data-focus="tip" data-focus-delay="650" data-focus-reset="2900" data-duration="4000" aria-expanded="false" aria-controls="prepare-before-1">保持气孔干燥</button>
+                  <div class="demo-step-description" id="prepare-before-1" aria-hidden="true"><span>标出电机的进气孔和出气孔，提醒用户避免进水。</span></div>
                 </li>
                 <li>
                   <button type="button" data-gif="air1-before-cleaning-hd" data-focus="detail" data-focus-delay="450" data-focus-reset="3000" data-duration="4000" aria-expanded="false" aria-controls="prepare-before-2">擦拭电机</button>
