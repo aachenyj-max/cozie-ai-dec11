@@ -357,17 +357,20 @@
       });
     });
     step(3, 12550, () => {
-      scroll('.report-pattern-title', 840, () => focusOn('.report-chart', 1.24));
+      scroll('#report-preferences-title', 840, () => focusOn('.report-preference-chart', 1.24));
       schedule(2350, () => camera());
       schedule(3000, () => {
-        tap('.report-letdowns > summary');
-        scroll('.report-letdowns', 760, () => focusOn('.report-letdowns', 1.22));
+        const detail = find('.report-preference-detail');
+        if (!detail.open) tap('.report-preference-detail > summary');
+        const letdown = find('.report-letdown');
+        if (!letdown.open) tap('.report-letdown > summary');
+        scroll('.report-letdown', 760, () => focusOn(letdown, 1.22));
       });
       schedule(5350, () => camera());
     });
     step(4, 19450, () => {
-      if (from === 4) tap('.report-letdowns > summary', false);
-      scroll('.report-stages-title', 920, complete);
+      if (!find('.report-preference-detail').open) tap('.report-preference-detail > summary', false);
+      scroll('.report-stages', 920, complete);
     });
   }
 
