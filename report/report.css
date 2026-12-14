@@ -79,6 +79,13 @@ h2,h3,p { margin:0; }
 .demo-visual { display:grid; place-items:center; min-width:0; overflow:clip; padding:22px 16px; background:radial-gradient(ellipse at 42% 14%,#f6dce3,transparent 75%),linear-gradient(145deg,#f3ede8,#eeebf8); }
 .phone { position:relative; width:min(100%,276px); aspect-ratio:402/874; }
 .phone :is(img,video) { display:block; width:100%; height:100%; border-radius:calc(100% * 35 / 402) / calc(100% * 35 / 874); background:#211321; box-shadow:0 17px 49px #240f1b29; }
+.teaching-camera-stage { display:grid; width:min(100%,372px); place-items:center; }
+.teaching-camera-stage::before { content:""; grid-area:1/1; width:min(84%,276px); aspect-ratio:402/874; }
+.phone.teaching-camera { grid-area:1/1; width:min(var(--teaching-fill,84%),var(--teaching-width,276px)); height:100%; aspect-ratio:auto; overflow:hidden; border-radius:24px; background:#211321; box-shadow:0 17px 49px #240f1b29; }
+.teaching-camera[data-frame="context"] { --teaching-width:314px; --teaching-fill:92%; --teaching-position:84%; }
+.teaching-camera[data-frame="tip"] { --teaching-width:348px; --teaching-fill:98%; --teaching-position:90%; }
+.teaching-camera[data-frame="detail"] { --teaching-width:372px; --teaching-fill:100%; --teaching-position:100%; }
+.teaching-camera img { position:absolute; inset:0; object-fit:cover; object-position:50% var(--teaching-position,50%); border-radius:0; box-shadow:none; }
 .phone iframe { position:absolute; inset:0 auto auto 0; display:block; width:402px; height:874px; border:0; border-radius:35px; box-shadow:0 17px 49px #240f1b29; transform:scale(var(--phone-scale,.68)) translate(var(--camera-x,0px),var(--camera-y,0px)) scale(var(--camera-zoom,1)); transform-origin:top left; pointer-events:none; }
 .phone:not(.is-demo-ready) iframe { visibility:hidden; }
 .demo-loading { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; padding:12px; }
@@ -124,6 +131,8 @@ h2,h3,p { margin:0; }
 }
 @media (prefers-reduced-motion:no-preference) {
   html { scroll-behavior:smooth; }
+  .teaching-camera { transition:width .42s cubic-bezier(.25,.65,.3,1); }
+  .teaching-camera img { transition:object-position .42s cubic-bezier(.25,.65,.3,1); }
   .phone iframe { transition:transform .58s cubic-bezier(.25,.65,.3,1); }
   .timeline-content { transition:transform .34s cubic-bezier(.25,.65,.3,1); }
   .timeline a { transition:opacity .2s ease; }

@@ -54,6 +54,8 @@ function showDemoStep(steps, index) {
 
 function setupGifDemo(demo) {
   const image = demo.querySelector('img');
+  const camera = demo.querySelector('.teaching-camera');
+  const viewport = camera?.parentElement ?? image;
   const steps = [...demo.querySelectorAll('.demo-steps li')];
   const buttons = steps.map(step => step.querySelector('button'));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -71,13 +73,16 @@ function setupGifDemo(demo) {
 
   image.addEventListener('load', () => {
     const slide = buttons[activeStep];
+    if (camera && image.currentSrc === image.src) {
+      camera.dataset.frame = visible ? (slide.dataset.focus ?? 'overview') : 'overview';
+    }
     const activeGif = new URL(`${slide.dataset.gif}.gif`, document.baseURI).href;
     if (!visible || reducedMotion.matches || image.currentSrc !== activeGif) return;
     clearTimeout(nextSlide);
     nextSlide = setTimeout(() => showSlide((activeStep + 1) % steps.length), Number(slide.dataset.duration));
   });
   buttons.forEach((button, index) => button.addEventListener('click', () => {
-    image.scrollIntoView({block:'nearest', behavior:'instant'});
+    viewport.scrollIntoView({block:'nearest', behavior:'instant'});
     showSlide(index);
   }));
   reducedMotion.addEventListener('change', () => showSlide(activeStep));
@@ -87,7 +92,7 @@ function setupGifDemo(demo) {
     if (nowVisible === visible) return;
     visible = nowVisible;
     showSlide(visible ? activeStep : 0);
-  }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(image);
+  }, {threshold:.4, rootMargin:`-${document.querySelector('.topbar').offsetHeight}px 0px 0px`}).observe(viewport);
 }
 
 function setupVideoDemo(demo) {
