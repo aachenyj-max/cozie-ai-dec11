@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=cc942db00010">
+  <link rel="stylesheet" href="report.css?v=37aa9a711b34">
   <script src="report.js?v=49b724a12f51" defer></script>
 </head>
 <body>
@@ -132,35 +132,38 @@
           </div>
         </section>
         <section class="stage stage-feature" id="pumping" aria-labelledby="pumping-title">
-          <h2 id="pumping-title">开始吸乳</h2>
-          <p>点击 Start Pumping 后，Cozie AI 先在控制页打招呼。演示随后模拟低电量和吸乳超过 30 分钟两种情况。</p>
-          <div class="demo" data-replay-delay="6000">
+          <h2 id="pumping-title">吸乳中</h2>
+          <p>第一次吸乳时，Momcozy 小兔子在控制页陪用户找到兼顾效率和舒适的档位，再通过奶阵来临和结束时的提示，教用户什么时候切换模式。</p>
+          <div class="demo pumping-demo" data-video-demo>
             <div class="demo-visual">
               <div class="phone">
-                <iframe data-src="../index.html?v=e468813a8173&amp;cozie=report-demo&amp;demo=pumping#device" title="V3 Pro 开始吸乳、低电量和超时提示演示画面" tabindex="-1"></iframe>
+                <video src="air1-during-pumping.mp4" poster="air1-during-pumping.jpg" controls muted playsinline preload="metadata" aria-label="Air 1 吸乳控制页录屏，演示档位调节和奶阵前后模式切换" aria-describedby="pumping-guidance-title"></video>
               </div>
             </div>
             <div class="demo-details">
-              <h3>吸乳时的三条提示</h3>
-              <ol class="demo-steps" aria-label="开始吸乳演示步骤">
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-12" disabled>开始吸乳</button>
-                  <div class="demo-step-description" id="demo-step-12" aria-hidden="true"><span>点击 Start Pumping 后，页内出现温馨提示，兔子放大。</span></div>
+              <h3 id="pumping-guidance-title">小兔子的首次吸乳引导</h3>
+              <ol class="demo-steps" aria-label="吸乳控制页录屏章节">
+                <li aria-current="step">
+                  <button type="button" data-video-time="0" aria-expanded="true" aria-controls="pumping-level">找到高效舒适档位</button>
+                  <div class="demo-step-description" id="pumping-level" aria-hidden="false"><span>从低档开始，每次升一档试试。小兔子会询问感受，出现不适就退回上一档，恢复舒适后确认。</span></div>
                 </li>
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-13" disabled>低电量</button>
-                  <div class="demo-step-description" id="demo-step-13" aria-hidden="true"><span lang="en">Low battery. Please charge immediately.</span></div>
+                  <button type="button" data-video-time="20.4" aria-expanded="false" aria-controls="pumping-letdown-start">奶阵来临，切到吸乳模式</button>
+                  <div class="demo-step-description" id="pumping-letdown-start" aria-hidden="true"><span>确认档位后，原型检测到奶阵便从 Stimulation（刺激）切到 Expression（吸乳）。小兔子提示检测结果，并说明切换到了哪个模式。</span></div>
                 </li>
                 <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-14" disabled>吸乳超过 30 分钟</button>
-                  <div class="demo-step-description" id="demo-step-14" aria-hidden="true"><span lang="en">Pumping should not exceed 30 minutes. Please take a break.</span></div>
-                </li>
-                <li>
-                  <button type="button" aria-expanded="false" aria-controls="demo-step-15" disabled>提示收起</button>
-                  <div class="demo-step-description" id="demo-step-15" aria-hidden="true"><span>兔子缩回原来的大小，设置入口重新出现。</span></div>
+                  <button type="button" data-video-time="25.4" aria-expanded="false" aria-controls="pumping-letdown-end">奶阵结束，回到刺激模式</button>
+                  <div class="demo-step-description" id="pumping-letdown-end" aria-hidden="true"><span>原型检测到奶阵结束，切回 Stimulation（刺激）。小兔子再次提示，让用户知道奶流变化时为什么要换模式。</span></div>
                 </li>
               </ol>
-              <p class="demo-status" role="status" hidden></p>
+              <div class="pumping-insights">
+                <h4>为什么第一次就要引导</h4>
+                <dl>
+                  <div><dt>73.57%</dt><dd>的用户整次吸乳只用一种模式</dd></div>
+                  <div><dt>20<small> 次</small></dt><dd>无引导时，平均需要这么多次吸乳才能摸索出稳定的模式切换路径</dd></div>
+                </dl>
+                <p>错过换模式的时机，会影响吸乳效率。把提示放在调档和奶阵变化的当下，帮助用户从第一次吸乳就学会怎么调、何时换。</p>
+              </div>
             </div>
           </div>
         </section>
