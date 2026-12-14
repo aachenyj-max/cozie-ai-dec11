@@ -162,7 +162,7 @@ h2,h3,p { margin:0; }
   .demo-progress span { transition:none; }
 }
 .demo-details { padding:clamp(16px,2.6vw,30px); align-self:center; }
-.demo-details :is(h3,.prepare-step-heading) { font:500 clamp(19px,2.1vw,28px)/1.25 var(--serif); }
+.demo-details h3 { font:500 clamp(19px,2.1vw,28px)/1.25 var(--serif); }
 .demo-steps { list-style:none; margin:13px 0 0; padding:0; overflow-anchor:none; }
 .prepare-step-heading { margin:13px 0 5px; }
 .prepare-step-heading + .demo-steps { margin-block-start:0; margin-block-end:0; }
@@ -227,7 +227,7 @@ h2,h3,p { margin:0; }
   .demo { display:flex; flex-direction:column; }
   .demo-details { display:contents; }
   .prepare-step-heading { margin-inline:14px; }
-  .demo-details h3 { padding:14px 14px 0; }
+  .demo-details h3:not(.prepare-step-heading) { padding:14px 14px 0; }
   .demo-steps { margin:10px 14px 16px; }
   .onboarding-intro { margin:0 14px 16px; }
 }
