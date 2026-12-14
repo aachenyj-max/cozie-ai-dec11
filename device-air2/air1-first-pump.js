@@ -15,30 +15,28 @@
   let screen, session, origin, originalInert, clock, drag, hold, settingsOpen, backgrounded;
   let controls;
 
-  function newSession({comfort = false,pain = false,ending = false} = {}) {
+  function newSession({comfort,pain}) {
     const session = {
       mode:'stimulation', levels:{l:1,r:1}, saved:{}, running:false,
-      paused:false, elapsed:0, phase:'start', speed:window.CozieAir1End.nextSpeed() ?? 2, stableFrom:null, savedAt:null,
+      paused:false, elapsed:0, phase:'start', speed:2, stableFrom:null, savedAt:null,
       feedback:null, waitForNewLevel:false, pumpingAt:null, fluidAt:null, measurementsExpanded:false,
       modeSeconds:{stimulation:0,expression:0,mixed:0}
     };
     if (comfort) window.CozieAir1Comfort?.seed(session);
     if (pain) window.CozieAir1Pain?.seed(session);
-    if (ending) window.CozieAir1End.seed(session);
     return session;
   }
   const level = n => Math.min(levelLimit,Math.max(0,Math.round(n)));
   const caption = ({l,r}) => l === r ? `Level ${l}` : `L${l} / R${r}`;
   const yAt = n => 151 - n * 13;
 
-  function open({comfort = false,pain = false,ending = false} = {}) {
+  function open({comfort = false,pain = false} = {}) {
     if (!shell || !page.documentElement.classList.contains('prototype-tab-host')) return false;
     if (screen) {
       if (settingsOpen) return false;
-      cancelHold(false);
+      cancelHold();
       drag = null;
-      window.CozieAir1End.clear(screen);
-      session = newSession({comfort,pain,ending});
+      session = newSession({comfort,pain});
       backgrounded = false;
       location.hash = 'device';
       resetScroll();
@@ -48,7 +46,7 @@
     }
     origin = location.hash;
     originalInert = demo.inert;
-    session = newSession({comfort,pain,ending});
+    session = newSession({comfort,pain});
     settingsOpen = false;
     backgrounded = false;
     screen = page.createElement('section');
@@ -98,7 +96,7 @@
   function close({restoreRoute = true} = {}) {
     if (!screen) return false;
     clearInterval(clock);
-    cancelHold(false);
+    cancelHold();
     drag = null;
     window.removeEventListener('blur',cancelAllPointers);
     screen.remove();
@@ -136,7 +134,6 @@
     <div class="fp-live">
       <div class="fp-devices">${['l','r'].map(side=>`<div class="fp-device-hardware" data-side="${side}"></div>`).join('')}</div>
       <div class="fp-readings"></div>
-      <div class="fp-end-live-readings" hidden></div>
     </div>
     <main class="fp-scroll">
       <div class="fp-modes">${window.air1GuidedManualCard(session.mode)}</div>
@@ -161,7 +158,6 @@
     else delete screen.dataset.nodeId;
     screen.dataset.fpPhase = phase;
     screen.dataset.fpMode = mode;
-    screen.classList.toggle('fp-ending-demo',Boolean(session.endingDemo));
     screen.classList.toggle('fp-running',running);
     screen.classList.toggle('fp-paused',paused);
     screen.querySelector('.fp-pause').setAttribute('aria-label',paused ? 'Resume' : 'Pause');
@@ -196,7 +192,6 @@
     }
     updateClock();
     drawCoach();
-    if (hold != null) screen.dataset.nodeId = '1980:12925';
     controls.coach.querySelectorAll('.fp-choice').forEach(choice=>{ choice.disabled = paused; });
   }
 
@@ -217,7 +212,6 @@
     return {volume,flow,hasLetdown};
   }
 
-  const batteryLevels = () => session.battery ?? {l:pumpModel.battery.left,r:pumpModel.battery.right};
   const milkMl = volume => ({l:Math.round(volume.l*gramsPerOunce),r:Math.round(volume.r*gramsPerOunce)});
 
   function updateClock() {
@@ -228,13 +222,6 @@
     if (painClock) painClock.textContent = clock.textContent;
     const {volume,flow,hasLetdown} = measurements();
     const display = {paused:session.paused,demoBowlFlow:flow};
-    const endingReadings = screen.querySelector('.fp-end-live-readings');
-    endingReadings.hidden = !session.endingDemo;
-    if (session.endingDemo) {
-      window.CozieAir1End.updatePumps(endingReadings,{
-        battery:batteryLevels(),milkMl:milkMl(volume),elapsed:session.elapsed
-      },session.paused ? 'Paused' : '');
-    }
     for (const side of ['l','r']) {
       const amount = volume[side];
       const container = screen.querySelector(`.fp-device-hardware[data-side="${side}"]`);
@@ -430,10 +417,7 @@
         return focusLevels();
       case 'pause':
         session.paused = !session.paused;
-        if (session.paused) {
-          window.CozieAir1Comfort?.paused(session);
-          window.CozieAir1Pain?.recordPause(session);
-        }
+        if (session.paused) window.CozieAir1Comfort?.paused(session);
         return update();
       case 'stay':
         if (session.paused || !session.phase.startsWith('check')) return;
@@ -528,30 +512,29 @@
   function cancelAllPointers() { drag = null; cancelHold(); }
   function beginHold(button) {
     button.classList.add('is-holding');
-    screen.dataset.nodeId = '1980:12925';
     hold = setTimeout(endSession,2000);
   }
-  function cancelHold(repaint = true) {
+  function cancelHold() {
     if (hold == null) return;
     clearTimeout(hold);
     hold = null;
     screen.querySelector('.fp-finish').classList.remove('is-holding');
-    if (repaint) update();
   }
   function endSession() {
-    cancelHold(false);
-    const {elapsed,mode,levels,speed} = session;
+    cancelHold();
+    const {elapsed,mode,levels} = session;
     const modeSeconds = {...session.modeSeconds};
     const tracked = Object.values(modeSeconds).reduce((total,seconds)=>total+seconds,0);
     modeSeconds[mode] += Math.max(0,elapsed-tracked);
     const snapshot = {
-      elapsed,modeSeconds,levels:{...levels},speed,battery:batteryLevels(),
-      milkMl:milkMl(measurements().volume),check:window.CozieAir1Pain?.forCompletion(session)
+      elapsed,modeSeconds,levels:{...levels},milkMl:milkMl(measurements().volume)
     };
     Object.assign(session,{running:false,paused:false,phase:'ended'});
     screen.dataset.fpPhase = session.phase;
+    delete screen.dataset.nodeId;
+    delete screen.dataset.fpPain;
     screen.classList.remove('fp-running','fp-paused');
-    window.CozieAir1End.show(screen,snapshot);
+    window.CozieAir1AfterPump.open(snapshot);
     window.dispatchEvent(new Event('cozie-air1-first-pump-view-change'));
   }
   function keys(event) {

@@ -11,19 +11,8 @@
   ];
 
   function begin(session) {
-    sessions.set(session,{stage:'question', index:0, answers:[], paused:session.paused});
+    sessions.set(session,{stage:'question', index:0, answers:[]});
     session.feedback = null;
-  }
-
-  function recordPause(session) {
-    const check = sessions.get(session);
-    if (check) check.paused = true;
-  }
-
-  function forCompletion(session) {
-    const check = sessions.get(session);
-    if (check?.stage !== 'question' || check.paused || session.paused) return null;
-    return {index:check.index,questions};
   }
 
   function seed(session) {
@@ -163,5 +152,5 @@
     return true;
   }
 
-  window.CozieAir1Pain = {seed,begin,answer,blocksCheck,render,recordPause,forCompletion};
+  window.CozieAir1Pain = {seed,begin,answer,blocksCheck,render};
 })();

@@ -324,6 +324,7 @@
 .fp-running .fp-start { display: none; }
 .fp-running .fp-pause { display: grid; }
 .fp-running .fp-finish { display: block; }
+.air1-first-pump[data-fp-phase="ended"] :is(.fp-scroll,.fp-footer,.fp-pain-time) { visibility: hidden; }
 .fp-indicator { position: absolute; z-index: 6; inset: auto auto 8px 50%; translate: -50% 0; width: min(144px,38%); height: 5px; border-radius: 99px; background: #080808; }
 @media (max-width:370px) {
   .fp-footer { inset-inline: 23px; }
