@@ -170,6 +170,7 @@ h2,h3,p { margin:0; }
 .demo-steps li { border-left:2px solid var(--line); }
 .demo-steps li[aria-current] { border-color:#a94f68; background:var(--pink); }
 .demo-steps button { display:block; width:100%; min-height:44px; padding:5px 10px 5px 12px; border:0; background:none; color:inherit; text-align:left; font-size:14px; font-weight:600; cursor:pointer; }
+.demo-steps button:is([data-manual-step],[data-finish-chart]) { font-weight:400; color:color-mix(in srgb,var(--ink) 68%,transparent); }
 .demo-steps button:disabled { cursor:default; }
 .demo-steps button:enabled:hover { text-decoration:underline; }
 .demo-steps button:focus-visible { outline-offset:-3px; }
