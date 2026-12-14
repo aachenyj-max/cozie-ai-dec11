@@ -215,7 +215,29 @@ h2,h3,p { margin:0; }
 .inline-step-track { position:relative; display:flow-root; }
 .inline-step-perch { grid-column:1; grid-row:1; width:33px; aspect-ratio:768/786; margin:10px 0 10px 9px; }
 .inline-step-rabbit { position:absolute; top:0; left:0; width:33px; z-index:1; pointer-events:none; }
-.inline-step-copy { display:grid; grid-column:2; grid-row:1; min-width:0; margin:4px 10px 10px 0; }
+.inline-step-copy {
+  position:relative;
+  display:grid;
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+  margin:4px 10px 10px 0;
+  padding:7px 9px;
+  border:1px solid #ead8df;
+  border-radius:11px;
+  background:var(--white);
+}
+.inline-step-copy::before {
+  content:"";
+  position:absolute;
+  inset:50% auto auto -4px;
+  width:7px;
+  height:7px;
+  border:solid #ead8df;
+  border-width:0 0 1px 1px;
+  background:var(--white);
+  transform:translateY(-50%) rotate(45deg);
+}
 .inline-step-copy span { grid-area:1/1; min-width:0; padding:0; }
 .demo-steps li[aria-current] .inline-step-copy span { margin:0; }
 :is(.onboarding-intro,.inline-step-copy) [data-narration-stream] { display:none; }
