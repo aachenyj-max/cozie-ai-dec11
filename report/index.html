@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>主动服务路径 · Cozie AI</title>
-  <link rel="stylesheet" href="report.css?v=fb8233a6ce9f">
+  <link rel="stylesheet" href="report.css?v=49787b72b8c9">
   <script src="report.js?v=dd4da831ae16" defer></script>
 </head>
 <body>
@@ -95,7 +95,8 @@
             </div>
             <div class="demo-details">
               <h3>吸乳前后教学</h3>
-              <ol class="demo-steps" aria-label="吸乳前后教学步骤">
+              <h4 class="prepare-step-heading" id="prepare-before-heading">吸乳前</h4>
+              <ol class="demo-steps" aria-labelledby="prepare-before-heading">
                 <li aria-current="step">
                   <button type="button" data-gif="air1-before-vents-hd" data-focus="tip" data-focus-delay="650" data-focus-reset="2900" data-duration="4000" aria-expanded="true" aria-controls="prepare-before-1">保持气孔干燥</button>
                   <div class="demo-step-description" id="prepare-before-1" aria-hidden="false"><span>标出电机的进气孔和出气孔，提醒用户避免进水。</span></div>
@@ -108,6 +109,9 @@
                   <button type="button" data-gif="air1-before-assembly-hd" data-focus="detail" data-focus-delay="500" data-focus-reset="3250" data-duration="4560" aria-expanded="false" aria-controls="prepare-before-3">装配前检查隔膜</button>
                   <div class="demo-step-description" id="prepare-before-3" aria-hidden="true"><span>开始吸乳前，提醒用户确认隔膜内侧已经干燥。</span></div>
                 </li>
+              </ol>
+              <h4 class="prepare-step-heading" id="prepare-after-heading">吸乳后</h4>
+              <ol class="demo-steps" aria-labelledby="prepare-after-heading">
                 <li>
                   <button type="button" data-gif="air1-after-removal-hd" data-focus="overview" data-duration="3250" aria-expanded="false" aria-controls="prepare-after-1">取下吸奶器</button>
                   <div class="demo-step-description" id="prepare-after-1" aria-hidden="true"><span>吸乳结束后，先示范如何轻轻取下吸奶器。</span></div>
@@ -124,11 +128,13 @@
                   <button type="button" data-gif="air1-after-summary-hd" data-focus="overview" data-duration="4300" aria-expanded="false" aria-controls="prepare-after-4">进入吸乳结算</button>
                   <div class="demo-step-description" id="prepare-after-4" aria-hidden="true"><span>完成提示后，进入本次吸乳的结算页。</span></div>
                 </li>
+              </ol>
+              <ul class="demo-steps prepare-reference" aria-label="补充资料">
                 <li>
                   <button type="button" data-still="air1-return-voc-detail.png" data-focus="insight-detail" data-alt="Air1 退机 VOC 明细表，共九行。无法开机或充电异常且主机内部进液、污损或腐蚀共 108 条，占全部记录的 59.3%。" data-manual-step aria-expanded="false" aria-controls="prepare-insight">数据洞察</button>
                   <div class="demo-step-description" id="prepare-insight" aria-hidden="true"><span>Air1 退机 VOC 中，「无法开机／充电异常」共 119 条，其中 108 条对应机内进液、污损或腐蚀，占该现象的 90.8%；其余问题也与清洗、装配不当有关。</span></div>
                 </li>
-              </ol>
+              </ul>
             </div>
           </div>
         </section>

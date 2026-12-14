@@ -164,6 +164,9 @@ h2,h3,p { margin:0; }
 .demo-details { padding:clamp(16px,2.6vw,30px); align-self:center; }
 .demo-details h3 { font:500 clamp(19px,2.1vw,28px)/1.25 var(--serif); }
 .demo-steps { list-style:none; margin:13px 0 0; padding:0; overflow-anchor:none; }
+.prepare-step-heading { margin:13px 0 5px; padding-inline-start:14px; color:var(--muted); font-size:14px; font-weight:650; }
+.prepare-step-heading + .demo-steps { margin-block-start:0; margin-block-end:0; }
+.demo-steps.prepare-reference { margin-block-start:10px; }
 .demo-steps li { border-left:2px solid var(--line); }
 .demo-steps li[aria-current] { border-color:#a94f68; background:var(--pink); }
 .demo-steps button { display:block; width:100%; min-height:44px; padding:5px 10px 5px 12px; border:0; background:none; color:inherit; text-align:left; font-size:14px; font-weight:600; cursor:pointer; }
@@ -222,6 +225,7 @@ h2,h3,p { margin:0; }
 @media (max-width:850px) {
   .demo { display:flex; flex-direction:column; }
   .demo-details { display:contents; }
+  .prepare-step-heading { margin-inline:14px; }
   .demo-details h3 { padding:14px 14px 0; }
   .demo-steps { margin:10px 14px 16px; }
   .onboarding-intro { margin:0 14px 16px; }
