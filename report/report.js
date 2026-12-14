@@ -75,8 +75,11 @@ function showDemoStep(steps, index) {
     const active = i === index;
     if (active) step.setAttribute('aria-current', 'step');
     else step.removeAttribute('aria-current');
-    step.querySelector('button').setAttribute('aria-expanded', String(active));
-    step.querySelector('.demo-step-description').setAttribute('aria-hidden', String(!active));
+    const description = step.querySelector('.demo-step-description');
+    if (description) {
+      step.querySelector('button').setAttribute('aria-expanded', String(active));
+      description.setAttribute('aria-hidden', String(!active));
+    }
   });
 }
 
