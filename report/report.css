@@ -73,6 +73,12 @@ h2,h3,p { margin:0; }
 .stage h2 { font:500 clamp(22px,2.6vw,32px)/1.2 var(--serif); }
 .stage > p { margin-top:8px; color:var(--body); }
 .stage-feature { padding-block:27px 32px; }
+.timeline-roadmap { margin-bottom:10px; }
+.timeline-roadmap a { font-weight:600; }
+.roadmap-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 12px; }
+.roadmap-card { margin-top:18px; border:1px solid var(--line); border-radius:16px; background:#f8f6f5; overflow:hidden; }
+.roadmap-card iframe { display:block; width:100%; aspect-ratio:2560 / 1080; border:0; }
+@media (max-width:360px) { #roadmap { min-height:200px; } }
 .unboxing-card { margin-top:18px; border:1px solid var(--line); border-radius:16px; background:var(--white); overflow:hidden; }
 .unboxing-card iframe { display:block; width:100%; height:clamp(460px,calc(100svh - 165px),760px); border:0; }
 .demo { margin-top:18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(214px,.82fr); border:1px solid var(--line); border-radius:16px; background:var(--white); overflow:hidden; }

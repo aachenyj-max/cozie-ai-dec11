@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>智能泌乳 · Roadmap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101326;color:#faf9ff;font:18px "PingFang SC","Microsoft Yahei",sans-serif}main{position:absolute;width:2560px;height:1080px;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse 21% 40% at 78% 2%,#af7e9288,transparent),radial-gradient(ellipse 22% 46% at 3% 56%,#c58b9e64,transparent),radial-gradient(ellipse 30% 40% at 43% 103%,#85658c66,transparent),radial-gradient(ellipse 25% 47% at 95% 77%,#50669361,transparent),linear-gradient(128deg,#18213b,#101326 50%,#191c34)}
+div,svg{position:absolute}div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.glass,.frame,.hero,.tag,.panel,.base{border-radius:18px;background:linear-gradient(130deg,#ffffff20,#c9d7ff0b 54%,#dce6ff1c);box-shadow:inset 1px 1px 1px #fff4,inset -1px -1px 1px #bedaff20,inset 0 0 20px #cdddff0d,0 8px 18px #05091b26;backdrop-filter:blur(20px)}
+.frame,.hero,.base{border-radius:36px;background:radial-gradient(ellipse 23% 139% at 90% 0%,#ffc6db53,transparent),radial-gradient(ellipse 25% 150% at 2% 100%,#9dcfff25,transparent),linear-gradient(150deg,#dbe6ff18,#fff1);box-shadow:inset 1px 2px 2px #dfedff88,inset -1px -1px 2px #ffdfed55,inset 0 0 30px #d8eaff1c,0 14px 32px #04091b42}
+.frame{border-radius:50px;background:radial-gradient(ellipse 15% 34% at 48% 9%,#f395b32b,transparent),radial-gradient(ellipse 12% 28% at 30% 88%,#a6c6ff25,transparent),linear-gradient(115deg, #151b3266,#171c3366);box-shadow:inset 2px 2px 2px #dcecff88,inset -2px -2px 3px #efdcff55,inset 0 0 40px #c1dbff19,0 19px 42px #05081688}
+.hero:after,.frame:after,.base:after{content:"";position:absolute;top:0;left:77%;width:23%;height:2px;background:linear-gradient(90deg,transparent,#ffe7ec,transparent);filter:drop-shadow(0 0 5px #ffb7cd)}
+.hero{font-size:21px;font-weight:500;flex-direction:column;color:#f4d7e1;letter-spacing:1px;gap:3px}
+strong{font-size:38px;letter-spacing:5px;color:white;font-weight:600}
+.month{border-radius:14px;font-size:20px;font-weight:600;color:#dfe5fa}
+.panel{border-radius:25px;background:radial-gradient(ellipse 70% 32% at 95% 100%,#c3baff12,transparent),linear-gradient(160deg,#ffffff12,#c4cfff04 70%,#fff1);box-shadow:inset 1px 1px 1px #ffffff30,inset -1px -1px 1px #ffffff14}
+.tag{color:#2f2335;font-weight:600;background:linear-gradient(115deg,#ffe1df,#e6bfd0 71%,#f9d9d3);box-shadow:inset 1px 2px 2px #fffc,0 0 25px #ffbfcd23;border-radius:17px}
+.event{font-weight:600;font-size:23px;gap:12px}
+.event:before{content:"";width:11px;height:11px;background:#ffe7e4;box-shadow:0 0 0 5px #ffc6d524,0 0 15px #ffb8d1;border-radius:50%}
+.item{justify-content:start;gap:10px;color:#e8eaf9;font-size:17px}
+.item:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#c2bdff;box-shadow:0 0 9px #aca2ff88}
+.hot{color:#fff5f5;font-weight:600}.hot:before{background:#ffc3ce;box-shadow:0 0 9px #ffc3ce88}
+.rule{border-left:1px dashed #d9e4ff32}.line{background:linear-gradient(90deg,transparent,#d9e4ff20 6%,#d9e4ff20 94%,transparent)}
+.label{font-weight:500;font-size:17px}.big{font-size:25px;font-weight:600}.side{font-size:13px;color:#e8e5fa}
+.pill{font-weight:500;font-size:23px;border-radius:40px;gap:16px}.pill svg,.big svg{position:static}.big{gap:12px}
+body{background:#f8f6f5;color:#30202a}
+main{background:radial-gradient(ellipse 55% 35% at 47% -5%,#fabfc4,transparent),linear-gradient(#ffe6e4,#f8f6f5 36%)}
+.glass,.frame,.hero,.tag,.panel,.base{backdrop-filter:none;background:white;box-shadow:0 5px 18px #68273708}
+.frame{background:none;box-shadow:none}
+.frame:after,.hero:after,.base:after{display:none}
+.hero{background:linear-gradient(110deg,#ffffffc9,#fff5f4a8);border-radius:32px;color:#8d2440;font-size:20px;letter-spacing:.5px;overflow:hidden}
+strong{color:#420e21;letter-spacing:2px;font-size:36px}
+.hero.big{background:white;color:#35232b;font-size:24px;gap:18px}
+.month{border-radius:30px;background:#ffffffa8;color:#61434a;box-shadow:none}
+.month[style*="width:300px"]{background:#800628;color:white}
+.panel{border-radius:30px;box-shadow:0 7px 24px #66203608}
+.event{color:#2f1921;font-size:23px}
+.event:before{width:20px;height:20px;background:#921235;box-shadow:none;border-radius:0;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
+.tag{background:linear-gradient(105deg,#ffe8e8,#ffd9de);border-radius:38px;color:#770523;box-shadow:none;transform:scale(.96,.9)}
+.item{color:#47353d}.item:before{background:#d18a98;box-shadow:none}
+.hot{color:#311b23}.hot:before{background:#880d30}
+.rule{border-color:#85535e25}.line{background:linear-gradient(90deg,transparent,#7841501a 6%,#7841501a 94%,transparent)}
+.side{color:#6f4b55}.label{font-weight:500}
+svg[stroke="#ecdcee99"]{stroke:#aa6877}svg[stroke="#ffdae0"]{stroke:#890f32}
+.hero.big svg{width:45px;height:45px;stroke-width:1.3}
+.base,.glass.big{background:linear-gradient(155deg,#750223 5%,#8f1d3c 52%,#c56b7e);color:white;box-shadow:0 8px 20px #76052514}
+.base{background:radial-gradient(ellipse 50% 160% at 97% 110%,#d77b89,transparent),linear-gradient(110deg,#750221,#9d2947 75%,#ac435c)}
+.glass.big svg,.pill svg{stroke:white}
+.pill{background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff45;color:white}
+.art{position:absolute;right:10%;width:156px;height:120px;top:0}
+
+.hero.big{background:linear-gradient(105deg,#ffe8e8,#ffd9de)}
+.month{gap:5px}
+.month .event{display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit}
+.month .event:before{width:16px;height:16px;background:#ffdae1}
+.glass.pill{justify-content:center;padding:0;text-align:center}
+</style><main><div class="frame" style="left:32px;top:32px;width:2496px;height:1016px"></div>
+<div class="hero" style="left:390px;top:72px;width:1050px;height:120px">智能泌乳 v1.0 <strong>妈妈是主角丨泌乳</strong><svg class="art" viewBox="0 0 160 120" fill="none"><defs><radialGradient id="halo0"><stop stop-color="#ffc0c9"/><stop offset="1" stop-color="#ffc0c9" stop-opacity="0"/></radialGradient><linearGradient id="ink0" x2="0" y2="1"><stop stop-color="#781431"/><stop offset=".78" stop-color="#ab4160"/><stop offset="1" stop-color="#ab4160" stop-opacity="0"/></linearGradient></defs><ellipse cx="86" cy="88" rx="75" ry="40" fill="url(#halo0)"/><path d="M43 109Q45 86 64 81Q73 79 71 69 M89 65Q86 78 96 81Q116 86 120 109 M63 46Q58 65 75 72Q90 76 95 56 M61 59Q50 42 64 31Q77 20 91 31Q109 46 94 62 M67 29C52 4 96 0 88 29 M60 50Q74 50 81 36Q85 47 98 50 M67 55q3 3 6 0 M81 55q3 3 6 0 M75 64q3 2 5 0 M57 85Q80 107 102 85 M59 17q-5 3 -4 9" stroke="url(#ink0)" stroke-width="1.7" stroke-linecap="round"/><path fill="#ac4966" d="M123 23l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z M31 44l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/></svg></div>
+<div class="hero" style="left:1450px;top:72px;width:1030px;height:120px">智能泌乳 v2.0 <strong>宝宝是主角丨喂养</strong><svg class="art" viewBox="0 0 160 120" fill="none"><defs><radialGradient id="halo1"><stop stop-color="#ffc0c9"/><stop offset="1" stop-color="#ffc0c9" stop-opacity="0"/></radialGradient><linearGradient id="ink1" x2="0" y2="1"><stop stop-color="#781431"/><stop offset=".78" stop-color="#ab4160"/><stop offset="1" stop-color="#ab4160" stop-opacity="0"/></linearGradient></defs><ellipse cx="86" cy="88" rx="75" ry="40" fill="url(#halo1)"/><path d="M45 60C47 19 110 18 114 60C127 53 128 79 113 76C105 107 55 107 46 76C32 78 31 54 45 60Z M80 30Q73 9 90 17Q100 25 86 30 M59 60q4 5 9 0 M91 60q4 5 9 0 M74 74q6 7 12 0 M53 70l5 -2 M101 68l5 2 M58 91Q43 96 42 110 M102 91Q117 96 118 110" stroke="url(#ink1)" stroke-width="1.7" stroke-linecap="round"/><path fill="#ac4966" d="M123 23l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z M31 44l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/></svg></div>
+<div class="glass month" style="left:390px;top:214px;width:100px;height:54px">1 月</div>
+<div class="rule" style="left:385px;top:283px;width:1px;height:578px"></div>
+<div class="glass month" style="left:500px;top:214px;width:100px;height:54px">2 月</div>
+<div class="rule" style="left:495px;top:283px;width:1px;height:578px"></div>
+<div class="glass month" style="left:610px;top:214px;width:300px;height:54px"><span>3 月</span><span class="event">Air1 升级</span></div>
+<div class="rule" style="left:605px;top:283px;width:1px;height:578px"></div>
+<div class="panel" style="left:610px;top:290px;width:300px;height:571px"></div>
+
+<div class="tag" style="left:618px;top:302.0px;width:284px;height:66px">v1.0 基础服务 + 数字智能化</div>
+<div class="item hot" style="left:627px;top:382.0px;width:274px;height:33px">母乳供需平衡基础服务包</div>
+<div class="item" style="left:627px;top:482.0px;width:274px;height:66px">个人韵律录制/档位模式偏好</div>
+<div class="item" style="left:627px;top:559.0px;width:274px;height:66px">首次奶阵识别/奶量记录</div>
+<div class="item" style="left:627px;top:636.0px;width:274px;height:66px">宝宝食量/体重/便便</div>
+<div class="item" style="left:627px;top:713.0px;width:274px;height:66px">吸乳前/中/后主动看护</div>
+<div class="item" style="left:627px;top:790.0px;width:274px;height:66px">自由对话式 Onboarding</div>
+<div class="glass month" style="left:920px;top:214px;width:100px;height:54px">4 月</div>
+<div class="rule" style="left:915px;top:283px;width:1px;height:578px"></div>
+<div class="glass month" style="left:1030px;top:214px;width:300px;height:54px"><span>5 月</span><span class="event">母亲节营销</span></div>
+<div class="rule" style="left:1025px;top:283px;width:1px;height:578px"></div>
+<div class="panel" style="left:1030px;top:290px;width:300px;height:571px"></div>
+
+<div class="tag" style="left:1038px;top:302.0px;width:284px;height:66px">v1.5 妈妈关怀 + 产后康复</div>
+<div class="item hot" style="left:1047px;top:382.0px;width:274px;height:33px">妈妈健康状态吸乳调整策略</div>
+<div class="item hot" style="left:1047px;top:415.0px;width:274px;height:33px">产后康复课程/计划v1.0</div>
+<div class="item" style="left:1047px;top:636.0px;width:274px;height:66px">妈妈体检报告/用药记录</div>
+<div class="glass month" style="left:1340px;top:214px;width:100px;height:54px">6 月</div>
+<div class="rule" style="left:1335px;top:283px;width:1px;height:578px"></div>
+<div class="glass month" style="left:1450px;top:214px;width:100px;height:54px">7 月</div>
+<div class="rule" style="left:1445px;top:283px;width:1px;height:578px"></div>
+<div class="glass month" style="left:1560px;top:214px;width:300px;height:54px"><span>8 月</span><span class="event">M Warm 发布</span></div>
+<div class="rule" style="left:1555px;top:283px;width:1px;height:578px"></div>
+<div class="panel" style="left:1560px;top:290px;width:300px;height:571px"></div>
+
+<div class="tag" style="left:1568px;top:302.0px;width:284px;height:66px">v2.0 母乳喂养</div>
+<div class="item hot" style="left:1577px;top:382.0px;width:274px;height:33px">追奶/减奶计划</div>
+<div class="item hot" style="left:1577px;top:415.0px;width:274px;height:33px">疼痛病理判断转 IBCLC</div>
+<div class="item" style="left:1577px;top:636.0px;width:274px;height:66px">宝宝成长曲线</div>
+<div class="glass month" style="left:1870px;top:214px;width:300px;height:54px"><span>9 月</span><span class="event">Air2 发布</span></div>
+<div class="rule" style="left:1865px;top:283px;width:1px;height:578px"></div>
+<div class="panel" style="left:1870px;top:290px;width:300px;height:571px"></div>
+
+<div class="tag" style="left:1878px;top:302.0px;width:284px;height:66px">v2.1 宝宝喂养</div>
+<div class="item hot" style="left:1887px;top:382.0px;width:274px;height:33px">宝宝喂养计划（含辅食过渡）</div>
+<div class="item" style="left:1887px;top:636.0px;width:274px;height:66px">宝宝哭声/辅食记录</div>
+<div class="glass month" style="left:2180px;top:214px;width:300px;height:54px"><span>10 月</span><span class="event">W2 发布</span></div>
+<div class="rule" style="left:2175px;top:283px;width:1px;height:578px"></div>
+<div class="panel" style="left:2180px;top:290px;width:300px;height:571px"></div>
+
+<div class="tag" style="left:2188px;top:302.0px;width:284px;height:66px"> v2.2 宝宝 + 妈妈身心健康</div>
+<div class="item hot" style="left:2197px;top:382.0px;width:274px;height:33px">健康状态及喂养调整策略</div>
+<div class="item" style="left:2197px;top:482.0px;width:274px;height:66px">个人泌乳指纹/奶阵类型/进程</div>
+<div class="item" style="left:2197px;top:559.0px;width:274px;height:66px">实时流量识别/奶阵记录</div>
+<div class="item" style="left:2197px;top:636.0px;width:274px;height:66px">妈妈/宝宝睡眠/情绪记录</div>
+<div class="item" style="left:2197px;top:713.0px;width:274px;height:66px">全程奶阵自动切换</div>
+<div class="line" style="left:385px;top:477.0px;width:2100px;height:1px"></div>
+<div class="line" style="left:385px;top:554.0px;width:2100px;height:1px"></div>
+<div class="line" style="left:385px;top:631.0px;width:2100px;height:1px"></div>
+<div class="line" style="left:385px;top:708.0px;width:2100px;height:1px"></div>
+<div class="line" style="left:385px;top:785.0px;width:2100px;height:1px"></div>
+<div class="hero big" style="left:145px;top:305.3px;width:222px;height:164.7px"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffdae0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7L12 2 21 7V17L12 22 3 17Z M3 7L12 12 21 7M12 12V22M7.5 4.5L16.5 9.5"/></svg>服务包</div>
+<div class="glass label" style="left:145px;top:482.0px;width:222px;height:66px">个人档案馆</div>
+<div class="glass label" style="left:145px;top:559.0px;width:52px;height:220px">数<br>据<br>记<br>录</div>
+<div class="glass label" style="left:205px;top:559.0px;width:162px;height:66px">设备自动记录</div>
+<div class="glass label" style="left:205px;top:636.0px;width:162px;height:66px">用户主动记录</div>
+<div class="glass label" style="left:205px;top:713.0px;width:162px;height:66px">智能吸乳 Workflow</div>
+<div class="glass label" style="left:145px;top:790.0px;width:222px;height:66px">开箱流程 - 智能激活卡</div>
+<svg style="top:-40px" width="145" height="910" viewBox="0 0 145 910" fill="none" stroke="#ecdcee99" stroke-width="1.6"><defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L6 4 1 7"/></marker></defs><g marker-end="url(#a)"><path marker-end="none" d="M140 555Q85 555 85 495"/><path d="M85 456Q85 400 138 400"/><path marker-end="none" d="M140 709Q85 709 85 650"/><path d="M85 611Q85 555 138 555"/><path marker-end="none" d="M140 863Q85 863 85 805"/><path d="M85 766Q85 752 138 752"/></g></svg><div class="side" style="left:39px;top:419.0px;width:102px;height:32px">主动引导</div>
+<div class="side" style="left:39px;top:574.0px;width:102px;height:32px">数据沉淀与学习</div>
+<div class="side" style="left:39px;top:729.0px;width:102px;height:32px">提升 App 使用率</div>
+<div class="glass big" style="left:145px;top:889.0px;width:222px;height:112px"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffdae0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 7L12 2 22 7 12 12Z M2 12L12 17 22 12 M2 17L12 22 22 17"/></svg>基座能力</div>
+<div class="base" style="left:390px;top:889.0px;width:2090px;height:112px"></div>
+<div class="glass pill" style="left:405.000000px;top:912.0px;width:666.666667px;height:66px"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffdae0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21L4 13C-3 5 7 0 12 7C17 0 27 5 20 13Z"/></svg>情感系统</div>
+<div class="glass pill" style="left:1101.666667px;top:912.0px;width:666.666667px;height:66px"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffdae0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>陪伴式服务 App 架构</div>
+<div class="glass pill" style="left:1798.333333px;top:912.0px;width:666.666667px;height:66px"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffdae0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11A9 9 0 1 1 5 18M3 5V11H9M12 7V12L16 14"/></svg>记忆系统</div>
+</main><script>const embedded=new URLSearchParams(location.search).get('view')==='embed';
+if(embedded)document.documentElement.style.overflow='hidden';
+function fit(){let k=(embedded?innerWidth:Math.max(innerWidth,1280))/2560;let e=document.querySelector('main');e.style.transform='scale('+k+')';e.style.top=Math.max(0,(innerHeight-1080*k)/2)+'px'}onresize=fit;fit()</script></html>
