@@ -107,6 +107,7 @@
   }
   function isActive(s){ return !!(s && s.running && !s.modal); }
   function schedulePumpLevelCoach(s) {
+    window.CozieComfortCheck?.reset();
     clearTimeout(levelCoachTimer);
     s.pumpLevelCoach = null;
     const maxLevel = Number(root.querySelector('.air2-level-card')?.dataset.levelMax) || 15;
@@ -120,7 +121,7 @@
       const screen = root.querySelector(':scope > .v4-control');
       const source = screen?.querySelector('.pump-control-header .cozie-control-entry img');
       const otherNotice = s.controlNotice && s.controlNotice.kind !== 'pumping-start';
-      if (s.paused || s.modal || s.page !== 'control' || !source || !phone ||
+      if (window.CozieComfortCheck?.active() || s.paused || s.modal || s.page !== 'control' || !source || !phone ||
           otherNotice || phone.classList.contains('cozie-sheet-open')) {
         levelCoachTimer = setTimeout(showCoach, 250);
         return;

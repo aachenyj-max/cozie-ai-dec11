@@ -1,6 +1,6 @@
 /* Pump level rails and the relative Both gesture. */
 (function(){
-  var rail=null,boss=null;
+  var rail=null,boss=null,comfortBefore=null;
   let levelSwipe = null;
   function limit(element) { return Number(element.closest('[data-level-max]')?.dataset.levelMax) || 15; }
   function paintBoss(delta){
@@ -42,6 +42,7 @@
     if (step) {
       for (const key of keys) state[key] = clampPumpLevel(state[key] + step, 9);
       renderPumpRailValues();
+      window.CozieComfortCheck.adjusted(comfortBefore);
       if (updatePumpLevelCoachLevels()) v4View();
     }
     event.preventDefault();
@@ -49,12 +50,13 @@
     return true;
   }
 
-  window.addEventListener('pointerdown',function(event){
+  document.addEventListener('pointerdown',function(event){
     var bossHit=event.target.closest&&event.target.closest('#demo [data-r43-boss]');
     var railHit=event.target.closest&&event.target.closest('#demo [data-v4-drag="level"]');
     if((!bossHit&&!railHit)||document.body.classList.contains('review-static'))return;
     if (event.button !== 0 || rail || boss || levelSwipe) return;
     event.preventDefault();event.stopImmediatePropagation();
+    comfortBefore=[state.levelL,state.levelR];
     const control = railHit || bossHit;
     const card = control.closest('[data-level-max="9"]');
     if (card) {
@@ -74,7 +76,7 @@
     boss={id:event.pointerId,el:bossHit,startY:event.clientY,baseL:state.levelL,baseR:state.levelR,max:limit(bossHit),delta:0};
     bossHit.setPointerCapture&&bossHit.setPointerCapture(event.pointerId);paintBoss(0);
   },true);
-  window.addEventListener('pointermove',function(event){railValue(event);bossValue(event);},true);
+  document.addEventListener('pointermove',function(event){railValue(event);bossValue(event);},true);
   function release(event){
     if (finishLevelSwipe(event)) return;
     var redraw=false;
@@ -89,11 +91,12 @@
     if(redraw){
       event?.preventDefault();
       event?.stopImmediatePropagation();
+      if(event?.type==='pointerup') window.CozieComfortCheck.adjusted(comfortBefore);
       updatePumpLevelCoachLevels();
       v4View();
     }
   }
-  window.addEventListener('keydown', function(event) {
+  document.addEventListener('keydown', function(event) {
     const control = event.target.closest('#demo [role="slider"][data-v4-drag="level"], #demo [data-r43-boss]');
     if (!control) return;
     const max = limit(control);
@@ -101,18 +104,20 @@
     const end = event.key === 'Home' ? 0 : event.key === 'End' ? max : null;
     if (!delta && end === null) return;
     event.preventDefault();
+    const previousLevels = [state.levelL,state.levelR];
     const side = control.dataset.side;
     for (const key of side === 'l' ? ['levelL'] : side === 'r' ? ['levelR'] : ['levelL','levelR']) {
       state[key] = clampPumpLevel(end ?? state[key] + delta, max);
     }
+    window.CozieComfortCheck.adjusted(previousLevels);
     updatePumpLevelCoachLevels();
     v4View();
     const selector = side ? `[data-v4-drag="level"][data-side="${side}"]` : '[data-r43-boss]';
     document.querySelector('#demo ' + selector)?.focus({preventScroll:true});
   });
-  window.addEventListener('pointerup',release,true);
-  window.addEventListener('pointercancel',release,true);
-  window.addEventListener('lostpointercapture', event => {
+  document.addEventListener('pointerup',release,true);
+  document.addEventListener('pointercancel',release,true);
+  document.addEventListener('lostpointercapture', event => {
     if (levelSwipe?.id === event.pointerId) levelSwipe = null;
   }, true);
   window.addEventListener('blur', () => { levelSwipe = null; });

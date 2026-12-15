@@ -402,7 +402,15 @@ body:has(#demo > .air2-report-overlay) .demo-trigger-root {display:none}
 .report-signature-time span:last-child { translate:-100% 0; }
 .report-comfort { margin-top:12px; padding:14px 16px; }
 .report-comfort p { margin:0 0 12px; font:400 14px/20px var(--font); }
-.report-comfort [role="group"] { display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:3px; }
+.report-comfort-scale {
+  position:relative; display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:3px;
+  padding-top:24px;
+}
+.report-comfort-feeling {
+  position:absolute; top:0; left:clamp(62px,var(--feeling-position),calc(100% - 62px)); translate:-50% 0;
+  padding:2px 8px; border-radius:8px; background:#f4eff1; color:#503f49;
+  white-space:nowrap; font:600 11px/15px var(--font);
+}
 .report-comfort button {
   width:100%; max-width:28px; justify-self:center; padding:0; height:30px; border-radius:14px;
   background:#eeecee; color:#2d2427; font:500 15px/normal var(--font);

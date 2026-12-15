@@ -11,6 +11,11 @@
   const sideLabel = k => k === 'l' ? 'Left' : 'Right';
   const amount = n => Number(n).toFixed(2);
   const clock = n => time(Math.floor(Math.max(0, n)));
+  const comfortFeelings = [
+    'Very painful', 'Painful', 'Very uncomfortable', 'Uncomfortable', 'Slight discomfort',
+    'No sensation', 'Barely noticeable', 'Gentle', 'Comfortable', 'Very comfortable', 'Optimal'
+  ];
+  const comfortPosition = score => `${(score + .5) / comfortFeelings.length * 100}%`;
   let trace, pending, report, overlay, exporting = false;
   const reportStorageKey = 'cozie-pumping-report-v1';
   const feedingServiceKey = 'cozie-milk-supply-feeding-subscription';
@@ -184,14 +189,18 @@
 
   function createAir1Trace(firstReading) {
     const zeroMilk = {...firstReading,milkL:0,milkR:0};
-    const trace = createTrace(zeroMilk,window.Air2PumpModels.get('air-1'));
-    trace.startedAt -= firstReading.timer * 1000;
+    const guidedTrace = createTrace(zeroMilk,window.Air2PumpModels.get('air-1'));
+    guidedTrace.startedAt -= firstReading.timer * 1000;
     return {
       sample(s, letdown) {
-        if (letdown && !trace.events.length) recordLetdown(trace,letdown.start,letdown.baseline);
-        recordSample(trace,s,true,s.timer);
+        if (letdown && !guidedTrace.events.length) recordLetdown(guidedTrace,letdown.start,letdown.baseline);
+        recordSample(guidedTrace,s,true,s.timer);
       },
-      snapshot:s => snapshot(trace,s)
+      snapshot:s => snapshot(guidedTrace,s),
+      continueSession() {
+        pending = null;
+        trace = guidedTrace;
+      }
     };
   }
   function total(r) { return r.sides.l.volume+r.sides.r.volume; }
@@ -398,8 +407,12 @@
       </div>
       <section class="report-comfort" aria-label="Session comfort">
         <p>Record how each session feels so Cozie AI can learn what you prefer.</p>
-        <div role="group" aria-label="Comfort from 0, Painful, to 10, Optimal">${Array.from({length:11}, (_, score) =>
-          `<button type="button" data-comfort="${score}" style="--comfort-hue:${score * 13}" aria-pressed="${r.comfort === score}">${score}</button>`).join('')}</div>
+        <div class="report-comfort-scale" role="group" aria-label="Comfort from 0, Painful, to 10, Optimal">
+          <span class="report-comfort-feeling" role="status" ${r.comfort == null ? 'hidden ' : ''}style="--feeling-position:${comfortPosition(r.comfort ?? 5)}">${comfortFeelings[r.comfort] ?? ''}</span>
+          ${comfortFeelings.map((feeling, score) =>
+            `<button type="button" data-comfort="${score}" style="--comfort-hue:${score * 13}"
+              aria-label="${score}, ${feeling}" aria-pressed="${r.comfort === score}">${score}</button>`).join('')}
+        </div>
         <div class="report-comfort-anchors"><span><i>${reportArt('pain-eyes')}${reportArt('pain-mouth')}</i>Painful</span>
           <span><i>${reportArt('low')}</i>No sensation</span>
           <span><i>${reportArt('optimal')}</i>Optimal</span></div>
@@ -562,6 +575,7 @@
   function show(session) {
     report=session;
     if (report) {
+      if (!reportDemo) window.rememberCozieSignature?.(report);
       state.air2ActiveSessionId ??= 'session-'+report.startedAt;
       reportHistory = collectReportHistory(state.air2ActiveSessionId);
     }
@@ -600,6 +614,10 @@
         report.comfort = Number(comfort.dataset.comfort);
         comfort.parentElement.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
         comfort.setAttribute('aria-pressed','true');
+        const feeling = comfort.parentElement.querySelector('.report-comfort-feeling');
+        feeling.hidden = false;
+        feeling.style.setProperty('--feeling-position', comfortPosition(report.comfort));
+        feeling.textContent = comfortFeelings[report.comfort];
       }
     });
     overlay.addEventListener('keydown',e=>{

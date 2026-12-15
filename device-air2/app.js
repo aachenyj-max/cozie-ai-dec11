@@ -79,14 +79,22 @@ function air2RhythmPlan(s) {
   return {sequence, durations, index};
 }
 
-function air2ProgramTimeline(s) {
+function air2ProgramTimeline(s, compact = false) {
   const {sequence, durations, index: activeIndex} = air2RhythmPlan(s);
   if (s.selectedProgram) {
     const total = air2ProgramDuration(s);
     const position = air2ProgramPosition(s);
     const standard = sequence.join(',') === 'stimulation,expression,stimulation,expression' &&
       durations.every((duration, index) => Math.abs(duration / total - [0.1, 0.4, 0.1, 0.4][index]) < 0.001);
-    const phases = standard ? '<img class="ri-phase-art" src="./assets/rhythm-scrub-phases.svg" alt="">' :
+    const runs = [];
+    if (compact) sequence.forEach((mode,i) => {
+      if (runs.at(-1)?.mode === mode) runs.at(-1).seconds += durations[i];
+      else runs.push({mode,seconds:durations[i]});
+    });
+    const phases = compact ? runs.map(({mode,seconds}) => {
+      const phase = ['stimulation','expression','mixed'].includes(mode) ? mode : 'rest';
+      return `<i class="ri-phase is-${phase}" style="flex:${seconds}"></i>`;
+    }).join('') : standard ? '<img class="ri-phase-art" src="./assets/rhythm-scrub-phases.svg" alt="">' :
       sequence.map((mode, index) => {
         const phase = ['stimulation', 'expression', 'mixed', 'rest'].includes(mode) ? mode : 'rest';
         return `<i class="ri-phase is-${phase}" style="flex:${durations[index]}"></i>`;

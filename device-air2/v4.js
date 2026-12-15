@@ -211,6 +211,7 @@ function v4View(){
     const control = root.querySelector(':scope > .v4-control');
     if (control && controlScrollTop) control.scrollTop = controlScrollTop;
   }
+  window.CozieComfortCheck?.sync();
   if (starting) window.animatePumpActivation?.(root.querySelector(':scope > .v4-control'), idlePhotos);
   if (patched) return;
   const listLayer = root.querySelector(':scope > .rr-list-layer');

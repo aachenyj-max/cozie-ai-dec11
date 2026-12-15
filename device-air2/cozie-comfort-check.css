@@ -1,0 +1,32 @@
+#demo .air2-level-card .cc-entry {
+  position:absolute; top:6px; right:13px; z-index:4; height:36px; padding:0 7px;
+  color:#89042e; background:transparent; border:0; font:inherit; font-weight:600; font-size:12px; cursor:pointer
+}
+#air2-phone-shell .cc-panel {
+  box-sizing:border-box; position:absolute; top:112px; left:16px; right:16px; z-index:110;
+  padding:14px 15px 15px; border:1px solid #f6d9e2; border-radius:23px;
+  background:linear-gradient(120deg,#fff7fa,#fff 65%,#f1f6ff);
+  box-shadow:0 8px 26px #53142d20,0 2px 5px #53142d0a; color:#291522;
+  font-size:14px; line-height:1.4; text-align:left; animation:cc-show .27s ease-out
+}
+.cc-panel:before {content:''; position:absolute; top:-7px; right:45px; width:12px; height:12px;
+  background:#f5f9ff; border:solid #f6d9e2; border-width:1px 0 0 1px; transform:rotate(45deg); clip-path:polygon(0 0,100% 0,0 100%)}
+#air2-phone-shell .cc-panel.cc-floating {top:54px}
+.cc-floating:before,.cc-panel:not(.cc-floating) .cc-avatar {display:none}
+.cc-avatar {width:42px; height:42px; object-fit:contain; margin:-10px 6px -8px -6px}
+.cc-kicker {display:flex; align-items:center; color:#8b163d; font-size:12px; font-weight:650; margin-bottom:6px}
+.cc-panel .cc-title {display:block; font-size:16px; font-weight:650; padding-right:8px}
+.cc-panel .cc-copy {margin:5px 0 0; color:#584453; font-size:14px; line-height:1.45}
+.cc-actions {display:flex; gap:6px; margin-top:13px}
+#air2-phone-shell .cc-panel button {
+  flex:1; padding:7px 4px; min-height:40px; color:#771233; font:inherit; font-weight:600; font-size:13px;
+  background:white; border:1px solid #efd5df; border-radius:22px; cursor:pointer
+}
+#air2-phone-shell .cc-panel button.cc-main {background:#87032c; border-color:#87032c; color:white}
+#air2-phone-shell .cc-panel button.cc-close {position:absolute; top:3px; right:5px; width:38px; border:none; background:none; font-size:22px; font-weight:400; color:#856b77}
+.cc-panel button:active {transform:scale(.96)}
+.cc-panel svg {display:block; width:100%; height:86px; margin-top:9px; background:#fff; border-radius:14px}
+#air2-phone-shell.cozie-sheet-open .cc-panel {display:none}
+@keyframes cc-show {from{opacity:0; transform:translateY(-9px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){#air2-phone-shell .cc-panel{animation:none}}
+  

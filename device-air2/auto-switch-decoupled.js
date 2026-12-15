@@ -17,14 +17,6 @@
     event.stopImmediatePropagation();
   }, true);
 
-  function stripEmbeddedSwitch(markup) {
-    return markup
-      .replace(/<div class="v4-auto-toggle">Auto Switch[\s\S]*?<\/div>(?=<\/section>)/, '')
-      .replace(/<div class="v4-auto-line">Auto Switch[\s\S]*?<\/div>(?=<\/section>)/, '')
-      .replace(/<div class="r43-boost-switch">Auto Switch[\s\S]*?<\/div>(?=<\/section>)/, '')
-      .replace(/<div class="r49-boost__switch"><span>Auto Switch<\/span>[\s\S]*?<\/div>(?=<\/section>)/, '');
-  }
-
   const sensingSparkle = './assets/report-upgrade/insight-sparkle.svg';
   const sensingFlowDuration = 9500;
   function sensingFlowStyle() {
@@ -59,7 +51,7 @@
 
   function modeButton(mode, selected, guided) {
     var deep = mode === 'expression' && !guided ? deepExpressionState() : '';
-    var action = guided ? 'data-fp-mode="' + mode + '"' : 'data-v4="mode"';
+    var action = guided ? 'data-fp-mode="' + mode + '"' : state.selectedProgram ? 'data-program-override' : 'data-v4="mode"';
     return '<button type="button" ' + action + ' data-mode="' + mode +
       '" aria-pressed="' + selected + '"' +
       (deep ? ' data-deep-expression="' + deep + '" aria-label="Expression, deep suction"' : '') +
@@ -68,27 +60,30 @@
   }
 
   function renderModeCard({mode,manual,clock,headingId = 'auto-mode-title',slide = null,guided = false,pumping = false}) {
-    var title = manual ? 'Manual' : 'Mode switch';
+    const program = !guided && state.selectedProgram;
+    var title = program ? program.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]) : manual ? 'Manual' : 'Mode switch';
     var methodAction = guided ? 'data-fp-action="method"' : 'data-v4="list"';
     const badge = manual ? '' : `<div class="auto-mode-ai"${pumping ? ' data-pumping' : ''}>
       <span class="auto-mode-badge"${pumping ? ` style="${sensingFlowStyle()}"` : ''}>
         <img src="${sensingSparkle}" alt="" width="15" height="15">Auto Switch
       </span>
+
     </div>`;
     const sweepLeft = slide && slide.from > modeOrder.indexOf(mode);
     const slideAttributes = slide
       ? ` data-mode-sliding style="--mode-from:${slide.from};--mode-delay:-${slide.elapsed.toFixed(1)}ms;--mode-duration:${modeSlideDuration}ms;--mode-sweep-start:${sweepLeft ? '0%' : '100%'};--mode-sweep-end:${sweepLeft ? '100%' : '0%'}"`
       : '';
-    return '<section class="auto-mode-card"' + (manual ? '' : ' data-auto-switch') + slideAttributes +
+    return '<section class="auto-mode-card"' + (program ? ' data-program-mode' : manual ? '' : ' data-auto-switch') + slideAttributes +
       ' aria-labelledby="' + headingId + '">' +
-      '<div class="auto-mode-head">' + (manual ? '<img src="./assets/pdcp-manual-header.svg" alt="">' : '') +
-      '<div class="auto-mode-title-group"><h2 id="' + headingId + '" aria-live="polite">' + title + '</h2>' + clock + '</div>' + badge +
+      '<div class="auto-mode-head">' + (manual && !program ? '<img src="./assets/pdcp-manual-header.svg" alt="">' : '') +
+      '<div class="auto-mode-title-group"><h2 id="' + headingId + '" aria-live="polite">' + title + '</h2>' + (program ? '' : clock) + '</div>' +
       '<button type="button" ' + methodAction + ' aria-label="Change pumping method">' +
       '<img src="./assets/figma-r106-arrow.svg" alt=""></button></div>' +
+      (program ? air2ProgramTimeline(state,true) : '') +
       '<div class="auto-mode-buttons" role="group" aria-label="Pumping mode">' +
       modeOrder.map(function (key) {
         return modeButton(key, key === mode, guided);
-      }).join('') + '</div></section>';
+      }).join('') + '</div>' + badge + '</section>';
   }
 
   function autoModeCard() {
@@ -121,21 +116,28 @@
     clock:'<em class="auto-mode-clock" aria-label="Elapsed pumping time" hidden></em>'
   });
 
-  var previousAutoCard = window.v4AutoCard;
-
-  window.v4ManualCard = v4ManualCard = function () {
-    return autoModeCard();
-  };
-
-  window.v4AutoCard = v4AutoCard = function () {
-    if (!state.selectedProgram) {
-      return autoModeCard();
+  window.v4ManualCard = v4ManualCard = autoModeCard;
+  window.v4AutoCard = v4AutoCard = autoModeCard;
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-program-override]');
+    if (!button || !state.selectedProgram || state.modal || state.endingPending ||
+        state.severeLeak || state.leakAdjusting || state.air2CriticalBatteryActive || state.air2Offline) return;
+    const mode = button.dataset.mode;
+    if (!Object.hasOwn(modes,mode) || mode === state.mode) return;
+    if (state.running) {
+      advanceDemoClock();
+      window.Air2Report?.sample(state,true);
+      window.Air2Report?.endLetdown(state,'phase');
+      state.riInterventionCount = (state.riInterventionCount || 0) + 1;
     }
-    resetModeFeedback();
-    var programCard = typeof window.h7MilkBoostCard === 'function'
-      ? window.h7MilkBoostCard() : previousAutoCard.apply(this, arguments);
-    return stripEmbeddedSwitch(programCard);
-  };
+    state.mode = mode;
+    state.deepExpressionStartedAt = null;
+    state.letdownPhase = 'baseline';
+    if (state.controlNotice?.kind === 'letdown') state.controlNotice = null;
+    window.Air2Report?.sample(state);
+    v4View();
+    if (!event.detail) root.querySelector(`[data-program-override][data-mode="${mode}"]`)?.focus({preventScroll:true});
+  });
 
   var measurementsExpanded = false;
 
@@ -230,6 +232,7 @@
         <div><strong data-measurement="letdowns">${data.letdowns}</strong></div>
         <div><strong data-measurement="letdowns">${data.letdowns}</strong></div>
       </div>
+
     </section>`;
   }
 

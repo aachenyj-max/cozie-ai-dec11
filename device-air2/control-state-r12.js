@@ -106,7 +106,8 @@ function updatePumpLevelCoachLevels() {
 
 function pumpLevelCoach() {
   const coach = pendingPumpLevelCoach();
-  return coach?.visible && !state.paused && !state.modal && !state.controlNotice ? coach : null;
+  return coach?.visible && !window.CozieComfortCheck?.active() &&
+    !state.paused && !state.modal && !state.controlNotice ? coach : null;
 }
 
 function pumpLevelCoachMessage(coach, levelText) {
@@ -170,6 +171,7 @@ root.addEventListener('click', event => {
   const phone = root.closest('#air2-phone-shell');
   const source = root.querySelector('.pump-level-coach-rabbit img');
   const from = source?.getBoundingClientRect();
+  window.CozieComfortCheck?.finishCoaching();
   state.pumpLevelCoach = null;
   state.automaticLetdownDelayMs = pumpCoachLetdownDelay;
   state.automaticLetdownConfirmedAt = performance.now();
@@ -200,6 +202,7 @@ function air2LevelCard(max = 15) {
       </button>
     </aside>` : ''}
     <h2>Level <span>0~${max}</span></h2>
+    ${state.running ? '<button type="button" class="cc-entry" data-cc="open">Uncomfortable?</button>' : ''}
     ${v4Track('l', state.levelL, max)}
     <section class="v4-both">
       <label><img src="./assets/pdcp-level-link.svg" alt=""> Both</label>

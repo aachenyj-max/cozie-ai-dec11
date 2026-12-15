@@ -16,12 +16,13 @@
     const origin = gesture?.origin ?? value;
     const delta = value - origin;
     const width = slider.clientWidth || 370;
-    const point = seconds => 38 + (width - 76) * seconds / total;
+    const compact = !!slider.closest('[data-program-mode]');
+    const point = seconds => compact ? width * seconds / total : 38 + (width - 76) * seconds / total;
     const x = point(value);
     const size = delta ? 116 : 62;
     const tip = clamp(x - size / 2, 8, width - 8 - size);
     for (const [name, number] of Object.entries({
-      x, origin: point(origin), fill: value === 0 ? 0 : value === total ? width - 40 : x - 20,
+      x, origin: point(origin), fill: compact ? x : value === 0 ? 0 : value === total ? width - 40 : x - 20,
       size, tip, arrow: x - tip
     })) slider.style.setProperty('--ri-' + name, number + 'px');
     slider.classList.toggle('is-held', !!gesture);
@@ -59,7 +60,7 @@
       if (preview === air2ProgramDuration(state)) state.paused = true;
       window.Air2Report?.sample(state, true);
       v4View();
-      if (focus) document.querySelector(sliderSelector)?.focus({preventScroll:true});
+      if (focus && id == null) document.querySelector(sliderSelector)?.focus({preventScroll:true});
     }
     paintScrub();
   }
@@ -72,8 +73,9 @@
     const x = (event.clientX - bounds.left) * width / bounds.width;
     const y = (event.clientY - bounds.top) * slider.clientHeight / bounds.height;
     const total = air2ProgramDuration(state);
-    const point = x <= 0 ? 38 : x >= width ? width - 38 : x - gesture.offset;
-    gesture.preview = clamp(Math.round((point - 38) * total / (width - 76)), 0, total);
+    const pad = slider.closest('[data-program-mode]') ? 0 : 38;
+    const point = x <= 0 ? pad : x >= width ? width - pad : x - gesture.offset;
+    gesture.preview = clamp(Math.round((point - pad) * total / (width - 2*pad)), 0, total);
     gesture.high = event.pointerType !== 'mouse' && y < 96;
     paintScrub();
   }
@@ -83,14 +85,16 @@
     if (!slider || !active() || gesture || event.button !== 0 || !event.isPrimary) return;
     const bounds = slider.getBoundingClientRect();
     const y = (event.clientY - bounds.top) * slider.clientHeight / bounds.height;
-    if (y < 50 || y > 170) return;
+    const compact = !!slider.closest('[data-program-mode]');
+    if (!compact && (y < 50 || y > 170)) return;
     event.preventDefault();
     const origin = air2ProgramPosition(state);
     const x = (event.clientX - bounds.left) * slider.clientWidth / bounds.width;
-    const offset = x - (38 + (slider.clientWidth - 76) * origin / air2ProgramDuration(state));
+    const pad = compact ? 0 : 38;
+    const offset = x - (pad + (slider.clientWidth - 2*pad) * origin / air2ProgramDuration(state));
     gesture = {id: event.pointerId, program: state.selectedProgram, origin, preview: origin,
-      offset: Math.abs(offset) <= 31 ? offset : 0};
-    slider.focus({preventScroll:true});
+      offset: Math.abs(offset) <= (compact ? 12 : 31) ? offset : 0};
+    if (!compact) slider.focus({preventScroll:true});
     root.setPointerCapture(event.pointerId);
     moveScrub(event);
   }, true);

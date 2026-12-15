@@ -515,6 +515,23 @@
     v4View();
     demo.querySelector('#pump-settings-title')?.focus({preventScroll:true});
   }
+
+  function handoffProgram() {
+    if (!screen || !settingsOpen || state.page !== 'list') return;
+    if (session.running && !state.running) {
+      const {volume, flow} = measurements();
+      const reading = reportReading(volume);
+      const auto = air2AutoSwitchEnabled();
+      Object.assign(state, reading, {
+        timer:Math.ceil(reading.timer), auto, running:true, selectedProgram:null,
+        demoBowlFlow:flow, stoppedSides:{l:false,r:false}, air2ActiveSessionId:'air1-'+Date.now()
+      });
+      session.reportTrace.continueSession();
+    }
+    state.air1AfterPumpGuide = true;
+    close({restoreRoute:false});
+  }
+
   new MutationObserver(()=>{
     if (!screen || !settingsOpen || state.page !== 'control') return;
     settingsOpen = false;
@@ -538,5 +555,5 @@
     return {clock:time(Math.floor(session.elapsed)),mode:session.mode,levels:session.levels,paused:session.paused};
   }
 
-  window.CozieAir1FirstPump = {open,close,homeSession};
+  window.CozieAir1FirstPump = {open,close,homeSession,handoffProgram};
 })();

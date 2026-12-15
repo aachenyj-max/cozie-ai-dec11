@@ -117,11 +117,6 @@
   min-height: 22px;
   margin-bottom: 14px;
 }
-#demo .auto-mode-card[data-auto-switch] .auto-mode-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content 20px;
-  align-items: start;
-}
 .auto-mode-title-group {
   display: flex;
   align-items: center;
@@ -145,7 +140,37 @@
 }
 .auto-mode-badge img { display: block; width: 15px; height: 15px; }
 .auto-mode-clock[aria-hidden="true"] { visibility: hidden; }
-.auto-mode-ai + button { margin-top: 2px; }
+#demo .auto-mode-card[data-auto-switch] .auto-mode-head { margin-bottom:8px; }
+#demo .auto-mode-card .auto-mode-ai {
+  display:flex; align-items:center; justify-content:flex-start; gap:8px; margin-top:10px;
+}
+#demo .auto-mode-card[data-program-mode] .auto-mode-head { margin-bottom:0; }
+#demo [data-program-mode] .auto-mode-title-group { min-width:0; max-width:calc(100% - 134px); }
+#demo [data-program-mode] .auto-mode-head h2 { overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+#demo [data-program-mode] .ri-scrub { height:42px; --ri-x:0px; touch-action:pan-y; }
+#demo [data-program-mode] .ri-elapsed { left:auto; right:30px; top:-22px; align-items:baseline; gap:4px; }
+#demo [data-program-mode] .ri-elapsed b { color:#82072e; }
+#demo [data-program-mode] .ri-elapsed span { color:#867880; }
+#demo [data-program-mode] .ri-timeline { inset:13px 0 auto; height:14px; border-radius:7px; box-shadow:none; touch-action:pan-y; }
+#demo [data-program-mode] :is(.ri-upcoming,.ri-played) { gap:0; border-radius:7px; }
+#demo [data-program-mode] .ri-upcoming { opacity:.26; }
+#demo [data-program-mode] .ri-phase { height:100%; }
+#demo [data-program-mode] .ri-phase + .ri-phase { box-shadow:inset 2px 0 white; }
+#demo [data-program-mode] .ri-phase.is-stimulation { background:linear-gradient(100deg,#90052f,#ce4265); }
+#demo [data-program-mode] .ri-phase.is-expression { background:linear-gradient(100deg,#1852b2,#4089e9); }
+#demo [data-program-mode] .ri-phase.is-mixed { background:linear-gradient(100deg,#bb6019,#eea64c); }
+#demo [data-program-mode] .ri-origin { top:13px; height:14px; }
+#demo [data-program-mode] .ri-thumb {
+  top:7px; width:12px; height:26px; background:white; border:1px solid #5d19302b;
+  box-shadow:0 2px 6px #56103142,0 0 0 1px #fff9; backdrop-filter:none;
+}
+#demo [data-program-mode] .ri-thumb>i { height:14px; width:3px; border:0; border-radius:3px; background:#83052d; box-shadow:none; }
+#demo [data-program-mode] .ri-scrub.is-held .ri-thumb { top:4px; width:17px; height:32px; }
+#demo [data-program-mode] .ri-scrub.is-held .ri-thumb>i { height:18px; }
+#demo [data-program-mode] .ri-scrub .ri-readout { top:-20px; background:#fff; z-index:4; }
+#demo [data-program-mode] .ri-scrub:focus-visible { border-radius:10px; outline-offset:-2px; }
+
+
 
 :is(#demo,.air1-first-pump) .auto-mode-head h2 {
   margin: 0;
