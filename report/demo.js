@@ -13,6 +13,21 @@
   let playback = 0;
   let initialized = false;
   let awaitingGuide = false;
+  const milkVoiceExample = '左边 120 毫升，右边 145 毫升';
+
+  if (personalRhythm) {
+    // Play the sample through the app's voice-input handlers without requesting microphone access.
+    window.SpeechRecognition = class {
+      start() { this.onaudiostart?.(); }
+      stop() {
+        const result = [{transcript:milkVoiceExample}];
+        result.isFinal = true;
+        this.onresult?.({resultIndex:0, results:[result]});
+        this.onend?.();
+      }
+      abort() {}
+    };
+  }
 
   const style = document.createElement('style');
   style.textContent = `
@@ -30,6 +45,17 @@
       from { scale:.55; opacity:.9; }
       55% { scale:1.08; opacity:1; }
       to { scale:1.4; opacity:0; }
+    }
+    .report-demo-drag {
+      position:fixed; z-index:20000; top:0; left:0; width:26px; height:26px;
+      margin:-13px; border:2px solid white; border-radius:50%;
+      background:#9f385bcc; box-shadow:0 0 0 4px #9f385b48; pointer-events:none;
+    }
+    .report-demo-voice-caption {
+      position:fixed; z-index:20000; margin:0; left:50%; translate:-50% 0;
+      width:max-content; max-width:calc(100% - 32px); padding:8px 12px;
+      border-radius:10px; border:1px solid #ead4df; background:white; color:#572740;
+      font:13px/1.5 system-ui,sans-serif; text-align:center; pointer-events:none;
     }
     #demo .beginner-guide [data-guide-skip].report-skip-target {
       background:#fbe7ee; color:#770523; border-color:#ae5873;
@@ -338,21 +364,62 @@
     tap('#demo [data-rr="review-habit"][data-insight="milk-flow"]');
   }
 
+  function animatePumpingAmount(side, target) {
+    const vessel = find(`.air2-report [data-r47-vessel="${side}"]`);
+    if (!vessel) throw new Error('Missing milk amount control: ' + side);
+    const setAmount = value => window.air2DragLogAmount(vessel, value);
+    if (reducedMotion.matches) {
+      setAmount(target);
+      return;
+    }
+    const startAmount = side === 'l' ? state.milkL : state.milkR;
+    const handle = vessel.querySelector('[data-r47-milk]');
+    const marker = document.createElement('span');
+    marker.className = 'report-demo-drag';
+    marker.setAttribute('aria-hidden', 'true');
+    document.body.append(marker);
+    animate(1150, progress => {
+      if (!vessel.isConnected) {
+        marker.remove();
+        return false;
+      }
+      setAmount(startAmount + (target - startAmount) * ease(progress));
+      const rect = handle.getBoundingClientRect();
+      marker.style.transform = `translate3d(${rect.left + rect.width / 2}px,${rect.top + rect.height / 2}px,0)`;
+      if (progress === 1) marker.remove();
+    });
+  }
+
+  function playMilkEntry(schedule) {
+    const microphone = '.air2-report .r47-voice-icon';
+    schedule(1500, () => animatePumpingAmount('l', 4.6));
+    schedule(3100, () => animatePumpingAmount('r', 3.7));
+    schedule(4850, () => tap(microphone));
+    schedule(5450, () => {
+      const caption = document.createElement('p');
+      caption.className = 'report-demo-voice-caption';
+      caption.lang = 'zh-CN';
+      caption.textContent = `「${milkVoiceExample}」`;
+      caption.style.top = find(microphone).getBoundingClientRect().bottom + 8 + 'px';
+      document.body.append(caption);
+    });
+    schedule(7550, () => tap(microphone));
+    schedule(8600, () => find('.report-demo-voice-caption')?.remove());
+  }
+
   function playPersonalRhythm(schedule, from) {
     const chapters = [
-      [0, () => {
-        schedule(1700, () => focusOn('.report-milk-chart-scroll', 1.13, 22));
-      }],
-      [4350, () => {
+      [0, () => playMilkEntry(schedule)],
+      [10450, () => {
         scrollReport('#report-preferences-title', 0);
       }],
-      [10300, () => {
+      [16400, () => {
         scrollReport('.report-comfort', 760, () => {
           focusOn('.report-comfort [role="group"]', 1.18, 13);
           schedule(650, () => tap('.report-comfort [data-comfort="8"]'));
         }, 230);
       }],
-      [14600, () => {
+      [20700, () => {
         scrollReport('.report-learning', 700, () => focusOn('.report-learning', 1.16), 175);
         schedule(1750, () => window.Air2Report.setDemoLearningSessions(10));
         schedule(4850, () => {
@@ -390,7 +457,7 @@
         action();
       });
     });
-    schedule(36100 - offset, complete);
+    schedule(42200 - offset, complete);
   }
 
   function playHomePreview(schedule, from) {
@@ -430,7 +497,7 @@
         console.error(error);
       }
     }, delay);
-    document.querySelectorAll('.report-demo-tap').forEach(marker => marker.remove());
+    document.querySelectorAll('.report-demo-tap, .report-demo-drag, .report-demo-voice-caption').forEach(marker => marker.remove());
     camera();
     showInitialState();
     if (personalRhythm) {
@@ -513,7 +580,7 @@
     if (event.data?.type === 'report-demo-stop') {
       playback++;
       awaitingGuide = false;
-      document.querySelectorAll('.report-demo-tap').forEach(marker => marker.remove());
+      document.querySelectorAll('.report-demo-tap, .report-demo-drag, .report-demo-voice-caption').forEach(marker => marker.remove());
       if (homePreview) showInitialState();
       if (pumping) showPumpingControl();
       if (personalRhythm && state.running) {
