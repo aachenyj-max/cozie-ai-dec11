@@ -171,7 +171,6 @@ h2,h3,p { margin:0; }
 }
 .demo-details { padding:clamp(16px,2.6vw,30px); align-self:center; }
 .demo-details h3 { font:500 clamp(19px,2.1vw,28px)/1.25 var(--serif); }
-.pumping-guidance-copy { margin-top:6px; color:var(--muted); font-size:14px; }
 .demo-steps { list-style:none; margin:13px 0 0; padding:0; overflow-anchor:none; }
 .prepare-step-heading { margin:13px 0 5px; }
 .prepare-summary { margin:0 0 8px; color:var(--body); font-size:14px; line-height:1.55; }
@@ -263,7 +262,6 @@ h2,h3,p { margin:0; }
   .demo-details { display:contents; }
   .prepare-step-heading,.prepare-summary { margin-inline:14px; }
   .demo-details h3:not(.prepare-step-heading) { padding:14px 14px 0; }
-  .pumping-guidance-copy { margin-inline:14px; }
   .demo-steps { margin:10px 14px 16px; }
   .onboarding-intro { margin:0 14px 16px; }
 }
