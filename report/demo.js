@@ -344,12 +344,7 @@
         schedule(1700, () => focusOn('.report-milk-chart-scroll', 1.13, 22));
       }],
       [4350, () => {
-        scrollReport('#report-preferences-title', 780, () => focusOn('.report-signature', 1.17));
-        schedule(1600, () => tap('.report-bars .letdown'));
-        schedule(2950, () => {
-          camera();
-          scrollReport('.report-insight', 700, () => focusOn('.report-insight', 1.15), 100);
-        });
+        scrollReport('#report-preferences-title', 0);
       }],
       [10300, () => {
         scrollReport('.report-comfort', 760, () => {
